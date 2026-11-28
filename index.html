@@ -2130,12 +2130,17 @@ async function selfTest(prog){
   rows.push(['ضغط الملفات',typeof DecompressionStream==='function'&&typeof CompressionStream!=='undefined'||typeof DecompressionStream==='function'?'ok':'bad',typeof DecompressionStream==='function'?'مدعوم':'المتصفح لا يدعم فك الضغط'])
   try{JSON.parse(gv('arch')||'[]');JSON.parse(gv('roll')||'[]');rows.push(['الأرشيف والرول','ok',toAr(arch.length)+' مذكرة في الأرشيف · '+toAr(ROLL.length)+' في الرول'])}catch(e){rows.push(['الأرشيف والرول','bad','بيانات تالفة'])}
   rows.push(['PDF Lens','ok','ملف لينس المشترك (pdf-tool./lens.html)'])
-  for(const t of types){const prevC=cur;cur=t.id;const bad=[],sk=[];let n=0;
+  for(const t of types){const prevC=cur;cur=t.id;const bad=[],sk=[];let n=0,skn='';
    for(const k of ['m','f','m2','mN','fN','d']){let r;try{r=bytes(k)}catch(e){r=null}
     if(!r||!r.b){sk.push(KN[k]||k);continue}
-    try{const am=anchorMiss(await readZip(r.b.buffer));if(am.length)bad.push((KN[k]||k)+': '+am.join('، '));else n++}catch(e){bad.push((KN[k]||k)+': '+e.message)}}
+    try{const am=anchorMiss(await readZip(r.b.buffer));
+     /* القالب المدمج (من غير رفع) ناقص فقرة «ومن ثم ف» — ده مش خطأ عند المستخدم، والبرنامج بينبّه وقته؛
+        يُعرض كملاحظة لا كخطأ أحمر. أي نقص في قالب مرفوع يفضل خطأ. */
+     const own=!!gv(tk(k)),onlyDisp=am.length===1&&/فقرة التصرف/.test(am[0])&&!own;
+     if(onlyDisp){n++;skn='القالب المدمج فيه «وهديا بما تقدم» بس مافيش فقرة «ومن ثم ف» — البرنامج بينبّه عند التحرير؛ ارفع مذكرتك الأصلية لتحرير كامل'}
+     else if(am.length)bad.push((KN[k]||k)+': '+am.join('، '));else n++}catch(e){bad.push((KN[k]||k)+': '+e.message)}}
    cur=prevC;
-   rows.push(['مراسي القوالب — '+t.name,bad.length?'bad':n?'ok':'skip',bad.length?bad.join(' | '):(n?'سليمة: '+toAr(n)+' قالب'+(sk.length?' · غير مرفوع: '+toAr(sk.length):''):'لم تُرفع قوالب لهذا النوع')])}
+   rows.push(['مراسي القوالب — '+t.name,bad.length?'bad':n?'ok':'skip',bad.length?bad.join(' | '):(n?'سليمة: '+toAr(n)+' قالب'+(sk.length?' · غير مرفوع: '+toAr(sk.length):'')+(skn?' · '+skn:''):'لم تُرفع قوالب لهذا النوع')])}
   // 2) مذكرات الدفاع
   const base={dfName:'وزير الداخلية',dfMore:2,no:'١٢٣',rl:'',yr:'٢٠٢٠',d:'١٥',m:'١١',y:'٢٠٢٦',facts:FACTS,cases:'القضية رقم ٥٠ لسنة ٢٠٢٠ جنح الدقي',tf:'صدر فيها حكم بالبراءة',app:'',appBox:''};
   for(const t of types){let ok=0,bad=[],sk=0;
@@ -2659,6 +2664,8 @@ $('kres').onclick=()=>{if(!hk.length){toast('لا توجد أنواع مخفية
 {const g0=isF($('kd').value)?'f':'m';pin?selectMemo(pin.t,g0):selectMemo(cur,(isM($('kd').value)||isF($('kd').value))?g0:$('kd').value);
  const gg=gnGuess($('pn').value);if(gg&&gg!==(isF($('kd').value)?'f':'m'))selectMemo(cur,gg)}
 const APP_CODE=182,APP_VER=String(APP_CODE),APP_DATE='2026-11-29',MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+/* رقم النسخة يُنشر عالميًا لشريط التحديث (سكربت منفصل بعده) */
+try{window.APP_CODE=APP_CODE;window.APP_VER=APP_VER;window.APP_DATE=APP_DATE}catch(e){}
 const APP_NEW=['مذكرات الرأي: القضية أو الرقم غير المؤكد من لينس يوقف التحرير لحد ما تأكّد القراءة (بدل ما يعدي بتحذير)',
 'مذكرات الرأي: لو عدد القضايا في «لصالح الدولة» و«ضد الدولة» مش مطابق لقائمة القضايا، التحرير بيقف ويقول الفرق',
 'مذكرات الرأي: تكرار الدعوى بقى بيفرّق بين «نفس المدعي» و«مدعٍ مختلف» — مش مجرد نفس الرقم والسنة',
@@ -2762,7 +2769,10 @@ addEventListener('message',function(e){if(!e.data||e.data.camFull===undefined)re
 try{decAll()}catch(e){}
 (function(){
 'use strict';
-var CODE=APP_CODE, URLV='version.json';
+var URLV='version.json';
+/* رقم النسخة يُقرأ من APP_CODE اللي بيعرّفه سكربت البرنامج (mainjs) — والسكربت ده بيشتغل بعدنا،
+   فبنقراه وقت الفحص نفسه بدل ما نقراه هنا (كان بيكسر شريط التحديث). لو مش موجود: مفيش تنبيه تحديث. */
+function myCode(){try{var c=window.APP_CODE;return (typeof c==='number'&&c>0)?c:0}catch(e){return 0}}
 var bar=null,busy=false,last=0;
 function css(el,o){for(var k in o)el.style[k]=o[k]}
 function show(remote){
@@ -2793,8 +2803,8 @@ async function check(){
     var r=await fetch(URLV+'?t='+now,{cache:'no-store'});
     if(!r.ok)return;
     var j=await r.json();
-    var c=parseInt(j&&j.code,10);
-    if(c>CODE) show(c);
+    var c=parseInt(j&&j.code,10), my=myCode();
+    if(my&&c>my) show(c);
   }catch(e){}
 }
 addEventListener('load',function(){setTimeout(check,2500)});

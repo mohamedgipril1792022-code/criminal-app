@@ -1728,10 +1728,19 @@ async function genOpinion(tplBuf,o){
  try{window.lastFW=fontCheck(fs,nf,{f:'Times New Roman',s:30,alt:[32,40]})}catch(e){window.lastFW=[]}
  return writeZip(nf)}
 const opName=(o,i)=>('مذكرة_رأي_'+(o.f.no||i+1)+'_'+(o.f.yr||'')+'_'+(o.f.pl||'')).replace(/[\\\/:*?"<>|\n]/g,'-').slice(0,80);
+function opUncertain(o){const out=[];const cs=String(o.f.cs||'');
+ if(/\[/.test(cs))out.push('في القضايا أرقام غير مقروءة («[قضية غير مقروءة…]») — صحّحها من صورة الحكم قبل التحرير.');
+ const w=(o._w||[]).join(' ');
+ if(/قضية|قضايا|البنود|غير منطقية|مكررة/.test(w))out.push('تحذيرات قراءة القضايا من لينس: '+w);
+ return out}
 async function opOne(o,i){const m=[],r=(o.ty||'n')==='r';if(!(o.f.facts||[]).length)m.push('الوقائع');if(!(o.f.cs||'').trim())m.push('القضية المطلوب محوها');
  if(r){if(!(o.fv||'').trim())m.push('تطبيق «لصالح الدولة»');if(!(o.ag||'').trim())m.push('تطبيق «ضد الدولة»')}else if(!(o.app||'').trim())m.push('تطبيق الحكم');
- if(!(o.dd&&o.dm&&o.dy))m.push('تاريخ الحكم');if(m.length){say2('«'+o.name+'» ناقصة: '+m.join('، '),1);return}
- try{const b=await genOpinion(opBytes(o.ty||'n',o.f.kind).buffer,o),fw=(window.lastFW||[]).map(x=>'🔤 '+x),dp=ops.filter((x,j)=>j!==i&&dkey(x.f.no,x.f.yr)===dkey(o.f.no,o.f.yr)).length?['الدعوى '+o.f.no+' لسنة '+o.f.yr+' مكررة في القائمة.']:[];
+ if(!(o.dd&&o.dm&&o.dy))m.push('تاريخ الحكم');
+ if(r){const c0=splitCs(o.f.cs).length,s0=leadCnt(o.fv)+leadCnt(o.ag);if(s0!==c0)m.push('توزيع القضايا في الخانتين ('+toAr(s0)+') لا يطابق عدد القضايا ('+toAr(c0)+')')}
+ if(m.length){say2('«'+o.name+'» ناقصة: '+m.join('، '),1);return}
+ const unc=opUncertain(o);
+ if(unc.length&&!o.conf){const okc=await review({title:'تأكيد قراءة القضايا والتصرف',ok:'القراءة صحيحة — تابع',lines:[['الدعوى',(o.f.no||'—')+' لسنة '+(o.f.yr||'—')+' ق'],['المدعي',o.f.pl||'—']],shared:{e:[],w:unc},items:[]});if(!okc)return;o.conf=1;saveDraft()}
+ try{const b=await genOpinion(opBytes(o.ty||'n',o.f.kind).buffer,o),fw=(window.lastFW||[]).map(x=>'🔤 '+x),dp=ops.filter((x,j)=>j!==i&&dkey(x.f.no,x.f.yr)===dkey(o.f.no,o.f.yr)&&nkn(x.f.pl||'').join(' ')===nkn(o.f.pl||'').join(' ')).length?['الدعوى '+o.f.no+' لسنة '+o.f.yr+' بنفس المدعي مكررة في القائمة.']:[];
   if(fw.length||dp.length){if(!(await review({title:'مراجعة قبل التحرير',ok:'متابعة وتنزيل',lines:[['الدعوى',(o.f.no||'—')+' لسنة '+(o.f.yr||'—')+' ق'],['المدعي',o.f.pl||'—']],shared:{e:[],w:[...dp,...fw]},items:[]})))return}
   dlBlob(new Blob([await b.arrayBuffer()],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),opName(o,i)+'.docx',FH2);say2('تم تحرير المذكرة ✓')}
  catch(e){say2('تعذّر التحرير: '+e.message,1)}}
@@ -1742,8 +1751,11 @@ $('go2').onclick=async()=>{
  const miss=[],warn=[],ready=[];todo.forEach(i=>{const o=ops[i],m=[],r=(o.ty||'n')==='r';if(!(o.f.facts||[]).length)m.push('الوقائع');if(!(o.f.cs||'').trim())m.push('القضية المطلوب محوها');
   if(r){if(!(o.fv||'').trim())m.push('تطبيق «لصالح الدولة»');if(!(o.ag||'').trim())m.push('تطبيق «ضد الدولة»')}else if(!(o.app||'').trim())m.push('تطبيق الحكم');
   if(!(o.dd&&o.dm&&o.dy))m.push('تاريخ الحكم');if(m.length){miss.push((i+1)+'. '+o.name+' ← ناقص: '+m.join('، '));return}
-  ready.push(i);if(r){const c=splitCs(o.f.cs).length,s=leadCnt(o.fv)+leadCnt(o.ag);if(s!==c)warn.push((i+1)+'. '+o.name+' — عدد القضايا في الخانتين ('+toAr(s)+') لا يطابق قائمة القضايا ('+toAr(c)+')')}});
- {const sn=new Map();ops.forEach((o,i)=>{const k=dkey(o.f.no,o.f.yr);if(k==='/')return;if(sn.has(k))warn.push((i+1)+'. '+o.name+' — الدعوى '+o.f.no+' لسنة '+o.f.yr+' مكررة (مع رقم '+(sn.get(k)+1)+')');else sn.set(k,i)})}
+  if(r){const c=splitCs(o.f.cs).length,s=leadCnt(o.fv)+leadCnt(o.ag);if(s!==c){miss.push((i+1)+'. '+o.name+' ← توزيع القضايا في الخانتين ('+toAr(s)+') لا يطابق قائمة القضايا ('+toAr(c)+')');return}}
+  ready.push(i)});
+ {const sn=new Map();ops.forEach((o,i)=>{const k=dkey(o.f.no,o.f.yr);if(k==='/')return;const nm=nkn(o.f.pl||'').join(' ');
+  if(sn.has(k)){const p=sn.get(k);warn.push((i+1)+'. '+o.name+' — نفس الدعوى '+o.f.no+' لسنة '+o.f.yr+' (مع رقم '+(p.i+1)+')'+(p.nm===nm?' — نفس المدعي، مكررة':' — مدعٍ مختلف، راجع الرقم'))}
+  else sn.set(k,{i,nm})})}
  if(!ready.length){say2('لا توجد مذكرة مكتملة بعد — أكمل البيانات الناقصة:\n'+miss.join('\n'),1);$('st2').style.whiteSpace='pre-line';return}
  $('go2').disabled=true;const files=[],used=new Set(),okI=[];let bad=[];
  for(let n=0;n<ready.length;n++){const i=ready[n],o=ops[i];say2('… '+(n+1)+' / '+ready.length);

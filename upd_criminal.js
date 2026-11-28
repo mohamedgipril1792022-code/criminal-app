@@ -1,6 +1,8 @@
 (function(){
 'use strict';
-var CODE=181, URLV='version.json';
+var URLV='version.json';
+/* نسخة قديمة من شريط التحديث — مش محمّلة من index.html. رقم النسخة يُقرأ من window.APP_CODE وقت الفحص. */
+function myCode(){try{var c=window.APP_CODE;return (typeof c==='number'&&c>0)?c:0}catch(e){return 0}}
 var bar=null,busy=false,last=0;
 function css(el,o){for(var k in o)el.style[k]=o[k]}
 function show(remote){
@@ -31,8 +33,8 @@ async function check(){
     var r=await fetch(URLV+'?t='+now,{cache:'no-store'});
     if(!r.ok)return;
     var j=await r.json();
-    var c=parseInt(j&&j.code,10);
-    if(c>CODE) show(c);
+    var c=parseInt(j&&j.code,10), my=myCode();
+    if(my&&c>my) show(c);
   }catch(e){}
 }
 addEventListener('load',function(){setTimeout(check,2500)});

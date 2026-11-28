@@ -616,6 +616,15 @@ function appRange(ps){const N=ps.map(p=>NZ2(ptext(p)).trim());
 function applyAppBox(xml,box){const ps=xml.match(PRE)||[],r=appRange(ps);if(!r)return xml;
  const L=box.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!L.length)return xml;let k=-1;
  return xml.replace(PRE,q=>{k++;if(k<r[0]||k>=r[1])return q;if(k>r[0])return '';return L.map(l=>rebuild(ps[r[0]],/./,l)).join('')})}
+/* ===== مراسي القوالب (عقد بين الكود والقالب) =====
+   buildMemo بيدوّر على العبارات دي بالنص جوه word/document.xml، ولو واحدة ناقصة بيرمي استثناء:
+   - «مدعى علي» ← سطر المدعى عليه | «السيد»+«مدع» ← سطر المدعي
+   - «الدعوى رقم» ← رقم الدعوى والسنة | «لنظرها جلسة» ← تاريخ الجلسة
+   - عبارة البداية (D0 الافتراضية «في ختامها الحكم») وعبارة النهاية (D1: «وذلك بزعم من | ويزعم | وتزعم المدعية | وذكر شرحا | وذكرت شرحا»)
+   - «وهديا بما تقدم» + «بشطب/شطب ومحو» ← موضع التطبيق والتصرف
+   - «ولما كان الثابت من عريضة» (أو التركيب القديم: «ومن ثم ف» ثم «بناء عليه»)
+   - «الدفاع» ثم «بناء عليه» ← مواضع الدفوع
+   أي تعديل في صياغة قالب لازم يتزامن مع تعديل هنا، و«فحص البرنامج» بيتحقق من المراسي الثابتة. */
 function buildMemo(files,o){
  const dec=new TextDecoder(),enc=new TextEncoder();
  const doc=files.find(f=>f.name==='word/document.xml');
@@ -1918,7 +1927,10 @@ function say(t,bad){$('st').textContent=t;$('st').className=bad?'e':'';try{toast
 // ===== speed-ups: saved defendants, review + warnings, archive, batch =====
 let bt=[];try{const o=JSON.parse(gv('draft_bt')||'[]');if(Array.isArray(o))bt=o.filter(r=>r&&typeof r==='object')}catch(e){}
 let arch=[];try{arch=JSON.parse(gv('arch')||'[]')}catch(e){}if(!Array.isArray(arch))arch=[];
-const svA=()=>sv('arch',JSON.stringify(arch.slice(0,300)));
+const ARCH_MAX=1000;let archTrimT=0;
+const svA=()=>{let cut=0;if(arch.length>ARCH_MAX){cut=arch.length-ARCH_MAX;arch.length=ARCH_MAX}
+ sv('arch',JSON.stringify(arch));
+ if(cut&&Date.now()-archTrimT>60000){archTrimT=Date.now();try{toast('⚠ الأرشيف وصل '+toAr(ARCH_MAX)+' مذكرة — اتشال أقدم '+toAr(cut)+'. نزّل نسخة احتياطية للأقدم.')}catch(e){}}};
 function toEn(t){return String(t==null?'':t).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776)}
 const DMN=['','وآخر','وآخرين'],fmtT=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
 // saved defendants
@@ -1931,7 +1943,7 @@ $('dnv').onclick=()=>{const v=$('dn').value.trim();if(!v)return;if(dfn.includes(
 $('dnd').onclick=()=>{const v=$('dn').value.trim();if(!dfn.includes(v)){toast('اختر الاسم المحفوظ أولاً ليُحذف.');return}if(!confirm('مسح «'+v+'» من القائمة؟'))return;dfn=dfn.filter(x=>x!==v);svN();rdn()};
 rdn();
 // case helpers
-const curCase=()=>({kind:$('kd').value,plName:$('pn').value.trim(),dfName:$('dn').value.trim()||'وزير الداخلية',dfMore:+$('dm').value,no:$('no').value.trim(),rl:($('rl')||{value:''}).value.trim(),yr:$('yr').value.trim(),d:$('d').value.trim(),m:$('m').value.trim(),y:$('y').value.trim(),facts:$('fx').value,cases:$('cx').value,tf:$('tf').value,app:isApp()?$('ap').value:'',appBox:(()=>{const b=$('apb');return b&&!$('apbd').hidden&&b.value.trim()?b.value:''})()});
+const curCase=()=>({kind:$('kd').value,plName:$('pn').value.trim(),dfName:$('dn').value.trim()||'وزير الداخلية',dfMore:+$('dm').value,no:$('no').value.trim(),rl:($('rl')||{value:''}).value.trim(),yr:$('yr').value.trim(),d:$('d').value.trim(),m:$('m').value.trim(),y:$('y').value.trim(),facts:$('fx').value,cases:$('cx').value,tf:$('tf').value,app:'',appBox:(()=>{const b=$('apb');return b&&!$('apbd').hidden&&b.value.trim()?b.value:''})()});
 const OR=['أولاً','ثانياً','ثالثاً','رابعاً','خامساً','سادساً'];
 const isPre=d=>d&&d.pre!=null?!!d.pre:/^صفة/.test(String((d||{}).title||'').trim());
 function groupPre(L){const out=[];let buf=[];
@@ -2087,6 +2099,15 @@ $('cln').onclick=async()=>{
  try{navigator.serviceWorker&&(await navigator.serviceWorker.getRegistrations()).forEach(x=>{})}catch(e){}
  toast('تم التنظيف ✓ — تُعاد تهيئة البرنامج');setTimeout(()=>location.reload(),900)};
 // ===== فحص البرنامج: يولّد مذكرة تجريبية من كل نوع ويتحقق من سلامتها =====
+function anchorMiss(files){const dec=new TextDecoder(),doc=files.find(f=>f.name==='word/document.xml');if(!doc)return['ملف document.xml مش موجود'];
+ const tx=(dec.decode(doc.data).match(PRE)||[]).map(ptext),out=[],L=locFor('m');
+ const need=[['سطر المدعى عليه',t=>/مدعى\s*علي/.test(t)],['سطر المدعي',t=>/^\s*السيد/.test(t)&&/مدع/.test(t)],['سطر رقم الدعوى',t=>/الدعوى\s*رقم/.test(t)],['سطر الجلسة',t=>/لنظرها\s+جلسة/.test(t)],['عبارة البداية «'+L.s0+'»',t=>find(t,L.s0)]];
+ need.forEach(function(x){if(!tx.some(x[1]))out.push(x[0])});
+ const A1=String(L.s1).split(/[|\n]/).map(x=>x.trim()).filter(Boolean);
+ if(!tx.some(t=>A1.some(a=>find(t,a))))out.push('عبارة النهاية «'+A1[0]+'»');
+ if(!tx.some(t=>/وهدي\S*\s+بما\s+تقدم/.test(t)))out.push('فقرة «وهديا بما تقدم»');
+ if(!tx.some(t=>/ولما\s+كان\s+الثابت\s+من\s+عريض/.test(t))&&!tx.some(t=>/^ومن\s+ثم\s+ف/.test(t)))out.push('فقرة التصرف («ولما كان الثابت» أو «ومن ثم ف»)');
+ return out}
 async function selfTest(prog){
  const rows=[],td=new TextDecoder(),FACTS='بموجب عريضة أودعت قلم كتاب محكمة القضاء الإداري بالقاهرة أقام المدعي دعواه الماثلة طالباً في ختامها الحكم:\nأولاً: قبول الدعوى شكلاً\nثانياً: وبصفة مستعجلة وقف تنفيذ القرار السلبي بالامتناع عن شطب القضية رقم ٥٠ لسنة ٢٠٢٠ جنح الدقي\nثالثاً: وفي الموضوع بإلغاء القرار\nويزعم المدعي إدراج اسمه بسجل المعلومات الجنائية بزعم من أن القضية رقم ٥٠ لسنة ٢٠٢٠ جنح الدقي صدر فيها تصرف نهائي.';
  const verify=async(blob,names)=>{const fs=await readZip(await blob.arrayBuffer()),d=fs.find(f=>f.name==='word/document.xml');if(!d)throw Error('لا يوجد document.xml');
@@ -2100,6 +2121,12 @@ async function selfTest(prog){
   rows.push(['ضغط الملفات',typeof DecompressionStream==='function'&&typeof CompressionStream!=='undefined'||typeof DecompressionStream==='function'?'ok':'bad',typeof DecompressionStream==='function'?'مدعوم':'المتصفح لا يدعم فك الضغط'])
   try{JSON.parse(gv('arch')||'[]');JSON.parse(gv('roll')||'[]');rows.push(['الأرشيف والرول','ok',toAr(arch.length)+' مذكرة في الأرشيف · '+toAr(ROLL.length)+' في الرول'])}catch(e){rows.push(['الأرشيف والرول','bad','بيانات تالفة'])}
   rows.push(['PDF Lens','ok','ملف لينس المشترك (pdf-tool./lens.html)'])
+  for(const t of types){const prevC=cur;cur=t.id;const bad=[],sk=[];let n=0;
+   for(const k of ['m','f','m2','mN','fN','d']){let r;try{r=bytes(k)}catch(e){r=null}
+    if(!r||!r.b){sk.push(KN[k]||k);continue}
+    try{const am=anchorMiss(await readZip(r.b.buffer));if(am.length)bad.push((KN[k]||k)+': '+am.join('، '));else n++}catch(e){bad.push((KN[k]||k)+': '+e.message)}}
+   cur=prevC;
+   rows.push(['مراسي القوالب — '+t.name,bad.length?'bad':n?'ok':'skip',bad.length?bad.join(' | '):(n?'سليمة: '+toAr(n)+' قالب'+(sk.length?' · غير مرفوع: '+toAr(sk.length):''):'لم تُرفع قوالب لهذا النوع')])}
   // 2) مذكرات الدفاع
   const base={dfName:'وزير الداخلية',dfMore:2,no:'١٢٣',rl:'',yr:'٢٠٢٠',d:'١٥',m:'١١',y:'٢٠٢٦',facts:FACTS,cases:'القضية رقم ٥٠ لسنة ٢٠٢٠ جنح الدقي',tf:'صدر فيها حكم بالبراءة',app:'',appBox:''};
   for(const t of types){let ok=0,bad=[],sk=0;
@@ -2215,7 +2242,6 @@ $('lcb').onclick=()=>{let o=null;try{o=JSON.parse(gv(LC)||'null')}catch(e){}if(!
  if(($('pn').value||$('no').value||$('fx').value.trim())&&!confirm('الاسترجاع هيحل محل البيانات الحالية. تكمل؟'))return;
  selectMemo(o.ty,o.kd);$('pn').value=o.pn;$('no').value=o.no;$('fx').value=o.fx;$('fx')._snap=o.fx;$('cx').value=o.cx||'';$('ap').value=o.ap||'';$('tf').value=o.tf||'';cxUpd();setTimeout(stepReset,50);saveDraft();say('اتسترجعت القضية السابقة ✓')};
 async function genOne(){try{
- if(isApp()&&!$('ap').value.trim()&&!appSkip){const z=await askApp('gen');if(z==='cancel')return;if(z==='skip')appSkip=true}
  const c=curCase(),r=bytes(c.kind);if(!r.b){say(r.n,1);return}
  const v=validate(c,null),f=c.facts.trim();
  let mb=null,fw=[];if(!v.e.length){mb=await makeMemo(c);fw=(window.lastFW||[]).map(x=>'🔤 '+x)}
@@ -2224,7 +2250,7 @@ async function genOne(){try{
   lines:[['المدعي',(c.plName||'—')+' ('+(KN[c.kind]||'—')+')'],['الدعوى',(c.no||'—')+' لسنة '+(c.yr||'—')+' ق'],...describe(c),['الطلبات',f?f.slice(0,90)+(f.length>90?'…':''):'فارغة — بخط اليد']],
   shared:{e:v.e,w:sw},items:[]})))return}
  if(!mb)mb=await makeMemo(c);
- {const pb=await previewEdit(mb,v.e.length||gv('rvall')==='1'?[]:sw);if(!pb)return;dlBlob(pb,fname(c))}arc(c);ra();appSkip=false;snapCase();['pn','no','rl','fx','cx','ap','tf'].forEach(k=>$(k).value='');$('dn').value='وزير الداخلية';$('dm').value='2';$('fx')._snap=null;stepReset();saveDraft();try{$('rollc').open=true}catch(e){}window.scrollTo({top:0,behavior:'smooth'});say('تم التنزيل ✓ — جاهز لقضية جديدة');if(window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(()=>$('pn').focus(),300)
+ {const pb=await previewEdit(mb,v.e.length||gv('rvall')==='1'?[]:sw);if(!pb)return;dlBlob(pb,fname(c))}arc(c);ra();snapCase();['pn','no','rl','fx','cx','ap','tf'].forEach(k=>$(k).value='');$('dn').value='وزير الداخلية';$('dm').value='2';$('fx')._snap=null;stepReset();saveDraft();try{$('rollc').open=true}catch(e){}window.scrollTo({top:0,behavior:'smooth'});say('تم التنزيل ✓ — جاهز لقضية جديدة');if(window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(()=>$('pn').focus(),300)
 }catch(err){say('حدث خطأ: '+err.message,1)}}
 $('go').onclick=genOne;
 /* ===== الرول ===== */
@@ -2359,7 +2385,7 @@ function rollShow(){
   h+='<tr data-i="'+ROLL.indexOf(c)+'" style="cursor:pointer;background:'+(dn1?'rgba(46,139,87,.25)':'var(--c)')+';color:var(--t)">'+td(toAr(k))+td(toAr(c[5]||''))+td((dn1?'✓ ':'')+toAr(c[0]),'font-weight:700')+td(toAr(c[1]))+td(c[2])+td(c[3])+td(toAr(c[6]||''))+'</tr>'});
  t.innerHTML=h;t.onclick=e=>{const r=e.target.closest('tr[data-i]');if(r)rollPick(ROLL[+r.dataset.i])};
  box.appendChild(t);
- if(L.length>300){const sm=document.createElement('small');sm.textContent='يظهر أول ٣٠٠ — استخدم البحث.';box.appendChild(sm)}
+ if(L.length>300){const sm=document.createElement('small');sm.style.cssText='display:block;margin-top:6px;color:#b9770e';sm.textContent='يظهر أول ٣٠٠ من '+toAr(L.length)+' — استخدم البحث أو اختر الجلسة لعرض الباقي.';box.appendChild(sm)}
 }
 function rollPick(c){
  if(($('pn').value||$('no').value||$('fx').value.trim())&&!confirm('هيحل محل البيانات الحالية. تكمل؟'))return;
@@ -2380,7 +2406,7 @@ $('rFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   sv('roll',JSON.stringify(ROLL));rollSes();rollShow()}catch(err){$('rInfo').textContent='تعذّرت قراءة الملف: '+err.message}};
 rollSes();rollChips();rollShow();
 
-$('nw').onclick=()=>{appSkip=false;snapCase();['pn','no','fx','cx','ap','tf'].forEach(k=>$(k).value='');$('fx')._snap=null;stepReset();saveDraft();$('pn').focus();window.scrollTo({top:0,behavior:'smooth'});say('جاهز لقضية جديدة — النوع والمدعى عليه والجلسة والدفوع كما هي.')};
+$('nw').onclick=()=>{snapCase();['pn','no','fx','cx','ap','tf'].forEach(k=>$(k).value='');$('fx')._snap=null;stepReset();saveDraft();$('pn').focus();window.scrollTo({top:0,behavior:'smooth'});say('جاهز لقضية جديدة — النوع والمدعى عليه والجلسة والدفوع كما هي.')};
 // batch
 function rbt(){const L=$('btl');L.innerHTML='';
  if(!bt.length)L.innerHTML='<small style="display:block;margin-top:8px">لا توجد صفوف. اضغط «＋ صف».</small>';
@@ -2528,30 +2554,10 @@ const appKey=()=>{if(cur===mtId.wq)return 'wq';if(cur===mtId.sq)return 'sq';if(c
  const n=GN_NORM((types.find(t=>t.id===cur)||{}).name||'');if(/موضوع/.test(n))return '';
  if(/رد (ال)?اعتبار/.test(n))return 'rd';if(/وقف (ال)?تنفيذ/.test(n))return 'wq';if(/سقوط/.test(n))return 'sq';return ''};
 const isRD=()=>{const k=tkeyOf(cur);return k==='rdj'||k==='rdh'};
-const isApp=()=>false;
-const appLabel=()=>({wq:'تطبيق وقف التنفيذ',sq:'تطبيق سقوط العقوبة',rd:'تطبيق رد الاعتبار'})[appKey()]||'التطبيق';
+/* «التطبيق» في شاشة الدفاع مقفول نهائيًا: خانة «الصق التطبيق» (ap) ونافذة askApp اتشالوا،
+   والتطبيق المدمج (apb) شغّال زي ما هو. لو رجع مطلوب: رجّعهم من تاريخ المستودع قبل ١٫٨٢. */
 const lgA=(i,k)=>gv(lkk(i,k))||'';
-let appSkip=false;
-function appUI(){const on=isApp();$('apd').hidden=!on;if(!on)return;const has=!!$('ap').value.trim();$('aps').textContent=(has?'✓ ':'⚠ ')+appLabel()+(has?' (مُدخل)':' — الصقه هنا')}
-const _sync0=syncUI;syncUI=function(){_sync0();appUI();tfUpd();stepUpd()};
-pasteClean($('ap'));$('ap').addEventListener('input',appUI);
-$('cl3').onclick=()=>{learn($('ap'));$('ap').value=lensText($('ap').value);$('ap')._snap=$('ap').value;saveDraft();appUI()};
-async function askApp(mode){const k=$('kd').value;let paras=[];
- try{const r=bytes(k);if(r.b)paras=(await docParas(await filesOf(r,k))).filter(x=>x.length>=3)}catch(e){}
- return new Promise(res=>{
-  const ov=modal('<h3>'+esc(appLabel())+'</h3><div class="me" style="margin-bottom:8px">⚠ المذكرة تحتاج «'+esc(appLabel())+'». الصقه وحدّد بدايته ونهايته في المذكرة.</div><textarea id="mxT" rows="5" placeholder="الصق «'+esc(appLabel())+'» هنا"></textarea>'
-   +'<label style="display:block;font-weight:600;margin-top:8px">بداية التطبيق في المذكرة (آخر كلام قبله)</label><input id="mx0" style="width:100%;box-sizing:border-box"><label style="display:block;font-weight:600;margin-top:8px">نهاية التطبيق في المذكرة (أول كلام بعده)</label><input id="mx1" style="width:100%;box-sizing:border-box">'
-   +'<div id="mxL" style="max-height:150px;overflow:auto;border:1px solid var(--b);border-radius:10px"></div>'
-   +'<div class="r" style="margin-top:12px"><button class="go" id="mxY" style="margin:0;flex:1">✓ '+(mode==='gen'?'حفظ وتحرير':'حفظ')+'</button>'+(mode==='gen'?'<button class="s" id="mxS">من غير تطبيق</button>':'')+'<button class="s" id="mxN">إلغاء</button></div>');
-  const T=ov.querySelector('#mxT'),a0=ov.querySelector('#mx0'),a1=ov.querySelector('#mx1');T.value=$('ap').value;a0.value=lgA(2,k);a1.value=lgA(3,k);pasteClean(T);let act=a0;a0.onfocus=()=>act=a0;a1.onfocus=()=>act=a1;
-  const box=ov.querySelector('#mxL');paras.slice(0,150).forEach(t=>{const d=document.createElement('div');d.style.cssText='padding:7px 10px;border-bottom:1px solid var(--b);cursor:pointer;font-size:13px';d.textContent=t.length>80?t.slice(0,80)+'…':t;
-   d.onclick=()=>{if(act===a0){a0.value=t.replace(/[\s:：]+$/,'');a1.focus();a1.select()}else a1.value=t.split(/\s+/).slice(0,6).join(' ')};box.append(d)});
-  const done=v=>{ov.remove();res(v)};
-  ov.querySelector('#mxY').onclick=()=>{const tx=T.value.trim(),x=a0.value.trim(),y=a1.value.trim();if(tx&&(!x||!y)){toast('حدّد بداية ونهاية التطبيق.');return}
-   $('ap').value=tx;if(x)sv(lkk(2,k),x);if(y)sv(lkk(3,k),y);saveDraft();appUI();done(tx?'ok':'skip')};
-  const sk=ov.querySelector('#mxS');if(sk)sk.onclick=()=>done('skip');ov.querySelector('#mxN').onclick=()=>done('cancel');
-  ov.addEventListener('keydown',e=>{if(e.key==='Escape')done('cancel')});setTimeout(()=>T.focus(),50)})}
-$('apa').onclick=()=>askApp('edit');
+const syncUI0=syncUI;syncUI=function(){syncUI0();tfUpd();stepUpd()};
 /* ===== خطوات: كل خانة مقفولة ومخفية لحد ما اللي قبلها تتملي ===== */
 const STP=[['stp2','الأطراف'],['stp3','الدعوى والجلسة'],['stp4','الطلبات الختامية'],['stp5','الدفوع الشكلية']];
 let stOpen=new Set(),stepOK=false;

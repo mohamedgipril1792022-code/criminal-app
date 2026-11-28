@@ -1936,10 +1936,28 @@ function say(t,bad){$('st').textContent=t;$('st').className=bad?'e':'';try{toast
 // ===== speed-ups: saved defendants, review + warnings, archive, batch =====
 let bt=[];try{const o=JSON.parse(gv('draft_bt')||'[]');if(Array.isArray(o))bt=o.filter(r=>r&&typeof r==='object')}catch(e){}
 let arch=[];try{arch=JSON.parse(gv('arch')||'[]')}catch(e){}if(!Array.isArray(arch))arch=[];
-const ARCH_MAX=1000;let archTrimT=0;
-const svA=()=>{let cut=0;if(arch.length>ARCH_MAX){cut=arch.length-ARCH_MAX;arch.length=ARCH_MAX}
- sv('arch',JSON.stringify(arch));
- if(cut&&Date.now()-archTrimT>60000){archTrimT=Date.now();try{toast('⚠ الأرشيف وصل '+toAr(ARCH_MAX)+' مذكرة — اتشال أقدم '+toAr(cut)+'. نزّل نسخة احتياطية للأقدم.')}catch(e){}}};
+const ARCH_MAX=1000;let archAskT=0;
+/* السقف مش حذف تلقائي: أول ما الأرشيف يعدّي السقف بنوقف ونسأل قبل أي حذف.
+   «رجوع» = الاحتفاظ بالكل (ولا مذكرة تتشال)، و«تنزيل نسخة احتياطية وتقليم» = ننزّل الأقدم الأول،
+   وبعد ما التنزيل ينجح بس نشيله. لو التنزيل فشل: مفيش حذف. */
+const archExport=async n=>{const old=arch.slice(-n);
+ const data=JSON.stringify({app:'tasgeel',ver:(typeof APP_VER!=='undefined'?APP_VER:''),at:new Date().toISOString(),count:old.length,arch:old},null,1);
+ const nm='أرشيف-أقدم-'+toAr(old.length)+'-مذكرة.json';
+ try{const b=new Blob([data],{type:'application/json'});
+  if(await saveToFolder(b,nm))return true;
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}catch(e){return false}};
+const archGuard=()=>{if(arch.length<=ARCH_MAX)return;
+ if(Date.now()-archAskT<300000)return;archAskT=Date.now();
+ (async()=>{const cut=arch.length-ARCH_MAX;
+  const goOn=await review({title:'الأرشيف وصل '+toAr(ARCH_MAX)+' مذكرة',ok:'تنزيل نسخة احتياطية وتقليم',
+   lines:[['الأرشيف',toAr(arch.length)+' مذكرة — السقف '+toAr(ARCH_MAX)],['التقليم','أقدم '+toAr(cut)+' مذكرة (بتتنزّل نسخة قبل الحذف)']],
+   shared:{e:[],w:['مفيش أي مذكرة اتشالت لحد دلوقتي. «رجوع» = الاحتفاظ بالكل والمتابعة زي ما إنت.']},items:[]});
+  if(!goOn){toast('تمام — مفيش حاجة اتشالت. الأرشيف فيه '+toAr(arch.length)+' مذكرة.');return}
+  const ok=await archExport(cut);
+  if(!ok){toast('⚠ تعذّر تنزيل النسخة الاحتياطية — مفيش حاجة اتشالت.');return}
+  arch.length=ARCH_MAX;svA();try{ra()}catch(e){}try{rollShow()}catch(e){}
+  toast('اتنزّلت نسخة احتياطية بأقدم '+toAr(cut)+' مذكرة، واتشالت من الأرشيف.')})().catch(function(){})};
+const svA=()=>{sv('arch',JSON.stringify(arch));archGuard()};
 function toEn(t){return String(t==null?'':t).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776)}
 const DMN=['','وآخر','وآخرين'],fmtT=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'});
 // saved defendants
@@ -2669,7 +2687,7 @@ try{window.APP_CODE=APP_CODE;window.APP_VER=APP_VER;window.APP_DATE=APP_DATE}cat
 const APP_NEW=['مذكرات الرأي: القضية أو الرقم غير المؤكد من لينس يوقف التحرير لحد ما تأكّد القراءة (بدل ما يعدي بتحذير)',
 'مذكرات الرأي: لو عدد القضايا في «لصالح الدولة» و«ضد الدولة» مش مطابق لقائمة القضايا، التحرير بيقف ويقول الفرق',
 'مذكرات الرأي: تكرار الدعوى بقى بيفرّق بين «نفس المدعي» و«مدعٍ مختلف» — مش مجرد نفس الرقم والسنة',
-'الأرشيف: السقف بقى ١٠٠٠ مذكرة، وقبل ما يشيل الأقدم بيظهر تنبيه بالعدد',
+'الأرشيف: السقف بقى ١٠٠٠ مذكرة — ولما يوصل السقف مفيش حذف تلقائي: البرنامج بيوقف ويسأل «تنزيل نسخة احتياطية للأقدم وتقليم» أو «الاحتفاظ بالكل»، ولو التنزيل فشل مفيش أي مذكرة تتشال',
 'الرول: لما الجلسة أكبر من ٣٠٠ صف بيقول «يظهر أول ٣٠٠ من …» بالعدد الكلي',
 'التحديث: رقم النسخة بقى في مكان واحد (APP_CODE) وversion.json لازم يطابقه، وفيه فحص جاهز قبل الرفع',
 'التحديث: البرنامج بيسجّل sw.js بنفسه، وزرار «تحديث» بيمسح كاش البرنامج بس مش كاش كل الموقع',

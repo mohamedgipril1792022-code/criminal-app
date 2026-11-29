@@ -1283,10 +1283,13 @@ function judgFacts(S){
   if(i0<0)return out;
   let first=byAq?ps[i0].replace(/^.*?(?=أقام)/,'').trim():(/(?:ال)?(?:وقائع|واقعات)/.test(ps[i0])?ps[i0].replace(/^.*?(?:ال)?(?:وقائع|واقعات)(?:\s+الدعوى)?\s*[:\-]?\s*/,'').trim():ps[i0].replace(/^.*?(?=أقام)/,'').trim());
   const cutS=p=>{const m=p.match(SALF);if(!m)return null;const e=m.index+m[0].length,dot=p.slice(e).search(/[.؛]/);return p.slice(0,e+(dot>=0&&dot<60?dot+1:0)).trim()};
+  // لو القراءة لزّقت الفقرات في سطر واحد: نقطع عند أول «المحكمة / وحيث / ومن حيث / بعد الاطلاع / فلهذه الأسباب / حكمت» جوه الفقرة
+  const STP=/\s(?:المحكمة\s+(?=و?حيث|بعد|ومن\s+حيث|من\s+حيث)|بعد\s+الاطلاع|وبعد\s+الاطلاع|ومن\s+حيث|وحيث\s+[إا]ن|وقد\s+جرى\s+تحضير|وتدوول|فلهذه\s+الأسباب|حكمت\s+المحكمة)/;
+  const cutT=p=>{const m=p.slice(8).match(STP);return m?p.slice(0,8+m.index).trim():null};
   const arr=[];let ended=false;
-  {const c=cutS(first);if(c!=null){arr.push(c);ended=true}else if(first)arr.push(first)}
-  for(let k=i0+1;!ended&&k<ps.length&&k<i0+16;k++){const p=ps[k];if(/^(?:المحكمة|بعد\s+الاطلاع|ومن\s+حيث|وحيث|من\s+حيث|الاسباب|الأسباب|حكمت|وبعد\s+الاطلاع|بعد\s+سماع|وبعد\s+سماع)/.test(p))break;
-   const c=cutS(p);if(c!=null){arr.push(c);ended=true;break}arr.push(p)}
+  {const c=cutS(first);if(c!=null){arr.push(c);ended=true}else{const t=cutT(first);if(t!=null){arr.push(t);ended=true}else if(first)arr.push(first)}}
+  for(let k=i0+1;!ended&&k<ps.length&&k<i0+16;k++){const p=ps[k];if(/^(?:المحكمة|بعد\s+الاطلاع|ومن\s+حيث|وحيث|من\s+حيث|الاسباب|الأسباب|حكمت|وبعد\s+الاطلاع|بعد\s+سماع|وبعد\s+سماع|وقد\s+جرى\s+تحضير|وتدوول)/.test(p))break;
+   const c=cutS(p);if(c!=null){arr.push(c);ended=true;break}const t=cutT(p);if(t!=null){if(t)arr.push(t);ended=true;break}arr.push(p)}
   while(arr.length&&/^(?:الوقائع|الواقعات|بالجلسة|[-–\d\s]*)$/.test(arr[arr.length-1].trim()))arr.pop();
   if(arr.length>14)arr.length=14;
   out.facts=arr.map(p=>toAr(p.replace(/\s+/g,' ').trim())).filter(Boolean);
@@ -1469,7 +1472,7 @@ window.defPreview=async(no,yr,pl)=>{const d=await findDef(no,yr);if(!d)return nu
      if(br&&paras.length>6)break;if(t)paras.push({t,b:/<w:b\/>|<w:b w:val="(?:1|true)"/.test(q),c:/<w:jc w:val="center"/.test(q)});if(paras.length>=60)break}}}}catch(e){paras=null}
  return{name:d.name||'',no:toAr(f.no||no),yr:toAr(f.yr||yr),pl:f.pl||'',df:f.df||'',cs:f.cs||'',facts:f.facts||[],paras,warn}};
 window.lensToOpinion=async(text,dstr,imgs,ov)=>{const js=parseJudg(text);
- if(ov&&ov.length===js.length)js.forEach((j,i)=>{const v=ov[i];if(!v)return;try{const pf=x=>String(x||'').split('\n').map(z=>z.replace(/^\s*(?:[\d٠-٩]+\s*[-–.)]\s*)?(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(Boolean).join('\n'),lr=(o,n)=>{o=String(o||'').trim();n=String(n||'').trim();if(o&&n&&o!==n)learn({_snap:o,value:n})};lr(pf((j.cases||[]).join('\n')),pf((v.cases||[]).join('\n')));if(j.ty==='r'){lr(j.fv,v.fv);lr(j.ag,v.ag)}else lr(j.app,v.app)}catch(e){}if((v.cases||[]).length)j.cases=v.cases;if(j.ty==='r'){if(v.fv)j.fv=v.fv;if(v.ag)j.ag=v.ag}else if(v.app)j.app=v.app;j.warns=j.warns.filter(w=>!/القضايا|التصرف|قضية|قضايا|لصالح الدولة|ضد الدولة|البنود|رقم أو سنة/.test(w));j.rev=1});
+ if(ov&&ov.length===js.length)js.forEach((j,i)=>{const v=ov[i];if(!v)return;try{const pf=x=>String(x||'').split('\n').map(z=>z.replace(/^\s*(?:[\d٠-٩]+\s*[-–.)]\s*)?(?:ال)?قضي[ةه]\s+(?:رقم\s+)?/,'').trim()).filter(Boolean).join('\n'),lr=(o,n)=>{o=String(o||'').trim();n=String(n||'').trim();if(o&&n&&o!==n)learn({_snap:o,value:n})};lr(pf((j.cases||[]).join('\n')),pf((v.cases||[]).join('\n')));if(j.ty==='r'){lr(j.fv,v.fv);lr(j.ag,v.ag)}else lr(j.app,v.app)}catch(e){}if(v.jf!=null){j.jfacts=String(v.jf).split(/\n+/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean)}if((v.cases||[]).length)j.cases=v.cases;if(j.ty==='r'){if(v.fv)j.fv=v.fv;if(v.ag)j.ag=v.ag}else if(v.app)j.app=v.app;j.warns=j.warns.filter(w=>!/القضايا|التصرف|قضية|قضايا|لصالح الدولة|ضد الدولة|البنود|رقم أو سنة/.test(w));j.rev=1});
  const dm0=toEn(dstr||'').match(/(\d{1,4})\D+(\d{1,2})\D+(\d{1,4})/),od=dm0?(+dm0[1]>31?{d:+dm0[3],m:+dm0[2],y:+dm0[1]}:{d:+dm0[1],m:+dm0[2],y:+dm0[3]<100?2000+ +dm0[3]:+dm0[3]}):null;
  if(od)js.forEach(j=>{j.d=od.d;j.m=od.m;j.y=od.y;j.warns=j.warns.filter(w=>w!=='تاريخ الجلسة')});
  const dfill=new Set();{const cnt={};js.forEach(j=>{if(j.d&&j.m&&j.y){const k=j.d+'/'+j.m+'/'+j.y;cnt[k]=(cnt[k]||0)+1}});const top=Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0];if(top&&top[1]>=1){const [d1,m1,y1]=top[0].split('/').map(Number);js.forEach((j,i)=>{if(!(j.d&&j.m&&j.y)){j.d=d1;j.m=m1;j.y=y1;j.warns=j.warns.filter(w=>w!=='تاريخ الجلسة');dfill.add(j)}})}}
@@ -2774,10 +2777,10 @@ $('kdel').onclick=()=>{const k=$('kd').value,c=ck.find(x=>x.id===k);if(vis().len
 $('kres').onclick=()=>{if(!hk.length){toast('لا توجد أنواع مخفية.');return}hk=[];sv('hkinds','[]');rkd();tpl();chk();rbt()};
 {const g0=isF($('kd').value)?'f':'m';pin?selectMemo(pin.t,g0):selectMemo(cur,(isM($('kd').value)||isF($('kd').value))?g0:$('kd').value);
  const gg=gnGuess($('pn').value);if(gg&&gg!==(isF($('kd').value)?'f':'m'))selectMemo(cur,gg)}
-const APP_CODE=185,APP_VER=String(APP_CODE),APP_DATE='2026-11-29',MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const APP_CODE=186,APP_VER=String(APP_CODE),APP_DATE='2026-11-29',MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 /* رقم النسخة يُنشر عالميًا لشريط التحديث (سكربت منفصل بعده) */
 try{window.APP_CODE=APP_CODE;window.APP_VER=APP_VER;window.APP_DATE=APP_DATE}catch(e){}
-const APP_NEW=['مذكرات الرأي بدون مذكرة دفاع: الوقائع من الحكم بقت من «أقام المدعي الدعوى الماثلة بموجب عريضة…» لحد «…طلباته سالفة البيان» (أو نفس المعنى: الطلبات المتقدمة / آنفة الذكر / المشار إليها…)','مذكرات الرأي: على الموبايل «📁 فولدر الأحكام» بيخليك تختار ملفات الأحكام PDF نفسها (الموبايل مابيدعمش اختيار فولدر)','مذكرات الرأي: الكارت القديم بقى «القائمة» بس — شيلنا البحث ورفع مذكرة جاهزة والمثال الفاضي','مذكرات الرأي من الرول: ارفع رول الأحكام ومذكرات الدفاع واختر فولدر الأحكام PDF، ثم افتح أي دعوى «ضد» (أو «⚡ تلقائي» للكل) — الحكم يُقرأ في الخلفية وتظهر شاشة المراجعة، وبعد الاعتماد تُحرَّر مذكرة الرأي','شيلنا الفهرسة بالمجموعات وزر «إنشاء مذكرات الرأي» ومفتاح «أحكام» من لينس — لينس بقى للعرائض والتقارير','مذكرات الرأي: القضية أو الرقم غير المؤكد من لينس يوقف التحرير لحد ما تأكّد القراءة (بدل ما يعدي بتحذير)',
+const APP_NEW=['شاشة المراجعة: لو الدعوى ملهاش مذكرة دفاع، بيظهر مكانها الوقائع اللي هتتنقل لمذكرة الرأي (من أول صفحة في الحكم) وتقدر تعدّلها قبل الاعتماد','مذكرات الرأي بدون مذكرة دفاع: الوقائع من الحكم بقت من «أقام المدعي الدعوى الماثلة بموجب عريضة…» لحد «…طلباته سالفة البيان» (أو نفس المعنى: الطلبات المتقدمة / آنفة الذكر / المشار إليها…)','مذكرات الرأي: على الموبايل «📁 فولدر الأحكام» بيخليك تختار ملفات الأحكام PDF نفسها (الموبايل مابيدعمش اختيار فولدر)','مذكرات الرأي: الكارت القديم بقى «القائمة» بس — شيلنا البحث ورفع مذكرة جاهزة والمثال الفاضي','مذكرات الرأي من الرول: ارفع رول الأحكام ومذكرات الدفاع واختر فولدر الأحكام PDF، ثم افتح أي دعوى «ضد» (أو «⚡ تلقائي» للكل) — الحكم يُقرأ في الخلفية وتظهر شاشة المراجعة، وبعد الاعتماد تُحرَّر مذكرة الرأي','شيلنا الفهرسة بالمجموعات وزر «إنشاء مذكرات الرأي» ومفتاح «أحكام» من لينس — لينس بقى للعرائض والتقارير','مذكرات الرأي: القضية أو الرقم غير المؤكد من لينس يوقف التحرير لحد ما تأكّد القراءة (بدل ما يعدي بتحذير)',
 'مذكرات الرأي: لو عدد القضايا في «لصالح الدولة» و«ضد الدولة» مش مطابق لقائمة القضايا، التحرير بيقف ويقول الفرق',
 'مذكرات الرأي: تكرار الدعوى بقى بيفرّق بين «نفس المدعي» و«مدعٍ مختلف» — مش مجرد نفس الرقم والسنة',
 'الأرشيف: السقف بقى ١٠٠٠ مذكرة — ولما يوصل السقف مفيش حذف تلقائي: البرنامج بيوقف ويسأل «تنزيل نسخة احتياطية للأقدم وتقليم» أو «الاحتفاظ بالكل»، ولو التنزيل فشل مفيش أي مذكرة تتشال',

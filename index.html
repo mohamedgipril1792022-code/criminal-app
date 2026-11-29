@@ -207,8 +207,8 @@ body.sbx:not(.sbp) #sb:hover{width:196px;padding:16px 10px;box-shadow:-6px 0 18p
 <div id="gb" style="display:none"><div><button class="go" id="go">تحرير المذكرة (Word)</button><span id="st"></span></div></div>
 </div>
 
-<style>#dixbox,#rolbox,#lensk{display:none!important}</style><div id="po" hidden>
-<div class="c" id="nsc"><h2>⚖️ مذكرات الرأي من الرول</h2>
+<style>#dixbox,#rolbox,#lensk,#opl>#oq,#opl>#orl,#opl>small,#opl>.r,#opl>div[style*="margin-top:8px"]{display:none!important}</style><div id="po" hidden>
+<div class="c" id="nsc" data-p2="op"><h2>⚖️ مذكرات الرأي من الرول</h2>
 <small style="display:block;margin-bottom:6px">١) ارفع رول الأحكام ٢) ارفع مذكرات الدفاع ٣) اختر فولدر ملفات الأحكام PDF — وبعدين افتح أي دعوى «ضد» أو اضغط «تلقائي»: الحكم يتقرأ في الخلفية وتظهر شاشة المراجعة، ولما تعتمد تتعمل مذكرة الرأي.</small>
 <div class="r"><button class="s" id="nsR" style="flex:1">📊 رول الأحكام</button><button class="s" id="nsD" style="flex:1">📚 مذكرات الدفاع</button><button class="s" id="nsF" style="flex:1">📁 فولدر الأحكام</button></div>
 <small id="nsH" style="display:block;margin-top:6px;line-height:1.9"></small>
@@ -216,9 +216,9 @@ body.sbx:not(.sbp) #sb:hover{width:196px;padding:16px 10px;box-shadow:-6px 0 18p
 <div class="r" style="margin-top:8px"><button class="go" id="nsA" style="flex:1">⚡ تلقائي — كل دعاوى «ضد» واحدة ورا التانية</button></div>
 <small id="nsI" style="display:block;margin-top:6px;font-weight:600"></small>
 <div id="nsT" style="margin-top:8px"></div></div>
-<div class="c"><h2>نماذج مذكرات الرأي</h2><div id="otp"></div></div>
+<div class="c" data-p2="optpl"><h2>نماذج مذكرات الرأي</h2><div id="otp"></div></div>
 
-<div class="c"><h2>مذكرات الدفاع (الأساس)</h2>
+<div class="c" id="opl"><h2>📋 مذكرات الرأي — القائمة</h2>
 <input id="oq" placeholder="🔎 بحث في المذكرات المُولَّدة بالاسم أو رقم الدعوى" style="width:100%">
 <div id="orl" style="margin:6px 0 10px"></div>
 <small>أو ارفع مذكرة جاهزة:</small>
@@ -1543,7 +1543,7 @@ rolUi();linkUi();
 let JH=null,JIX=null,NSBUSY=false,NSSTOP=false;const NSK='nsSes';
 const nsSay=(t,bad)=>{const e=$('nsI');if(e){e.textContent=t;e.style.color=bad?'#c0392b':'var(--a)'}try{toast((bad?'⚠ ':'')+t)}catch(e){}};
 async function jPerm(ask){if(!JH)return false;try{let p=await JH.queryPermission({mode:'read'});if(p!=='granted'&&ask)p=await JH.requestPermission({mode:'read'});return p==='granted'}catch(e){return false}}
-async function jScan(ask){if(!(await jPerm(ask)))return null;const L=[];
+async function jScan(ask){if(JH&&!JH.entries)return JIX;if(!(await jPerm(ask)))return null;const L=[];
  const walk=async(d,path,dp)=>{for await(const [n,h] of d.entries()){if(h.kind==='file'&&/\.pdf$/i.test(n))L.push({n,p:path+n,h});else if(h.kind==='directory'&&dp<5)await walk(h,path+n+'/',dp+1)}};
  try{await walk(JH,'',0)}catch(e){}JIX=L;return L}
 const nums=n=>(toEn(String(n||'')).match(/\d+/g)||[]).map(x=>x.replace(/^0+/,''));
@@ -1570,7 +1570,7 @@ function nsUi(){const T=$('nsT');if(!T)return;
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('#nsS [data-ns]');if(!c)return;const v=[...document.querySelectorAll('#nsS [data-ns]:checked')].map(x=>x.dataset.ns);sv(NSK,JSON.stringify(v));nsUi()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nsT [data-nso]');if(!b)return;if(NSBUSY){nsSay('فيه دعوى شغالة دلوقتي — استنى أو أوقف التلقائي',1);return}nsRun([b.dataset.nso])});
 $('nsR').onclick=()=>$('rolf').click();$('nsD').onclick=()=>$('dixf').click();
-$('nsF').onclick=async()=>{if(!window.showDirectoryPicker){nsSay('المتصفح لا يدعم اختيار فولدر — استخدم Edge أو Chrome على اللابتوب',1);return}
+$('nsF').onclick=async()=>{if(!window.showDirectoryPicker){const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';inp.multiple=true;inp.onchange=()=>{const fl=[...inp.files];if(!fl.length)return;JIX=fl.map(f=>({n:f.name,p:f.name,h:{getFile:async()=>f}}));JH={name:'ملفات مختارة',queryPermission:async()=>'granted'};nsUi();nsSay('📁 اتختار '+toAr(fl.length)+' ملف حكم PDF')};inp.click();return}
  try{const h=await showDirectoryPicker({mode:'read',id:'crimjud'});JH=h;try{await idb('readwrite',s=>s.put(h,'jdir'))}catch(e){}nsSay('… بفحص الفولدر');await jScan(true);nsUi();nsSay('📁 «'+h.name+'» — '+toAr((JIX||[]).length)+' ملف PDF')}catch(e){if(e.name!=='AbortError')nsSay('تعذّر اختيار الفولدر: '+e.message,1)}};
 (async()=>{try{JH=await idb('readonly',s=>s.get('jdir'))||null}catch(e){JH=null}try{if(JH&&await jPerm(false))await jScan(false)}catch(e){}nsUi()})();
 {const _r=rolUi;rolUi=function(){_r();setTimeout(()=>{try{nsUi()}catch(e){}},0)};const _d=dixUi;dixUi=function(){_d();setTimeout(()=>{try{nsUi()}catch(e){}},0)}}
@@ -1628,7 +1628,7 @@ function lockIt(d,o,i){const e=d.querySelector('.stt');if(e){e.textContent='🔒
  u.onclick=ev=>{ev.preventDefault();ev.stopPropagation();delete o.lk;o._o=true;const k=ops.indexOf(o);if(k>=0){ops.splice(k,1);const f=ops.findIndex(x=>x.lk);ops.splice(f<0?ops.length:f,0,o)}ro();saveDraft()};
  const x=d.querySelector('summary [data-x]');x?x.before(u):d.querySelector('summary').appendChild(u)}
 function ro(){setTimeout(()=>{try{opStAll()}catch(e){}},0);try{linkUi()}catch(e){}const L=$('ol');L.innerHTML='';
- if(!ops.length){L.innerHTML='<div class="it" style="opacity:.55"><div class="r"><b style="flex:1;font-weight:600">1. اسم_مذكرة_الدفاع.docx</b><button class="s" disabled>✕</button></div><div class="r"><span class="lb">تاريخ الحكم</span><input disabled placeholder="يوم / شهر / سنة"></div><textarea rows="4" disabled placeholder="تطبيق الحكم"></textarea></div>';return}
+ if(!ops.length){L.innerHTML='<small style="opacity:.7">لسه مفيش مذكرات رأي — افتح دعوى من «مذكرات الرأي من الرول» فوق.</small>';return}
  const AB=(k,lab,ph)=>'<div class="ab" data-ab="'+k+'"><div style="font-weight:600;margin:10px 0 4px">'+lab+'</div><textarea rows="4" placeholder="'+ph+'"></textarea><small data-h></small><div class="r" style="margin-top:8px"><button class="s" data-p>📋 إضافة من الحافظة</button><button class="s" data-c>✨ ترتيب</button></div></div>';
  ops.forEach((o,i)=>{const d=document.createElement('details');d.className='it';const ty=o.ty||'n';d.open=o._o!==false;d.addEventListener('toggle',()=>{o._o=d.open});
   d.innerHTML='<summary><span class="cv">▾</span><b>'+(i+1)+'. <bdi>'+esc(o.name)+'</bdi></b><small class="stt"></small><button class="s" data-x type="button">✕</button></summary>'
@@ -2767,10 +2767,10 @@ $('kdel').onclick=()=>{const k=$('kd').value,c=ck.find(x=>x.id===k);if(vis().len
 $('kres').onclick=()=>{if(!hk.length){toast('لا توجد أنواع مخفية.');return}hk=[];sv('hkinds','[]');rkd();tpl();chk();rbt()};
 {const g0=isF($('kd').value)?'f':'m';pin?selectMemo(pin.t,g0):selectMemo(cur,(isM($('kd').value)||isF($('kd').value))?g0:$('kd').value);
  const gg=gnGuess($('pn').value);if(gg&&gg!==(isF($('kd').value)?'f':'m'))selectMemo(cur,gg)}
-const APP_CODE=183,APP_VER=String(APP_CODE),APP_DATE='2026-11-29',MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const APP_CODE=184,APP_VER=String(APP_CODE),APP_DATE='2026-11-29',MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 /* رقم النسخة يُنشر عالميًا لشريط التحديث (سكربت منفصل بعده) */
 try{window.APP_CODE=APP_CODE;window.APP_VER=APP_VER;window.APP_DATE=APP_DATE}catch(e){}
-const APP_NEW=['مذكرات الرأي من الرول: ارفع رول الأحكام ومذكرات الدفاع واختر فولدر الأحكام PDF، ثم افتح أي دعوى «ضد» (أو «⚡ تلقائي» للكل) — الحكم يُقرأ في الخلفية وتظهر شاشة المراجعة، وبعد الاعتماد تُحرَّر مذكرة الرأي','شيلنا الفهرسة بالمجموعات وزر «إنشاء مذكرات الرأي» ومفتاح «أحكام» من لينس — لينس بقى للعرائض والتقارير','مذكرات الرأي: القضية أو الرقم غير المؤكد من لينس يوقف التحرير لحد ما تأكّد القراءة (بدل ما يعدي بتحذير)',
+const APP_NEW=['مذكرات الرأي: على الموبايل «📁 فولدر الأحكام» بيخليك تختار ملفات الأحكام PDF نفسها (الموبايل مابيدعمش اختيار فولدر)','مذكرات الرأي: الكارت القديم بقى «القائمة» بس — شيلنا البحث ورفع مذكرة جاهزة والمثال الفاضي','مذكرات الرأي من الرول: ارفع رول الأحكام ومذكرات الدفاع واختر فولدر الأحكام PDF، ثم افتح أي دعوى «ضد» (أو «⚡ تلقائي» للكل) — الحكم يُقرأ في الخلفية وتظهر شاشة المراجعة، وبعد الاعتماد تُحرَّر مذكرة الرأي','شيلنا الفهرسة بالمجموعات وزر «إنشاء مذكرات الرأي» ومفتاح «أحكام» من لينس — لينس بقى للعرائض والتقارير','مذكرات الرأي: القضية أو الرقم غير المؤكد من لينس يوقف التحرير لحد ما تأكّد القراءة (بدل ما يعدي بتحذير)',
 'مذكرات الرأي: لو عدد القضايا في «لصالح الدولة» و«ضد الدولة» مش مطابق لقائمة القضايا، التحرير بيقف ويقول الفرق',
 'مذكرات الرأي: تكرار الدعوى بقى بيفرّق بين «نفس المدعي» و«مدعٍ مختلف» — مش مجرد نفس الرقم والسنة',
 'الأرشيف: السقف بقى ١٠٠٠ مذكرة — ولما يوصل السقف مفيش حذف تلقائي: البرنامج بيوقف ويسأل «تنزيل نسخة احتياطية للأقدم وتقليم» أو «الاحتفاظ بالكل»، ولو التنزيل فشل مفيش أي مذكرة تتشال',

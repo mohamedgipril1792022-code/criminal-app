@@ -207,7 +207,15 @@ body.sbx:not(.sbp) #sb:hover{width:196px;padding:16px 10px;box-shadow:-6px 0 18p
 <div id="gb" style="display:none"><div><button class="go" id="go">تحرير المذكرة (Word)</button><span id="st"></span></div></div>
 </div>
 
-<div id="po" hidden>
+<style>#dixbox,#rolbox,#lensk{display:none!important}</style><div id="po" hidden>
+<div class="c" id="nsc"><h2>⚖️ مذكرات الرأي من الرول</h2>
+<small style="display:block;margin-bottom:6px">١) ارفع رول الأحكام ٢) ارفع مذكرات الدفاع ٣) اختر فولدر ملفات الأحكام PDF — وبعدين افتح أي دعوى «ضد» أو اضغط «تلقائي»: الحكم يتقرأ في الخلفية وتظهر شاشة المراجعة، ولما تعتمد تتعمل مذكرة الرأي.</small>
+<div class="r"><button class="s" id="nsR" style="flex:1">📊 رول الأحكام</button><button class="s" id="nsD" style="flex:1">📚 مذكرات الدفاع</button><button class="s" id="nsF" style="flex:1">📁 فولدر الأحكام</button></div>
+<small id="nsH" style="display:block;margin-top:6px;line-height:1.9"></small>
+<div id="nsS" style="margin-top:6px"></div>
+<div class="r" style="margin-top:8px"><button class="go" id="nsA" style="flex:1">⚡ تلقائي — كل دعاوى «ضد» واحدة ورا التانية</button></div>
+<small id="nsI" style="display:block;margin-top:6px;font-weight:600"></small>
+<div id="nsT" style="margin-top:8px"></div></div>
 <div class="c"><h2>نماذج مذكرات الرأي</h2><div id="otp"></div></div>
 
 <div class="c"><h2>مذكرات الدفاع (الأساس)</h2>
@@ -1531,6 +1539,84 @@ function linkUi(){const E=$('rolk');if(!E)return;
  E.innerHTML=(has||ops.length)?('<div style="font-weight:700;margin:4px 0">🔗 حالة الربط</div>'+(h||'<small style="color:var(--a)">✓ كل شيء مربوط — لا توجد حالات تحتاج مراجعة.</small>')):''}
 rolUi();linkUi();
 
+// ===== مذكرات الرأي من الرول: رول + مذكرات دفاع + فولدر أحكام → قراءة مخفية في لينس → شاشة المراجعة → مذكرة =====
+let JH=null,JIX=null,NSBUSY=false,NSSTOP=false;const NSK='nsSes';
+const nsSay=(t,bad)=>{const e=$('nsI');if(e){e.textContent=t;e.style.color=bad?'#c0392b':'var(--a)'}try{toast((bad?'⚠ ':'')+t)}catch(e){}};
+async function jPerm(ask){if(!JH)return false;try{let p=await JH.queryPermission({mode:'read'});if(p!=='granted'&&ask)p=await JH.requestPermission({mode:'read'});return p==='granted'}catch(e){return false}}
+async function jScan(ask){if(!(await jPerm(ask)))return null;const L=[];
+ const walk=async(d,path,dp)=>{for await(const [n,h] of d.entries()){if(h.kind==='file'&&/\.pdf$/i.test(n))L.push({n,p:path+n,h});else if(h.kind==='directory'&&dp<5)await walk(h,path+n+'/',dp+1)}};
+ try{await walk(JH,'',0)}catch(e){}JIX=L;return L}
+const nums=n=>(toEn(String(n||'')).match(/\d+/g)||[]).map(x=>x.replace(/^0+/,''));
+function jFind(R){if(!JIX)return null;const no=String(R.no).replace(/^0+/,''),yr=String(R.yr).replace(/^0+/,'');
+ const c=JIX.filter(x=>nums(x.n).includes(no));if(c.length<=1)return c[0]||null;
+ const c2=c.filter(x=>nums(x.n).includes(yr));return (c2.length?c2:c)[0]}
+const nsHasDef=k=>{if(dix[k])return true;try{return arch.some(a=>a&&a.c&&dkey(a.c.no,a.c.yr)===k)}catch(e){return false}};
+const nsDone=k=>!!(rolj[k]&&rolj[k].done)||ops.some(o=>o.lk&&dkey(o.f.no,o.f.yr)===k);
+function nsSel(names){let sel;try{sel=JSON.parse(gv(NSK)||'null')}catch(e){sel=null}if(!Array.isArray(sel))sel=names.slice(-1);sel=sel.filter(n=>names.includes(n));if(!sel.length&&names.length)sel=[names[names.length-1]];return sel}
+function nsKeys(){const names=[...new Set(Object.values(rolj).map(r=>r.ses))],sel=nsSel(names);return Object.keys(rolj).filter(k=>rolj[k].cls==='ضد'&&sel.includes(rolj[k].ses))}
+function nsUi(){const T=$('nsT');if(!T)return;
+ const dv=n=>{const x=rolDate(n);return x?x.y*10000+x.m*100+x.d:0},names=[...new Set(Object.values(rolj).map(r=>r.ses))].sort((a,b)=>dv(a)-dv(b)),sel=nsSel(names);
+ let aN=0;try{aN=arch.length}catch(e){}
+ $('nsH').innerHTML=(names.length?'📊 الرول: '+toAr(Object.keys(rolj).length)+' دعوى في '+toAr(names.length)+' جلسة':'📊 لم يُرفع رول بعد')+'<br>'+'📚 مذكرات الدفاع المرفوعة: '+toAr(Object.keys(dix).length)+(aN?' (وبيدوّر كمان في الأرشيف: '+toAr(aN)+')':'')+'<br>'+(JH?'📁 فولدر الأحكام: «'+esc(JH.name)+'»'+(JIX?' — '+toAr(JIX.length)+' ملف PDF':' — هيتفحص أول ما تفتح دعوى'):'📁 لم يُختر فولدر الأحكام بعد');
+ $('nsS').innerHTML=names.length?'<div style="font-weight:700;margin-bottom:2px">الجلسات:</div>'+names.map(n=>{const a=Object.values(rolj).filter(r=>r.ses===n&&r.cls==='ضد').length;return '<label class="ck" style="display:inline-flex;margin:2px 10px 2px 0"><input type="checkbox" data-ns="'+esc(n)+'"'+(sel.includes(n)?' checked':'')+'><span>'+esc(n.replace(/_/g,'/'))+' — ضد: '+toAr(a)+'</span></label>'}).join(''):'';
+ const ks=Object.keys(rolj).filter(k=>rolj[k].cls==='ضد'&&sel.includes(rolj[k].ses));
+ if(!ks.length){T.innerHTML=names.length?'<small>مفيش أحكام «ضد» في الجلسات المختارة.</small>':'';return}
+ const nd=ks.filter(nsDone).length;
+ T.innerHTML='<div style="font-weight:700;margin:4px 0">أحكام «ضد» — '+toAr(ks.length)+' دعوى · اتعمل منها '+toAr(nd)+'</div>'+ks.map(k=>{const R=rolj[k],d=nsHasDef(k),pf=jFind(R),dn=nsDone(k);
+  return '<div class="it" style="padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap'+(dn?';opacity:.6':'')+'"><b style="flex:1;min-width:160px;font-weight:600">'+toAr(R.no)+' / '+toAr(R.yr)+' — '+esc(R.pl||'')+'</b>'
+  +'<span title="مذكرة الدفاع" style="color:'+(d?'var(--a)':'#b9770e')+'">'+(d?'📚 ✓':'📚 ✗')+'</span>'
+  +'<span title="ملف الحكم" style="color:'+(pf?'var(--a)':(JIX?'#c0392b':'inherit'))+'">'+(pf?'⚖️ ✓':(JIX?'⚖️ ✗':'⚖️ ؟'))+'</span>'
+  +'<span>'+(dn?'✅ اتعملت':'')+'</span><button class="s" type="button" data-nso="'+esc(k)+'">'+(dn?'↻ إعادة':'▶ افتح')+'</button></div>'}).join('')}
+document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('#nsS [data-ns]');if(!c)return;const v=[...document.querySelectorAll('#nsS [data-ns]:checked')].map(x=>x.dataset.ns);sv(NSK,JSON.stringify(v));nsUi()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nsT [data-nso]');if(!b)return;if(NSBUSY){nsSay('فيه دعوى شغالة دلوقتي — استنى أو أوقف التلقائي',1);return}nsRun([b.dataset.nso])});
+$('nsR').onclick=()=>$('rolf').click();$('nsD').onclick=()=>$('dixf').click();
+$('nsF').onclick=async()=>{if(!window.showDirectoryPicker){nsSay('المتصفح لا يدعم اختيار فولدر — استخدم Edge أو Chrome على اللابتوب',1);return}
+ try{const h=await showDirectoryPicker({mode:'read',id:'crimjud'});JH=h;try{await idb('readwrite',s=>s.put(h,'jdir'))}catch(e){}nsSay('… بفحص الفولدر');await jScan(true);nsUi();nsSay('📁 «'+h.name+'» — '+toAr((JIX||[]).length)+' ملف PDF')}catch(e){if(e.name!=='AbortError')nsSay('تعذّر اختيار الفولدر: '+e.message,1)}};
+(async()=>{try{JH=await idb('readonly',s=>s.get('jdir'))||null}catch(e){JH=null}try{if(JH&&await jPerm(false))await jScan(false)}catch(e){}nsUi()})();
+{const _r=rolUi;rolUi=function(){_r();setTimeout(()=>{try{nsUi()}catch(e){}},0)};const _d=dixUi;dixUi=function(){_d();setTimeout(()=>{try{nsUi()}catch(e){}},0)}}
+// مذكرة الرأي من بيانات الرول (لو مش موجودة)
+async function nsMkOp(k){const R=rolj[k];const d=await findDef(R.no,R.yr),f=d?{...d.f}:{no:toAr(R.no),yr:toAr(R.yr),pl:R.pl,df:R.df,facts:[],kind:'m',cs:''};
+ if(d&&d.ix&&dix[d.ix])dix[d.ix].used=Date.now();
+ const ty=/رفض/.test(R.vd)?'r':'n',ix=ops.findIndex(x=>dkey(x.f.no,x.f.yr)===k);
+ if(ix>=0){const x=ops[ix];delete x.lk;Object.assign(x,{dd:toAr(R.d),dm:toAr(R.m),dy:toAr(R.y||Y),roll:1,nov:!R.vd},R.vd?{ty,vd:toAr(R.vd)}:{});return}
+ ops.push({name:d?d.name:('حكم_'+R.no+'_'+R.yr+'.docx'),b64:'',f,ty,vd:toAr(R.vd),dd:toAr(R.d),dm:toAr(R.m),dy:toAr(R.y||Y),app:'',fv:'',ag:'',roll:1,nov:!R.vd,nolink:!d,_w:[],_o:false});saveDraft()}
+// لينس مخفي (نفس كود لينس — قسم الأحكام)
+async function nsLens(){let f=$('nsL');
+ if(!f){f=document.createElement('iframe');f.id='nsL';f.title='قارئ الأحكام';f.setAttribute('allow','clipboard-read;clipboard-write');f.style.cssText='position:fixed;left:-10000px;top:0;width:1200px;height:900px;border:0;background:#fff';document.body.appendChild(f)}
+ const ok=()=>{try{return !!(f.contentWindow.lensRun&&f.contentWindow.pdfjsLib)}catch(e){return false}};
+ if(f.dataset.ok&&ok())return f;
+ await new Promise(r=>{f.onload=()=>r();f.src='../pdf-tool./lens.html?app=tasgeel&kind=j&hid=1&t='+Date.now()});
+ for(let i=0;i<75&&!ok();i++)await new Promise(r=>setTimeout(r,200));
+ if(!ok())throw Error('تعذّر تحميل قارئ لينس — تأكد من الاتصال بالإنترنت');
+ try{const d=f.contentDocument,t=gv('theme')||'auto';if(t!=='auto'){d.documentElement.style.colorScheme=t}}catch(e){}
+ f.dataset.ok='1';return f}
+function nsWait(R){let w=$('nsW');if(w)w.remove();w=document.createElement('div');w.id='nsW';w.dir='rtl';
+ w.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+ w.innerHTML='<div style="background:var(--c,#fff);color:var(--t,#111);border-radius:14px;padding:18px 20px;max-width:440px;width:100%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3)"><div style="font-weight:800;font-size:17px;margin-bottom:6px">⏳ جاري قراءة حكم الدعوى '+toAr(R.no)+' / '+toAr(R.yr)+'</div><div data-t style="font-size:14px;opacity:.85;min-height:20px"></div><small style="display:block;margin-top:6px;opacity:.7">شاشة المراجعة هتفتح لوحدها أول ما القراءة تخلص</small><button class="s" type="button" data-x style="margin-top:12px">إيقاف</button></div>';
+ document.body.appendChild(w);w.querySelector('[data-x]').onclick=()=>{NSSTOP=true;try{const f=$('nsL');f.contentWindow.S.stop=true;f.contentWindow.lensRun.cancel&&0}catch(e){}w.remove()};
+ return{set:t=>{const e=w.querySelector('[data-t]');if(e&&t)e.textContent=t},close:()=>w.remove()}}
+async function nsOne(k){const R=rolj[k];if(!R)return{ok:false};
+ if(!JIX)await jScan(true);if(!JH){nsSay('اختر فولدر الأحكام الأول',1);return{ok:false,stop:true}}
+ const jf=jFind(R);if(!jf){nsSay('مالقيتش ملف حكم الدعوى '+toAr(R.no)+' لسنة '+toAr(R.yr)+' في الفولدر',1);return{ok:false}}
+ await nsMkOp(k);ro();
+ const W=nsWait(R);let res;
+ try{const f=await nsLens(),file=await jf.h.getFile();res=await f.contentWindow.lensRun(file,{tick:t=>W.set(t)})}catch(e){res={ok:false,msg:e.message}}finally{W.close()}
+ if(!res||!res.ok){if(res&&res.cancel){nsSay('اتقفلت المراجعة — ماتعملتش مذكرة الدعوى '+toAr(R.no));return{ok:false,stop:true}}
+  nsSay('تعذّرت قراءة حكم الدعوى '+toAr(R.no)+(res&&res.msg?' — '+res.msg:''),1);return{ok:false}}
+ let ix=ops.findIndex(o=>dkey(o.f.no,o.f.yr)===k);
+ if(ix<0){nsSay('الحكم اتقرا لكن رقم الدعوى المقروء مختلف عن الرول — راجع القائمة تحت',1);return{ok:false}}
+ const o=ops[ix],ok=await opOne(o,ix);
+ if(ok){o.lk=Date.now();R.done=Date.now();rolSave();ro();saveDraft();nsSay('✓ اتعملت مذكرة الرأي للدعوى '+toAr(R.no)+' لسنة '+toAr(R.yr));return{ok:true}}
+ return{ok:false,stop:true}}
+async function nsRun(keys){NSBUSY=true;NSSTOP=false;const A=$('nsA'),t0=A.textContent;if(keys.length>1)A.textContent='⏹ إيقاف التلقائي';let n=0,bad=0;
+ try{for(const k of keys){if(NSSTOP)break;const r=await nsOne(k);nsUi();if(r.ok)n++;else bad++;if(r.stop&&keys.length>1)break}}
+ finally{NSBUSY=false;A.textContent=t0;nsUi()}
+ if(keys.length>1)nsSay('التلقائي خلص: اتعمل '+toAr(n)+' مذكرة'+(bad?' — '+toAr(bad)+' محتاجين مراجعة':''),!!bad&&!n)}
+$('nsA').onclick=async()=>{if(NSBUSY){NSSTOP=true;nsSay('هيقف بعد الدعوى الحالية');return}
+ if(!JH){nsSay('اختر فولدر الأحكام الأول',1);return}if(!JIX)await jScan(true);
+ const ks=nsKeys().filter(k=>!nsDone(k)&&jFind(rolj[k]));if(!ks.length){nsSay('مفيش دعاوى «ضد» فاضلة ليها ملف حكم في الفولدر',1);return}
+ nsRun(ks)};
+
 $('odb').onclick=()=>$('odf').click();
 $('odf').onchange=async()=>{ops.forEach(x=>x._o=false);for(let f of $('odf').files){if(oldDoc(f.name)){f=await fixOld(f);if(!f){say2(OLDMSG+(fixErr?' — السبب: '+fixErr:''),1);continue}}const buf=await f.arrayBuffer();
   {const fd=await readDef(buf),mo=ops.find(x=>x.nolink&&dkey(x.f.no,x.f.yr)===dkey(fd.no,fd.yr));
@@ -1760,7 +1846,7 @@ async function opOne(o,i){const m=[],r=(o.ty||'n')==='r';if(!(o.f.facts||[]).len
  if(unc.length&&!o.conf){const okc=await review({title:'تأكيد قراءة القضايا والتصرف',ok:'القراءة صحيحة — تابع',lines:[['الدعوى',(o.f.no||'—')+' لسنة '+(o.f.yr||'—')+' ق'],['المدعي',o.f.pl||'—']],shared:{e:[],w:unc},items:[]});if(!okc)return;o.conf=1;saveDraft()}
  try{const b=await genOpinion(opBytes(o.ty||'n',o.f.kind).buffer,o),fw=(window.lastFW||[]).map(x=>'🔤 '+x),dp=ops.filter((x,j)=>j!==i&&dkey(x.f.no,x.f.yr)===dkey(o.f.no,o.f.yr)&&nkn(x.f.pl||'').join(' ')===nkn(o.f.pl||'').join(' ')).length?['الدعوى '+o.f.no+' لسنة '+o.f.yr+' بنفس المدعي مكررة في القائمة.']:[];
   if(fw.length||dp.length){if(!(await review({title:'مراجعة قبل التحرير',ok:'متابعة وتنزيل',lines:[['الدعوى',(o.f.no||'—')+' لسنة '+(o.f.yr||'—')+' ق'],['المدعي',o.f.pl||'—']],shared:{e:[],w:[...dp,...fw]},items:[]})))return}
-  dlBlob(new Blob([await b.arrayBuffer()],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),opName(o,i)+'.docx',FH2);say2('تم تحرير المذكرة ✓')}
+  dlBlob(new Blob([await b.arrayBuffer()],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),opName(o,i)+'.docx',FH2);say2('تم تحرير المذكرة ✓');return true}
  catch(e){say2('تعذّر التحرير: '+e.message,1)}}
 $('go2').onclick=async()=>{
  if(!ops.length){say2('ارفع مذكرة دفاع واحدة على الأقل.',1);return}
@@ -2681,10 +2767,10 @@ $('kdel').onclick=()=>{const k=$('kd').value,c=ck.find(x=>x.id===k);if(vis().len
 $('kres').onclick=()=>{if(!hk.length){toast('لا توجد أنواع مخفية.');return}hk=[];sv('hkinds','[]');rkd();tpl();chk();rbt()};
 {const g0=isF($('kd').value)?'f':'m';pin?selectMemo(pin.t,g0):selectMemo(cur,(isM($('kd').value)||isF($('kd').value))?g0:$('kd').value);
  const gg=gnGuess($('pn').value);if(gg&&gg!==(isF($('kd').value)?'f':'m'))selectMemo(cur,gg)}
-const APP_CODE=182,APP_VER=String(APP_CODE),APP_DATE='2026-11-29',MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const APP_CODE=183,APP_VER=String(APP_CODE),APP_DATE='2026-11-29',MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 /* رقم النسخة يُنشر عالميًا لشريط التحديث (سكربت منفصل بعده) */
 try{window.APP_CODE=APP_CODE;window.APP_VER=APP_VER;window.APP_DATE=APP_DATE}catch(e){}
-const APP_NEW=['مذكرات الرأي: القضية أو الرقم غير المؤكد من لينس يوقف التحرير لحد ما تأكّد القراءة (بدل ما يعدي بتحذير)',
+const APP_NEW=['مذكرات الرأي من الرول: ارفع رول الأحكام ومذكرات الدفاع واختر فولدر الأحكام PDF، ثم افتح أي دعوى «ضد» (أو «⚡ تلقائي» للكل) — الحكم يُقرأ في الخلفية وتظهر شاشة المراجعة، وبعد الاعتماد تُحرَّر مذكرة الرأي','شيلنا الفهرسة بالمجموعات وزر «إنشاء مذكرات الرأي» ومفتاح «أحكام» من لينس — لينس بقى للعرائض والتقارير','مذكرات الرأي: القضية أو الرقم غير المؤكد من لينس يوقف التحرير لحد ما تأكّد القراءة (بدل ما يعدي بتحذير)',
 'مذكرات الرأي: لو عدد القضايا في «لصالح الدولة» و«ضد الدولة» مش مطابق لقائمة القضايا، التحرير بيقف ويقول الفرق',
 'مذكرات الرأي: تكرار الدعوى بقى بيفرّق بين «نفس المدعي» و«مدعٍ مختلف» — مش مجرد نفس الرقم والسنة',
 'الأرشيف: السقف بقى ١٠٠٠ مذكرة — ولما يوصل السقف مفيش حذف تلقائي: البرنامج بيوقف ويسأل «تنزيل نسخة احتياطية للأقدم وتقليم» أو «الاحتفاظ بالكل»، ولو التنزيل فشل مفيش أي مذكرة تتشال',
@@ -2741,7 +2827,7 @@ const PANES=[['main','📝','مذكرات الدفاع'],['tpl','📚','المذ
  $('sbt').onclick=()=>{const t=TH.includes(gv('theme'))?gv('theme'):'auto';const n=TH[(TH.indexOf(t)+1)%3];sv('theme',n);TM();toast('الوضع: '+THN[n])};TM();
  $('sbo').onclick=()=>{sv('sbx',gv('sbx')==='1'?'0':'1');SB()};$('sbp').onclick=()=>{sv('sbp',gv('sbp')==='1'?'0':'1');SB()};SB()})();
 // لينس: مفتاح «أحكام | عرائض وتقارير» — الإعدادات مشتركة والملفات منفصلة لكل قسم
-function lensKind(k,force){k=k==='d'?'d':'j';const f=$('lensf');document.querySelectorAll('#lensk [data-lk]').forEach(b=>{const on=b.dataset.lk===k;b.classList.toggle('go',on);b.classList.toggle('s',!on);b.setAttribute('aria-pressed',on)});
+function lensKind(k,force){k='d';const f=$('lensf');document.querySelectorAll('#lensk [data-lk]').forEach(b=>{const on=b.dataset.lk===k;b.classList.toggle('go',on);b.classList.toggle('s',!on);b.setAttribute('aria-pressed',on)});
  if(!f||(!force&&gv('lensKind')===k&&f.dataset.k===k))return;sv('lensKind',k);if(f.dataset.l){f.dataset.k=k;f.src='../pdf-tool./lens.html?app=tasgeel&kind='+k+'&t='+Date.now()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lensk [data-lk]');if(b)lensKind(b.dataset.lk)});
 function setPane(k){if(!PANES.some(x=>x[0]===k))k='main';const pd=$('pd'),po=$('po');

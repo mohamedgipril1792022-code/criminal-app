@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- regcode:230 · منقولة من نائب الدولة (تبويب التسجيل) -->
+<!-- regcode:231 · منقولة من نائب الدولة (تبويب التسجيل) -->
 <meta charset="utf-8">
 <script>/* ذاكرة البرنامج على اللاب (نسخة ١ · ١٢-١٢-٢٠٢٦): كل ما يحفظه البرنامج (localStorage و IndexedDB)
    يتكتب كمان في مجلد data جوه «pdf tools helper» عن طريق قارئ ويندوز، ولما البرنامج يفتح بياخد منه.
@@ -1406,7 +1406,7 @@ $('gen').onclick=function(){var c=ctx();c.defs=chosen();
  JSZip.loadAsync(b64(TPL)).then(function(z){return z.file('word/document.xml').async('string').then(function(x){
   z.file('word/document.xml',ENG.docXml(x,c,ENG.build(c)));return z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})})})
  .then(async function(blob){var fn=ENG.fileName(c),where=window.__saveBlob?await window.__saveBlob(blob,fn):false;if(!where){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove()}
-  $('genMsg').textContent='تم: '+fn+(where?' — اتحفظت في «'+where+'»':'');try{window.__rollMarkDone&&window.__rollMarkDone(c.num,c.year)}catch(_){}setTimeout(function(){try{var m=$('genMsg').textContent;window.__newMemo();$('genMsg').textContent=m+' — اتفتحت مذكرة جديدة'}catch(_){}},400);}).catch(function(e){$('genMsg').textContent='خطأ: '+e.message})};
+  $('genMsg').textContent='تم: '+fn+(where?' — اتحفظت في «'+where+'»':'');try{if(window.parent!==window&&window.parent.__regMemo)window.parent.__regMemo(blob,fn,{num:c.num,year:c.year,names:c.names,g:c.g,session:c.session,type:c.type,defName:c.defName,regCases:c.regCases})}catch(_){}try{window.__rollMarkDone&&window.__rollMarkDone(c.num,c.year)}catch(_){}setTimeout(function(){try{var m=$('genMsg').textContent;window.__newMemo();$('genMsg').textContent=m+' — اتفتحت مذكرة جديدة'}catch(_){}},400);}).catch(function(e){$('genMsg').textContent='خطأ: '+e.message})};
 // حفظ آخر بيانات
 function save(){try{var o={};FIELDS.forEach(function(f){o[f]=$(f).value});CHK.forEach(function(f){o[f]=$(f).checked});localStorage.setItem('naib_last',JSON.stringify(o))}catch(e){}}
 try{var o=JSON.parse(localStorage.getItem('naib_last')||'null');if(o){FIELDS.forEach(function(f){if(o[f]!=null)$(f).value=o[f]});CHK.forEach(function(f){$(f).checked=!!o[f]})}}catch(e){}

@@ -1303,7 +1303,7 @@ window.__regCount=N;window.__regCases=casesOf;window.__regMode=mode;
 var $=function(i){return document.getElementById(i)};
 var NAMES={'اقتران':'عدم اقتران وقف التنفيذ بالإلغاء','صفة عليه':'صفة مدعى عليه','صفة':'انتفاء الصفة','بطلان':'بطلان صحيفة','لجنة':'٧ لسنة ٢٠٠٠','ولائى':'عدم اختصاص ولائى','انتفاء':'انتفاء القرار','رفض':'رفض','سابقة فصل':'سابقة الفصل','وكالة':'سند الوكالة','تعليقى':'وقف تعليقى','ميعاد':'بعد الميعاد','مصلحة':'زوال المصلحة'};
 var ALL=ENG.ORDER.slice();
-var state={defs:[],on:{},apps:null,claim:null,tak:null};
+var state={defs:[],on:{},apps:null,claim:null,tak:null};window.__state=state;
 Object.keys(ENG.TYPES).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=ENG.TYPES[t].label||t;$('type').appendChild(o)});
 $('ver').onclick=function(){alert('نسخة ٣٫١٩ — أُنشئت ١٢-١٢-٢٠٢٦\nالجديد: بيانات البرنامج (المسودات وسجل المذكرات والرول والإعدادات) بقت محفوظة على اللاب فى مجلد data جوه «pdf tools helper» — مش بتضيع لو المتصفح اتمسح\n\nنسخة ٣٫١٨ — أُنشئت ١٢-١٢-٢٠٢٦\nالجديد: فى تاب «تسجيل» النوع الافتراضى بقى «تسجيل عادية» (لما تفتح التاب أو تبدأ مذكرة جديدة)\n\nنسخة ٣٫١٧ — أُنشئت ١١-١٢-٢٠٢٦\nالجديد: خانة شرح الدعوى فيها «وذلك بزعم من أنه» باهت وانت بتكمل بعده · لو فيه تكييف، أول فقرة فى التطبيق («وهديا بما تقدم وإذ يبتغى…») بتاخد من التكييف اللى كتبته\n\nنسخة ٣٫١٦ — أُنشئت ١١-١٢-٢٠٢٦\nالجديد: «اتعلم من مذكرة عدلتها» بقى بياخد النوع اللى انت مختاره وبيانات الدعوى المفتوحة (أو بياناتها من السجل)، فبيشتغل فى التسجيل والمتنوع · زرار «حفظ الحكم» فى مكتبة الأحكام اتصلح · تنبيه لو ذاكرة البرنامج اتملت والحفظ وقف · النسخة الاحتياطية بتسجّل رقم النسخة\n\nنسخة ٣٫١٥ — أُنشئت ٩-١٢-٢٠٢٦: النسخة الاحتياطية بقت تلقائية كل يوم وبعد أى تعديل فى 📌 النصوص الأساسية أو الأنواع المضافة أو شرح الدعوى أو القواعد المتعلّمة — بتتحفظ فى فولدر «نسخ احتياطية - نائب الدولة» جوه مجلد الحفظ وبيفضل آخر ١٥ نسخة\n\nنسخة ٣٫١٤: انتفاء القرار فى رد اعتبار جناية/جنحة ووقف التنفيذ وسقوط العقوبة بقى نفس تطبيق الرفض (القضايا وتصرفها ورد الاعتبار) وبينتهى بنهاية دفع الانتفاء\n\nنسخة ٣٫١٣: تابين فوق «متنوع | تسجيل». التسجيل: عادية · رد اعتبار جناية · رد اعتبار جنحة · وقف تنفيذ العقوبة · سقوط العقوبة · مسجل خطر · معلومة تفتيش · معلومة انتربول — بخانة القضايا (كل قضية بنوعها وجنبها التصرف) والطلبات (وقف ثم إلغاء / إلغاء / وقف بس ← اقتران). انتفاء فى كل التسجيل ما عدا العادية · ٧ لسنة ٢٠٠٠ بتتشال مع وقف التنفيذ أو اللجنة · قضية/قضيتين/قضايا لوحدها · مفيش تقرير مفوضين ولا حافظة · التكييف: عادى / من غير / بإيدك\n\nنسخة ٣٫١٢: «➕ نوع مذكرة جديد» فى الأدوات — ترفع مذكرة Word جاهزة والبرنامج يقسّمها (التكييف · كل دفع بسنده وتطبيقه · شرح الدعوى) وتراجع وتحفظ والنوع يظهر فى القايمة. ولسه تقدر تبعت المذكرة لـClaude يضيفها كنوع كامل\n\nنسخة ٣٫١١: تعديلاتك بتتحفظ مع المسودة\n\nنسخة ٣٫١٠: الشاشة خطوات\n\nنسخة ٣٫٩: من مذكرة مازن جيلانى\n\nنسخة ٣٫٨: Cancel على بيانات دفع ناقصة بيوديك على الخانة\n\nنسخة ٣٫٧: التكييف والتطبيق المعدلين بيدخلوا دايماً · تقرير المفوضين لأكتر من حالة · محجوزة للحكم + طلب فتح باب مرافعة · نوع إبعاد · ذكر/أنثى تلقائى · «ساقط قيد» اتشالت من اسم الملف')};
 var FIELDS=['regInfo','regCases','reqMode','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','via','momAcqDate','crimCase','deadParent','deathDate'];
@@ -1335,7 +1335,7 @@ function updName(){var c=ctx();c.defs=chosen();if(c.num&&c.names&&c.defs.length)
 function suggest(){var c=ctx(),s=ENG.suggest(c);state.on={};s.list.forEach(function(k){state.on[k]=true});
  state.defs=s.list.concat(ALL.filter(function(k){return s.list.indexOf(k)<0}));
  $('why').innerHTML=s.why.map(function(w){return '<li>'+w+'</li>'}).join('');if(state.dirty&&$('review').children.length){renderDefs();syncReview()}else{state.apps=null;$('review').innerHTML='';renderDefs()}}
-$('sug').onclick=suggest;window.__sug=suggest;window.__vis=vis;window.__ctx=ctx;window.__chosen=chosen;
+$('sug').onclick=suggest;window.__sug=suggest;window.__vis=vis;window.__ctx=ctx;window.__chosen=chosen;window.__renderDefs=renderDefs;window.__syncReview=syncReview;
 /* ٢٫٥: بعد تحميل المذكرة ← مذكرة جديدة فاضية + الرول مفتوح على آخر جلسة */
 window.__newMemo=function(){var $=function(i){return document.getElementById(i)};
  ['regInfo','regCases','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','momAcqDate','crimCase','deathDate'].forEach(function(f){var e=$(f);if(e)e.value=''});
@@ -1969,7 +1969,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  /* ===== نسخة احتياطية ===== */
  function dump(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^naib_/.test(k)&&k!=='naib_bk_last')o[k]=localStorage.getItem(k)}return o}
  function stamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
- async function backup(auto){var o={app:'نائب الدولة',ver:($('ver')||{}).textContent||'',t:Date.now(),data:dump()};
+ async function backup(auto){var o={app:'نائب الدولة',ver:($('ver')||{}).textContent||'',t:Date.now(),data:dump()};try{if(window.__memosDump)o.memos=await window.__memosDump()}catch(_){}
   var b=new Blob([JSON.stringify(o)],{type:'application/json'}),fn='نائب الدولة - نسخة احتياطية - '+stamp()+'.json';
   var h=null;try{h=await window.__root()}catch(e){}
   if(h){try{var dd=await h.getDirectoryHandle('نسخ احتياطية - نائب الدولة',{create:true}),fh=await dd.getFileHandle(fn,{create:true}),w=await fh.createWritable();await w.write(b);await w.close();
@@ -1979,9 +1979,9 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   localStorage.setItem('naib_bk_last',String(Date.now()));showBk();return fn}
  function showBk(){var t=+localStorage.getItem('naib_bk_last')||0;$('bkN').textContent=t?'(آخر نسخة: '+new Date(t).toLocaleDateString('ar-EG')+')':'(لسه مفيش نسخة)'}
  $('bkSave').onclick=async function(){var fn=await backup(false);$('bkN').textContent='✔ اتحفظت: '+fn};
- $('bkF').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;try{var o=JSON.parse(await f.text());if(!o||!o.data)throw new Error('الملف مش نسخة احتياطية للبرنامج');
-  var n=Object.keys(o.data).length;if(!confirm('استرجاع نسخة '+new Date(o.t).toLocaleString('ar-EG')+' ('+toAr(n)+' عنصر)؟\nالبيانات الحالية هتتبدل بيها.'))return;
-  Object.keys(o.data).forEach(function(k){localStorage.setItem(k,o.data[k])});alert('✔ اتسترجعت — البرنامج هيعيد التحميل');location.reload()}catch(e){alert('تعذّر الاسترجاع: '+e.message)}};
+ $('bkF').onchange=async function(){var f=this.files[0]||this._bk;this._bk=f;this.value='';if(!f)return;try{var o=JSON.parse(await f.text());if(!o||!o.data)throw new Error('الملف مش نسخة احتياطية للبرنامج');
+  var n=Object.keys(o.data).length;if(!confirm('استرجاع نسخة '+new Date(o.t).toLocaleString('ar-EG')+' ('+toAr(n)+' عنصر)؟\nالبيانات الحالية هتتبدل بيها.'))return;this._bk=null;
+  Object.keys(o.data).forEach(function(k){localStorage.setItem(k,o.data[k])});try{if(o.memos&&window.__memosLoad)await window.__memosLoad(o.memos)}catch(_){}alert('✔ اتسترجعت — البرنامج هيعيد التحميل');location.reload()}catch(e){alert('تعذّر الاسترجاع: '+e.message)}};
  showBk();
  /* ٣٫١٥: نسخة يومية + بعد أى تعديل مهم — ولو المتصفح محتاج إذن الفولدر بيحاول تانى مع أول ضغطة */
  var bkPend=false,bkT=null;
@@ -2201,7 +2201,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  var top=$('topNew'),bar=document.createElement('div');bar.id='tabBar';bar.style.cssText='display:flex;gap:6px;margin-bottom:8px;width:100%;flex:1 1 100%';
  bar.innerHTML='<button type="button" class="btn" data-tab="mt" style="flex:1">📁 متنوع</button><button type="button" class="btn" data-tab="reg" style="flex:1">🗂 تسجيل</button>';
  top.insertBefore(bar,top.firstChild);
- var hfPrev=null;
+ var hfPrev=null;window.__setTab=setTab;
  function setTab(v,init){localStorage.setItem('naib_tab',v);var r=v==='reg';
   bar.querySelectorAll('[data-tab]').forEach(function(b){var on=b.dataset.tab===v;b.classList.toggle('sec',!on);b.style.opacity=on?'1':'.75'});
   var sel=$('type'),first=null;[].forEach.call(sel.options,function(o){var ok=isReg(o.value)===r;o.hidden=!ok;o.disabled=!ok;if(ok&&!first)first=o.value});
@@ -2246,7 +2246,7 @@ function takPart(){var r=document.querySelector('#review input[name=takm]:checke
  x=x.replace(/(^|\s)(\S+?)\s+ال?مدع(?:ي|ى|ية|يان|يين|ون|ين)(?=[\s،,.]|$)/g,function(a,sp,wd){if(/^(من|على|إلى|الى|في|فى|عن|ل|و|ب|بأن|ان|أن|إن)$/.test(wd))return a;return sp+wd.replace(/ة$/,'ت')+HP[i]});
  return x}
 function headOf(x){var i=gi();return 'وهديا بما تقدم وإذ '+YB[i]+' '+PP[i]+' الحكم '+x+' .'}
-var RE=/وهدي[اًا]*\s+بما\s+تقدم\s*[،,]?\s*و[إا]ذ\s+[يت]بتغ[يى][^\n]*?\s\./;
+var RE=/وهدي[اًا]*\s+بما\s+تقدم\s*[،,]?\s*و[إا]ذ\s+[يت]بتغ[يى][^\n]*?\s\.(?=[ \t]*(?:\n|$))/; /* ٣٫٢٨: النقطة اللى فى آخر السطر بس (مش «رقم ....») */
 var RE2=/^(وهدي[اًا]*\s+بما\s+تقدم\s*[،,]?\s*ولما\s+كانت?\s+\S+\s+[يت]بتغ\S*\s+من\s+دعوا\S*\s+)([^\n]*)$/m;
 function refresh(){var x=takPart();document.querySelectorAll('#review textarea[data-k]').forEach(function(ta){var v=ta.value,m;
   if(ta.dataset.h0===undefined){m=v.match(RE);ta.dataset.h0=m?m[0]:''}
@@ -2513,5 +2513,6 @@ JSZip.prototype.generateAsync=function(){var z=this,a=arguments,f=z.file('word/d
 <script src="sug25.js"></script>
 <script src="intifa26.js"></script>
 <script src="order27.js"></script>
+<script src="memo28.js"></script>
 </body>
 </html>

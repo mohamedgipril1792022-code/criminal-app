@@ -3,8 +3,8 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.a
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
  const same=new URL(r.url).origin===location.origin;
- if(r.mode==='navigate'||(same&&/\/(index\.html)?$/.test(new URL(r.url).pathname))){
-  // الصفحة نفسها: الشبكة أولاً (عشان اللابتوب ياخد آخر نسخة دايماً)، والكاش عند انقطاع النت
+ if(r.mode==='navigate'||(same&&/\/(index\.html|reg\.html)?$/.test(new URL(r.url).pathname))){
+  // الصفحة نفسها وتبويب الدفاع (reg.html): الشبكة أولاً (عشان اللابتوب ياخد آخر نسخة دايماً)، والكاش عند انقطاع النت
   e.respondWith(fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(h=>h||caches.match('index.html'))));return}
  const u=new URL(r.url);
  // رقم النسخة لازم يتقرا من الشبكة دايمًا، وإلا الكاش يثبّته وميعرفش إن فيه تحديث

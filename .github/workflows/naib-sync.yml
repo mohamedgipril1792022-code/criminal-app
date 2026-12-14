@@ -1,0 +1,45 @@
+# لما ملفات نائب الدولة في naib/ تتغير: يبني reg.html (تبويب مذكرات الدفاع) ويرفع نسخة البرنامج +١
+name: naib-sync
+on:
+  push:
+    branches: [main]
+    paths: ['naib/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: naib-sync
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: هل تبويب الدفاع اتغير؟
+        id: chk
+        run: |
+          python3 tools/mkreg.py
+          if git diff --quiet reg.html; then echo "same=1" >> "$GITHUB_OUTPUT"; echo "مفيش تغيير في تبويب الدفاع"; fi
+      - name: بناء النسخة الجديدة
+        if: steps.chk.outputs.same != '1'
+        id: b
+        run: |
+          git checkout -- reg.html
+          python3 tools/mkreg.py --bump
+          node checkver.js
+      - name: رفع
+        if: steps.chk.outputs.same != '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          V=$(python3 -c "import json;print(json.load(open('version.json'))['name'])")
+          git add reg.html index.html version.json
+          git commit -m "$V: تبويب مذكرات الدفاع من نائب الدولة ${{ steps.b.outputs.naib }} (تلقائي)"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true

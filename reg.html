@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- regcode:242 · منقولة من نائب الدولة (تبويب التسجيل) -->
+<!-- regcode:243 · منقولة من نائب الدولة (تبويب التسجيل) -->
 <meta charset="utf-8">
 <script>/* ذاكرة البرنامج على اللاب (نسخة ١ · ١٢-١٢-٢٠٢٦): كل ما يحفظه البرنامج (localStorage و IndexedDB)
    يتكتب كمان في مجلد data جوه «pdf tools helper» عن طريق قارئ ويندوز، ولما البرنامج يفتح بياخد منه.
@@ -1076,7 +1076,7 @@ var ENG = (function () {
     };
     Object.keys(tok).forEach(function (k) { xml = xml.split('{{' + k + '}}').join(esc(tok[k])); });
     if (c.reg) xml = xml.replace(/متنوع(\s*رول)/, 'تسجيل$1');
-    if (c.roll) xml = xml.replace(/(متنوع رول )\(\s+\)/, '$1( ' + toAr(c.roll) + ' )');
+    if (c.roll) xml = xml.replace(/((?:متنوع|تسجيل) رول )\(\s+\)/, '$1( ' + toAr(c.roll) + ' )'); /* ٣٫٢٩: الرول بيتكتب فى مذكرة التسجيل كمان */
     var i = xml.indexOf('{{BODY}}'), s = xml.lastIndexOf('<w:p ', i), s2 = xml.lastIndexOf('<w:p>', i);
     s = Math.max(s, s2); var e = xml.indexOf('</w:p>', i) + 6;
     return xml.slice(0, s) + paras.map(parXml).join('') + xml.slice(e);
@@ -1171,8 +1171,8 @@ Object.keys(STD).forEach(function(n){var s=STD[n];
 var isReg=function(t){var x=ENG.TYPES[t];return !!(x&&x.reg)};
 window.__isReg=isReg;
 /* ===== الطلبات ===== */
-function norm(t){return String(t||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[إأآ]/g,'ا')}
-function reqAuto(t){t=norm(t);var w=/وقف\s*(ال)?تنفيذ/.test(t),i=/(^|[^ا-ي])(ب|و|بال|ال)?الغاء/.test(t)||/بالغاء|الالغاء|والغاء|بإلغاء/.test(t);return w&&!i?'waqf':w?'both':'ilgha'}
+function norm(t){return String(t||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[إأآ]/g,'ا')}
+function reqAuto(t){t=norm(t);var w=/(وقف|ايقاف)\s*(ال)?تنفيذ/.test(t),i=/(^|[^ا-ي])(ب|و|بال|ال)?الغاء/.test(t)||/بالغاء|الالغاء|والغاء|بإلغاء/.test(t);return w&&!i?'waqf':w?'both':'ilgha'}
 function mode(c){var m=c.reqMode;return m&&m!=='auto'?m:reqAuto(c.requests)}
 function REQ(c){return {both:'بوقف تنفيذ ثم إلغاء',ilgha:'بإلغاء',waqf:'بوقف تنفيذ'}[mode(c)]}
 window.__regREQ=REQ;
@@ -1676,7 +1676,7 @@ window.__sesDir=async function(h){var AR='٠١٢٣٤٥٦٧٨٩',en=function(x){r
  var mon=await root.getDirectoryHandle('شهر '+mo,{create:true});path.push('شهر '+mo);
  var pre='جلسة_'+ar(d+'-'+mo+'-'+y),found=null;for await (var e of mon.values()){if(e.kind==='directory'&&(e.name.indexOf(pre)===0||e.name.indexOf('جلسة_'+d+'-'+mo+'-'+y)===0)){found=e;break}}
  var sd=found||await mon.getDirectoryHandle(pre+'_'+ar(Math.ceil(d/7)),{create:true});path.push(sd.name);
- var sub=localStorage.getItem('naib_tab')==='reg'?'التسجيل':'المتنوع';var mt=await sd.getDirectoryHandle(sub,{create:true});path.push(sub);return {dir:mt,path:path.join(' › ')}};
+ var ty=(document.getElementById('type')||{}).value,rg=window.__isReg&&ty?window.__isReg(ty):localStorage.getItem('naib_tab')==='reg',sub=rg?'التسجيل':'المتنوع'; /* ٣٫٢٩: الفولدر حسب نوع المذكرة */var mt=await sd.getDirectoryHandle(sub,{create:true});path.push(sub);return {dir:mt,path:path.join(' › ')}};
 info()})();
 
 
@@ -2753,6 +2753,37 @@ var lc=document.querySelector('#logc summary h2');if(lc)lc.title='«افتح» �
 var V=$('ver');if(V){(function walk(n){if(n.nodeType===3){if(/نسخة\s*[٠-٩0-9]+[٫.][٠-٩0-9]+/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/نسخة\s*[٠-٩0-9]+[٫.][٠-٩0-9]+\s*·\s*[٠-٩0-9\-]+/,VT)}else n.childNodes.forEach(walk)})(V);
  var oc=V.onclick;if(typeof oc==='function'){V.onclick=function(ev){var A=window.alert,done=0;window.alert=function(msg){if(!done){done=1;window.alert=A;return A.call(window,VH+'\n\n'+msg)}return A.apply(window,arguments)};try{return oc.call(this,ev)}finally{window.alert=A}}}}
 }catch(e){console.warn('٣٫٢٨ المذكرات المحفوظة',e)}})();
+
+</script>
+<script>
+/* ٣٫٢٩ (١٦-١٢-٢٠٢٦): ملاحظات الأستاذ جبريل على مذكرة التسجيل
+   (١) لما تكتب الطلبات وفيها وقف تنفيذ، دفع ٧ لسنة ٢٠٠٠ (اللجنة) بيتشال من المقترح لوحده، ولو الطلبات بقت وقف تنفيذ بس يتعلّم «عدم الاقتران»
+   (٢) مذكرة التسجيل بتتحفظ فى فولدر «التسجيل» جوه فولدر الجلسة حسب نوع المذكرة (التعديل فى الصفحة نفسها)
+   (٣) رقم الرول بيتكتب فى رأس مذكرة التسجيل (التعديل فى الصفحة نفسها) */
+(function(){try{
+var $=function(i){return document.getElementById(i)};
+var VT='نسخة ٣٫٢٩ · ١٦-١٢-٢٠٢٦';
+var VH='نسخة ٣٫٢٩ — أُنشئت ١٦-١٢-٢٠٢٦\nالجديد فى مذكرة التسجيل: (١) أول ما تكتب الطلبات وفيها وقف تنفيذ، دفع ٧ لسنة ٢٠٠٠ بيتشال من الدفوع المقترحة لوحده (قبل كده الاقتراح كان بيتعمل والطلبات فاضية وما بيتحدّثش) · (٢) المذكرة بتتحفظ فى فولدر «التسجيل» جوه فولدر الجلسة بدل «المتنوع» · (٣) رقم الرول بيتكتب فى رأس المذكرة «موضوعى تسجيل رول ( … )»';
+/* الدفوع اللى بتتغير مع الطلبات */
+var DEP=['لجنة','اقتران'];
+function upd(){var st=window.__state;if(!st||!window.ENG||!window.__ctx)return;var c=window.__ctx(),s;try{s=ENG.suggest(c)}catch(e){return}
+ var want=s.list,ch=false,O=ENG.ORDER;
+ DEP.forEach(function(k){var w=want.indexOf(k)>=0,on=!!st.on[k];if(w===on)return;ch=true;st.on[k]=w;
+  var d=st.defs.filter(function(x){return x!==k}),at=-1,lastOn=-1;
+  d.forEach(function(x,i){if(st.on[x]){lastOn=i;if(at<0&&O.indexOf(x)>O.indexOf(k))at=i}});
+  if(!w||at<0)at=lastOn+1;d.splice(at,0,k);st.defs=d});
+ if(!ch)return;
+ try{$('why').innerHTML=s.why.map(function(w){return '<li>'+w+'</li>'}).join('')}catch(_){}
+ try{if(st.dirty&&$('review').children.length){window.__renderDefs();window.__syncReview()}else{st.apps=null;$('review').innerHTML='';window.__renderDefs()}}catch(e){console.warn('٣٫٢٩',e)}}
+var T=null;function later(){clearTimeout(T);T=setTimeout(upd,600)}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='requests')later()});
+document.addEventListener('change',function(e){if(e.target&&(e.target.id==='requests'||e.target.id==='waqf'))later()});
+document.addEventListener('paste',function(e){if(e.target&&e.target.id==='requests')setTimeout(later,50)});
+window.__fix29=upd;
+/* رقم النسخة */
+var V=$('ver');if(V){(function walk(n){if(n.nodeType===3){if(/نسخة\s*[٠-٩0-9]+[٫.][٠-٩0-9]+/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/نسخة\s*[٠-٩0-9]+[٫.][٠-٩0-9]+\s*·\s*[٠-٩0-9\-]+/,VT)}else n.childNodes.forEach(walk)})(V);
+ var oc=V.onclick;if(typeof oc==='function'){V.onclick=function(ev){var A=window.alert,done=0;window.alert=function(msg){if(!done){done=1;window.alert=A;return A.call(window,VH+'\n\n'+msg)}return A.apply(window,arguments)};try{return oc.call(this,ev)}finally{window.alert=A}}}}
+}catch(e){console.warn('٣٫٢٩',e)}})();
 
 </script>
 </body>

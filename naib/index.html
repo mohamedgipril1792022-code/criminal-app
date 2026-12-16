@@ -1110,7 +1110,7 @@ var ENG = (function () {
     };
     Object.keys(tok).forEach(function (k) { xml = xml.split('{{' + k + '}}').join(esc(tok[k])); });
     if (c.reg) xml = xml.replace(/متنوع(\s*رول)/, 'تسجيل$1');
-    if (c.roll) xml = xml.replace(/(متنوع رول )\(\s+\)/, '$1( ' + toAr(c.roll) + ' )');
+    if (c.roll) xml = xml.replace(/((?:متنوع|تسجيل) رول )\(\s+\)/, '$1( ' + toAr(c.roll) + ' )'); /* ٣٫٢٩: الرول بيتكتب فى مذكرة التسجيل كمان */
     var i = xml.indexOf('{{BODY}}'), s = xml.lastIndexOf('<w:p ', i), s2 = xml.lastIndexOf('<w:p>', i);
     s = Math.max(s, s2); var e = xml.indexOf('</w:p>', i) + 6;
     return xml.slice(0, s) + paras.map(parXml).join('') + xml.slice(e);
@@ -1205,8 +1205,8 @@ Object.keys(STD).forEach(function(n){var s=STD[n];
 var isReg=function(t){var x=ENG.TYPES[t];return !!(x&&x.reg)};
 window.__isReg=isReg;
 /* ===== الطلبات ===== */
-function norm(t){return String(t||'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[إأآ]/g,'ا')}
-function reqAuto(t){t=norm(t);var w=/وقف\s*(ال)?تنفيذ/.test(t),i=/(^|[^ا-ي])(ب|و|بال|ال)?الغاء/.test(t)||/بالغاء|الالغاء|والغاء|بإلغاء/.test(t);return w&&!i?'waqf':w?'both':'ilgha'}
+function norm(t){return String(t||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[إأآ]/g,'ا')}
+function reqAuto(t){t=norm(t);var w=/(وقف|ايقاف)\s*(ال)?تنفيذ/.test(t),i=/(^|[^ا-ي])(ب|و|بال|ال)?الغاء/.test(t)||/بالغاء|الالغاء|والغاء|بإلغاء/.test(t);return w&&!i?'waqf':w?'both':'ilgha'}
 function mode(c){var m=c.reqMode;return m&&m!=='auto'?m:reqAuto(c.requests)}
 function REQ(c){return {both:'بوقف تنفيذ ثم إلغاء',ilgha:'بإلغاء',waqf:'بوقف تنفيذ'}[mode(c)]}
 window.__regREQ=REQ;
@@ -1710,7 +1710,7 @@ window.__sesDir=async function(h){var AR='٠١٢٣٤٥٦٧٨٩',en=function(x){r
  var mon=await root.getDirectoryHandle('شهر '+mo,{create:true});path.push('شهر '+mo);
  var pre='جلسة_'+ar(d+'-'+mo+'-'+y),found=null;for await (var e of mon.values()){if(e.kind==='directory'&&(e.name.indexOf(pre)===0||e.name.indexOf('جلسة_'+d+'-'+mo+'-'+y)===0)){found=e;break}}
  var sd=found||await mon.getDirectoryHandle(pre+'_'+ar(Math.ceil(d/7)),{create:true});path.push(sd.name);
- var sub=localStorage.getItem('naib_tab')==='reg'?'التسجيل':'المتنوع';var mt=await sd.getDirectoryHandle(sub,{create:true});path.push(sub);return {dir:mt,path:path.join(' › ')}};
+ var ty=(document.getElementById('type')||{}).value,rg=window.__isReg&&ty?window.__isReg(ty):localStorage.getItem('naib_tab')==='reg',sub=rg?'التسجيل':'المتنوع'; /* ٣٫٢٩: الفولدر حسب نوع المذكرة */var mt=await sd.getDirectoryHandle(sub,{create:true});path.push(sub);return {dir:mt,path:path.join(' › ')}};
 info()})();
 
 
@@ -2514,5 +2514,6 @@ JSZip.prototype.generateAsync=function(){var z=this,a=arguments,f=z.file('word/d
 <script src="intifa26.js"></script>
 <script src="order27.js"></script>
 <script src="memo28.js"></script>
+<script src="fix29.js"></script>
 </body>
 </html>

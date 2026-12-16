@@ -7,23 +7,29 @@ function $$(id){return document.getElementById(id)}
 function toAr(s){try{return ENG.toAr(s)}catch(_){return String(s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}}
 function pT(p){return (p.r||[]).map(function(r){return r[0]}).join('')}
 function nz(s){return String(s).replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').replace(/\s+/g,' ').trim()}
+function hn(s){return nz(s).replace(/[:\-–_.،,()]/g,' ').replace(/\s+/g,' ').trim()}
 var HAS=nz('سكوت الجهه الإدارية وامتناعها عن إصدار هذا القرار');
 var MFE=/\s*[،,]\s*(وهو\s+(?:ذاته\s+)?ما\s+انتهى\s+إلي[هة]\s+تقرير\s+هيئة\s+مفوض[ىي]\s+الدولة(?:\s+ف[ىي]\s+البند\s+\S+)?)\s*\.?\s*$/;
 var CON=/(?:\s*[،,]\s*|\s+)(?:و?من\s+ثم\s+|مما\s+|و)?(?:يضح[ىي](?:\s+معه)?|يكون)\s+(?:دفعنا|الدفع)[^.،,]*?(?:بالقبول|بقبوله|والقانون)(?:\s*والحكم\s+بمقتضاه)?\s*\.?\s*$/;
 var FS=/^\s*ومن\s+ثم\s+يتعذر\s*[–-]\s*والحال\s+كذلك/;
 function isHead(p){var f=(p.r&&p.r[0])||[];return !!(p.kn&&f[1]===32&&f[4]===1)}
 function fix(ps,c){var defs=(c&&c.defs)||[],ix=defs.indexOf('انتفاء');if(ix<0)return ps;
- /* رأس دفع الانتفاء = رأس الدفع رقم ix بعد «الدفاع» */
- var st=-1,hi=0,inDef=false;
+ /* ٣٫٣٠: رأس دفع الانتفاء بيتلاقى بنصه («…لانتفاء القرار الإداري») مش بعدّ الرؤوس — فى التسجيل سطر من قالبك بعد رأس دفع تانى كان بياخد شكل الرأس فيتحسب رأس، والفقرة كانت بتروح آخر دفع الرفض */
+ var d0=-1,bn=ps.length;
  for(var i=0;i<ps.length;i++){var f=(ps[i].r&&ps[i].r[0])||[],t=pT(ps[i]);
-  if(!inDef){if(f[1]===40&&/الدف/.test(t))inDef=true;continue}
-  if(/^بنـ?اء عليه$/.test(t.trim()))break;
-  if(isHead(ps[i])&&hi<defs.length){if(hi===ix){st=i;hi++;break}hi++}}
- if(st<0)return ps;
- var en=ps.length;for(var j=st+1;j<ps.length;j++){var tj=pT(ps[j]).trim();if(isHead(ps[j])||/^بنـ?اء عليه$/.test(tj)){en=j;break}}
+  if(d0<0){if(f[1]===40&&/الدف/.test(t))d0=i;continue}
+  if(/^بنـ?اء عليه$/.test(t.trim())){bn=i;break}}
+ if(d0<0)return ps;
+ var H=[];for(i=d0+1;i<bn;i++)if(isHead(ps[i]))H.push(i);
+ var hk=function(k){var x='';try{x=(c.heads&&c.heads[k])?toAr(c.heads[k]):ENG.hd(c,ENG.DEF_HEAD[k])}catch(_){}x=hn(x);return x.length>6?x:''};
+ var whose=function(i){var t=hn(pT(ps[i]));for(var q=0;q<defs.length;q++){var x=hk(defs[q]);if(x&&t.indexOf(x)>=0)return defs[q]}return /انتفاء ال?قرار/.test(t)?'انتفاء':''};
+ var st=-1,q2;for(q2=0;q2<H.length;q2++)if(whose(H[q2])==='انتفاء'){st=H[q2];break}
+ if(st<0){if(H.length>ix)st=H[ix];else return ps} /* زى الأول (بالعدّ) لو النص اتغير */
+ var en=bn,later=defs.slice(ix+1),allNamed=later.every(function(k){return H.some(function(h){return h>st&&whose(h)===k})});
+ for(var j=st+1;j<bn;j++){if(!isHead(ps[j]))continue;var w=whose(j);if(allNamed?(w&&w!=='انتفاء'):true){en=j;break}}
  var last=-1;for(var k=en-1;k>st;k--){if(pT(ps[k]).trim()){last=k;break}}
  if(last<0)return ps;
- for(var q=st+1;q<en;q++)if(nz(pT(ps[q])).indexOf(HAS)>=0)return ps; /* موجودة خلاص (اتكتبت بإيدك فى المراجعة) */
+ for(var q=st+1;q<en;q++){var fq=(ps[q].r&&ps[q].r[0])||[];if(fq[1]!==30&&nz(pT(ps[q])).indexOf(HAS)>=0)return ps} /* ٣٫٣٠: نص حكم (٣٠) فيه نفس الكلام مايمنعش الفقرة */ /* موجودة خلاص (اتكتبت بإيدك فى المراجعة) */
  var lp=ps[last],txt=pT(lp),suf='',m=txt.match(MFE);
  if(m){suf=m[1];txt=txt.slice(0,m.index)}
  var out=ps.slice(),add=PAR,rm=false;

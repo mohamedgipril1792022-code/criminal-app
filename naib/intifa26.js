@@ -14,6 +14,7 @@ var CON=/(?:\s*[،,]\s*|\s+)(?:و?من\s+ثم\s+|مما\s+|و)?(?:يضح[ىي](?
 var FS=/^\s*ومن\s+ثم\s+يتعذر\s*[–-]\s*والحال\s+كذلك/;
 function isHead(p){var f=(p.r&&p.r[0])||[];return !!(p.kn&&f[1]===32&&f[4]===1)}
 function fix(ps,c){var defs=(c&&c.defs)||[],ix=defs.indexOf('انتفاء');if(ix<0)return ps;
+ if(c.parSkip)return ps; /* ٣٫٣١: شلت الفقرة بإيدك من المراجعة */
  /* ٣٫٣٠: رأس دفع الانتفاء بيتلاقى بنصه («…لانتفاء القرار الإداري») مش بعدّ الرؤوس — فى التسجيل سطر من قالبك بعد رأس دفع تانى كان بياخد شكل الرأس فيتحسب رأس، والفقرة كانت بتروح آخر دفع الرفض */
  var d0=-1,bn=ps.length;
  for(var i=0;i<ps.length;i++){var f=(ps[i].r&&ps[i].r[0])||[],t=pT(ps[i]);
@@ -44,7 +45,16 @@ function fix(ps,c){var defs=(c&&c.defs)||[],ix=defs.indexOf('انتفاء');if(i
   out[last]=cp;out.splice(last+1,0,np)}
  return out}
 var oB=ENG.build;ENG.build=function(c){var ps=oB.apply(this,arguments);try{return fix(ps,c)}catch(e){console.warn('٣٫٢٦ انتفاء',e);return ps}};
-window.__intifa26={fix:fix,PAR:PAR};
+/* ٣٫٣١: نفس التعديل على سطور التطبيق (عشان الفقرة تبان فى خانة المراجعة) — يرجّع null لو مفيش تغيير */
+function txt(A){var L=(A||[]).map(String).filter(function(x){return x.trim()});if(!L.length)return null;
+ for(var i=0;i<L.length;i++)if(nz(L[i]).indexOf(HAS)>=0)return null;
+ var last=L.length-1,t=L[last].trim(),suf='',m=t.match(MFE),add=PAR,rm=false;
+ if(m){suf=m[1];t=t.slice(0,m.index)}
+ if(FS.test(t)){if(/انتهت\s+هيئة\s+مفوض[ىي]\s+الدولة\s+ف[ىي]\s+تقريرها/.test(t)&&!suf)suf='وهو ما انتهى إليه تقرير هيئة مفوضى الدولة';rm=true}
+ else{var m2=t.match(CON);if(m2){t=t.slice(0,m2.index).replace(/[\s،,.]+$/,'')+' .'}else if(m){t=t.replace(/[\s،,]+$/,'');if(!/[.:]$/.test(t))t+=' .'}}
+ if(suf)add=add.replace(/\s*\.\s*$/,'')+'، '+suf+' .';
+ add=toAr(add);if(rm)L[last]=add;else{L[last]=t;L.push(add)}return L}
+window.__intifa26={fix:fix,PAR:PAR,txt:txt,has:function(s){return nz(s).indexOf(HAS)>=0}};
 var V=$$('ver');if(V){(function walk(n){if(n.nodeType===3){if(/نسخة\s*[٠-٩0-9]+[٫.][٠-٩0-9]+/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/نسخة\s*[٠-٩0-9]+[٫.][٠-٩0-9]+\s*·\s*[٠-٩0-9\-]+/,VT)}else n.childNodes.forEach(walk)})(V);
  var oc=V.onclick;if(typeof oc==='function'){V.onclick=function(ev){var A=window.alert,done=0;window.alert=function(msg){if(!done){done=1;window.alert=A;return A.call(window,VH+'\n\n'+msg)}return A.apply(window,arguments)};try{return oc.call(this,ev)}finally{window.alert=A}}}}
 }catch(e){console.warn('٣٫٢٦ انتفاء',e)}})();

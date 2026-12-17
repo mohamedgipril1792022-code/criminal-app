@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- regcode:245 · منقولة من نائب الدولة (تبويب التسجيل) -->
+<!-- regcode:246 · منقولة من نائب الدولة (تبويب التسجيل) -->
 <meta charset="utf-8">
 <script>/* ذاكرة البرنامج على اللاب (نسخة ١ · ١٢-١٢-٢٠٢٦): كل ما يحفظه البرنامج (localStorage و IndexedDB)
    يتكتب كمان في مجلد data جوه «pdf tools helper» عن طريق قارئ ويندوز، ولما البرنامج يفتح بياخد منه.
@@ -2837,6 +2837,144 @@ var oB=ENG.build;ENG.build=function(c){try{if(c&&(c.defs||[]).indexOf('انتف�
 var V=$('ver');if(V){(function walk(n){if(n.nodeType===3){if(/نسخة\s*[٠-٩0-9]+[٫.][٠-٩0-9]+/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/نسخة\s*[٠-٩0-9]+[٫.][٠-٩0-9]+\s*·\s*[٠-٩0-9\-]+/,VT)}else n.childNodes.forEach(walk)})(V);
  var oc=V.onclick;if(typeof oc==='function'){V.onclick=function(ev){var A=window.alert,done=0;window.alert=function(msg){if(!done){done=1;window.alert=A;return A.call(window,VH+'\n\n'+msg)}return A.apply(window,arguments)};try{return oc.call(this,ev)}finally{window.alert=A}}}}
 }catch(e){console.warn('٣٫٣١',e)}})();
+
+</script>
+<script>
+/* التسجيل الجنائي ٢٫٤٦: «قالب مذكرة بشكلك» — ترفع مذكرة Word لنوع، والمذكرات الجديدة من النوع ده تطلع بنفس شكلها ونصوصها.
+   البرنامج بيغيّر بس: رقم الدعوى والسنة، اسم المدعي، تاريخ الجلسة، فقرات الوقائع، وفقرات التطبيق. الباقي زي ما هو. */
+(function(){try{
+if(!window.ENG||!document.getElementById('gen'))return;
+var $=function(i){return document.getElementById(i)},E=window.ENG,AR='٠١٢٣٤٥٦٧٨٩';
+var toAr=function(x){return String(x==null?'':x).replace(/[0-9]/g,function(d){return AR[d]})};
+var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+var dec=function(s){return String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&')};
+var N=function(t){return String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()};
+var PRE=/<w:p[ >](?:(?!<w:p[ >])[\s\S])*?<\/w:p>/g;
+var ptx=function(p){var s='';p.replace(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g,function(m,t){s+=dec(t)});return s};
+var RX={
+ facts:/^["“”«»(\s]*(?:الوقائع|الواقعات|وقائع الدعوي)/,
+ def:/^["“”«»(\s]*(?:الدفاع|الدفوع|دفاع الحكومه|دفاع الدوله|دفاع الهيئه)/,
+ end:/^["“”«»(\s]*(?:بناء\s*عليه|بناءا\s*عليه|لهذه الاسباب|لكل ما تقدم|لذلك\s*[:؛-]*$)/,
+ sec:/^(?:اولا|ثانيا|ثالثا|رابعا|خامسا|سادسا|سابعا|ثامنا|تاسعا|عاشرا|احتياطيا|ومن\s*باب\s*الاحتياط|من\s*باب\s*الاحتياط|وعلي\s*سبيل\s*الاحتياط|علي\s*سبيل\s*الاحتياط|نطلب\s*الحكم)/,
+ app:/^(?:و\s*)?(?:لما\s+كان\s+(?:ذلك|ما\s+تقدم|الثابت|البين|المستقر)|تطبيقا?\s+(?:لما|علي\s+ما|لذلك|علي\s+ذلك)|هديا?\s+(?:بما|لما|علي\s+ما)|بتطبيق\s+(?:ما\s+تقدم|ذلك)|بانزال\s+(?:ما\s+تقدم|ذلك)|بالبناء\s+علي\s+ما\s+تقدم|(?:من\s+)?حيث\s+(?:ان[هه]?\s+)?(?:و\s*)?ب?تطبيق)/,
+ num:/(?:الدعوي|الطعن)\s*رقم/,
+ pl:/(?:المقامه|المقدمه|مقامه|مقدمه|المرفوعه)\s+من|^(?:ال)?مدع(?:ي|يه|يان|يين|ون|ين|يات)\s*[:：]/,
+ ses:/جلس/};
+var DT=/[\d٠-٩]{1,2}[\s\u200e\u200f]*[\/\-.][\s\u200e\u200f]*[\d٠-٩]{1,2}[\s\u200e\u200f]*[\/\-.][\s\u200e\u200f]*[\d٠-٩]{2,4}/;
+function paras(x){var P=[];x.replace(PRE,function(m,i){P.push({x:m,i:i,t:ptx(m),n:N(ptx(m))});return m});return P}
+function nonE(p){return !!p.n}
+/* تحليل القالب: أماكن الوقائع والتطبيقات والرأس */
+function scan(x){var P=paras(x),r={P:P,miss:[],note:[],apps:[]};
+ var fi=-1,di=-1,ei=-1,k;
+ for(k=0;k<P.length;k++)if(P[k].n.length<40&&RX.facts.test(P[k].n)){fi=k;break}
+ for(k=fi+1;fi>=0&&k<P.length;k++)if(P[k].n.length<40&&RX.def.test(P[k].n)){di=k;break}
+ for(k=P.length-1;k>(di>=0?di:fi);k--)if(P[k].n.length<40&&RX.end.test(P[k].n)){ei=k;break}
+ if(ei<0&&di>=0)for(k=di+1;k<P.length;k++)if(P[k].n.length<40&&RX.end.test(P[k].n)){ei=k;break}
+ r.fi=fi;r.di=di;r.ei=ei;
+ if(fi<0)r.miss.push('لم أجد عنوان «الوقائع» — اكتب كلمة «الوقائع» وحدها في سطر قبل الوقائع.');
+ else if(di<0)r.miss.push('لم أجد عنوان «الدفاع» — اكتب كلمة «الدفاع» وحدها في سطر بعد آخر الوقائع.');
+ else{var a=fi+1,b=di-1;while(a<di&&!nonE(P[a]))a++;while(b>fi&&!nonE(P[b]))b--;
+  if(a>b)r.miss.push('لا توجد فقرات بين «الوقائع» و«الدفاع» — اكتب فقرة الوقائع بينهما.');else{r.fa=a;r.fb=b}}
+ if(di>=0&&ei<0)r.miss.push('لم أجد «بناء عليه» — اكتبها وحدها في سطر قبل الطلبات الختامية.');
+ if(di>=0&&ei>di){var secs=[],s=di+1;for(k=di+1;k<=ei;k++)if(k===ei||RX.sec.test(P[k].n)){if(k>s)secs.push([s,k]);s=k}
+  secs.forEach(function(q){var last=-1;for(var j=q[0];j<q[1];j++)if(RX.app.test(P[j].n))last=j;if(last<0)return;var e=q[1]-1;while(e>last&&!nonE(P[e]))e--;r.apps.push([last,e,P[q[0]].n])});
+  if(!r.apps.length)r.miss.push('لم أجد بداية التطبيق — ابدأ فقرة التطبيق في كل دفع بعبارة «ولما كان ذلك» أو «وتطبيقًا لما تقدم».')}
+ r.ni=P.findIndex(function(p){return RX.num.test(p.n)&&/[\d٠-٩]/.test(p.t)&&/لسن/.test(p.n)});
+ r.pi=P.findIndex(function(p,i){return (fi<0||i<fi)&&RX.pl.test(p.n)});
+ r.si=P.findIndex(function(p,i){return (fi<0||i<fi)&&RX.ses.test(p.n)&&DT.test(p.t)});
+ if(r.ni<0)r.note.push('لم أجد رقم الدعوى — لو عايزه يتكتب، اكتب سطر «الدعوى رقم ١ لسنة ١ ق».');
+ if(r.pi<0)r.note.push('لم أجد اسم المدعي — لو عايزه يتكتب، اكتب سطر «المقامة من : الاسم».');
+ if(r.si<0)r.note.push('لم أجد تاريخ الجلسة — لو عايزه يتكتب، اكتب سطر «جلسة ١ / ١ / ٢٠٢٧».');
+ return r}
+/* استبدال نص داخل فقرة مع الحفاظ على تنسيق الحروف */
+function repl(p,re,val){var T=[];p.replace(/(<w:t(?:\s[^>]*)?>)([^<]*)(<\/w:t>)/g,function(m,o,t,c,i){T.push({i:i,l:m.length,t:dec(t)});return m});
+ var full=T.map(function(z){return z.t}).join(''),m=re.exec(full);if(!m)return p;
+ var a=m.index,b=m.index+m[0].length,pos=0,put=false;if(a===b)return p;
+ T.forEach(function(z){var s=pos,e=pos+z.t.length;pos=e;z.n=z.t;if(e<=a||s>=b)return;
+  var pre=a>s?z.t.slice(0,a-s):'',post=b<e?z.t.slice(b-s):'';if(!put){z.n=pre+val+post;put=true}else z.n=pre+post;z.ch=1});
+ if(!put){return p}
+ for(var k=T.length-1;k>=0;k--){var z=T[k];if(!z.ch)continue;p=p.slice(0,z.i)+'<w:t xml:space="preserve">'+esc(z.n)+'</w:t>'+p.slice(z.i+z.l)}
+ return p}
+function mkPara(base,text){var pp=(base.match(/<w:pPr>[\s\S]*?<\/w:pPr>/)||[''])[0].replace(/<w:sectPr[\s\S]*?<\/w:sectPr>/,''),r=(base.match(/<w:r[ >](?:(?!<\/w:r>)[\s\S])*?<w:t[ >][\s\S]*?<\/w:r>/)||[''])[0],rp=(r.match(/<w:rPr>[\s\S]*?<\/w:rPr>/)||[''])[0].replace(/<w:highlight [^>]*\/>/,'');
+ var op=(base.match(/^<w:p(?:\s[^>]*)?>/)||['<w:p>'])[0].replace(/\s+w14:paraId="[^"]*"|\s+w14:textId="[^"]*"/g,'');
+ return op+pp+(text?'<w:r>'+rp+'<w:t xml:space="preserve">'+esc(text)+'</w:t></w:r>':'')+'</w:p>'}
+/* نصوص المذكرة من البرنامج: الوقائع والتطبيقات */
+function pieces(ps){var T=function(p){return (p.r||[]).map(function(s){return s[0]}).join('')},nT=function(p){return N(T(p))};
+ var fi=ps.findIndex(function(p){return /^"?\s*الواقعات/.test(nT(p).replace(/\s/g,''))||/الواقع/.test(nT(p))&&nT(p).length<30}),
+  di=ps.findIndex(function(p,i){return i>fi&&/^الدفاع/.test(nT(p).replace(/\s/g,''))}),
+  bi=ps.findIndex(function(p,i){return i>di&&/^بناءعليه/.test(nT(p).replace(/\s/g,''))});
+ var facts=ps.slice(fi+1,di).map(T);while(facts.length&&!facts[0].trim())facts.shift();while(facts.length&&!facts[facts.length-1].trim())facts.pop();
+ var H=[];for(var i=di+1;i<bi;i++){var p=ps[i];if(p.kn&&p.r&&p.r.length===1&&p.r[0][4])H.push(i)}
+ var heads=H.map(function(h){return N(T(ps[h]))});
+ var apps=H.map(function(h,j){var e=j+1<H.length?H[j+1]:bi,k=e-1;while(k>h&&!T(ps[k]).trim())k--;var A=[];while(k>h&&T(ps[k]).trim()){A.unshift(T(ps[k]));k--}return A});
+ return {facts:facts,apps:apps,heads:heads}}
+/* كل تطبيق في القالب يتربط بدفع البرنامج اللي عنوانه شبهه (ولو مفيش شبه: بالترتيب) */
+var STOP={'الدفع':1,'الدعوي':1,'بعدم':1,'عدم':1,'قبول':1,'الحكم':1,'نطلب':1,'اولا':1,'ثانيا':1,'ثالثا':1,'رابعا':1,'خامسا':1,'سادسا':1,'احتياطيا':1,'باب':1,'الاحتياط':1,'سبيل':1,'علي':1,'لسنه':1,'رقم':1,'ومن':1,'وعلي':1,'الكلي':1,'الجزئي':1,'اصليا':1};
+function toks(t){var o={};N(t).replace(/[^\u0621-\u064A0-9٠-٩ ]/g,' ').split(' ').forEach(function(w){if(!w||STOP[w])return;var b=w.replace(/^(?:و|ف)?(?:بال|لل|ال|ب|ل)/,'');if(b.length>=3||/[0-9٠-٩]/.test(b))o[b]=1});return o}
+function match(th,ph){var n=th.length,map=new Array(n),used={},S=[];th.forEach(function(a,i){var A=toks(a);ph.forEach(function(b,j){var B=toks(b),sc=0;Object.keys(A).forEach(function(w){if(B[w])sc++});if(sc)S.push([sc,i,j])})});
+ S.sort(function(a,b){return b[0]-a[0]});S.forEach(function(x){if(map[x[1]]==null&&!used[x[2]]){map[x[1]]=x[2];used[x[2]]=1}});
+ var free=ph.map(function(_,j){return j}).filter(function(j){return !used[j]});for(var i=0;i<n;i++)if(map[i]==null)map[i]=free.shift();return map}
+function fill(x,c,ps){var r=scan(x),P=r.P,pc=pieces(ps),out=[];
+ if(r.miss.length)throw Error(r.miss[0]);
+ if(r.apps.length!==pc.apps.length)throw Error('القالب فيه '+toAr(r.apps.length)+' تطبيق والمذكرة فيها '+toAr(pc.apps.length)+' دفع');
+ var rep={};
+ if(r.ni>=0)rep[r.ni]=numRepl(P[r.ni].x,c);
+ if(r.pi>=0&&c.names){var nm=(E.G&&E.G.hon?E.G.hon[E.gi(c.g)]:'')+c.names,pp=P[r.pi].x,m=/^(.*?(?:المقامة|المقدمة|مقامة|مقدمة|المرفوعة|المقامه|المقدمه|مقامه|مقدمه|المرفوعه|مدع\S*)\s*(?:من)?\s*[:：]?\s*)(\S[\s\S]*)?$/.exec(P[r.pi].t);
+  if(m&&m[2]&&m[2].trim().length>2)rep[r.pi]=repl(pp,new RegExp(rxEsc(m[2].trim())+'\\s*$'),nm);
+  else{var q=r.pi+1;while(q<P.length&&!nonE(P[q]))q++;if(q<P.length&&(r.fi<0||q<r.fi)&&P[q].t.trim().length<160)rep[q]=repl(P[q].x,new RegExp(rxEsc(P[q].t.trim())),nm)}}
+ if(r.si>=0&&String(c.session||'').trim())rep[r.si]=repl(P[r.si].x,DT,toAr(String(c.session).trim()));
+ var F={},cut={};
+ F[r.fa]=pc.facts.map(function(t){return t.trim()?mkPara(P[r.fa].x,toAr(t)):mkPara(P[r.fa].x,'')}).join('');for(var k=r.fa+1;k<=r.fb;k++)cut[k]=1;
+ var mp=match(r.apps.map(function(a){return a[2]}),pc.heads);
+ r.apps.forEach(function(a,j){F[a[0]]=pc.apps[mp[j]].map(function(t){return mkPara(P[a[0]].x,toAr(t))}).join('');for(var k=a[0]+1;k<=a[1];k++)cut[k]=1});
+ var s='',pos=0;P.forEach(function(p,k){s+=x.slice(pos,p.i);pos=p.i+p.x.length;
+  if(F[k]!=null){s+=F[k];if(/<w:sectPr/.test(p.x))s+=keepSect(p.x);return}
+  if(cut[k]){if(/<w:sectPr/.test(p.x))s+=keepSect(p.x);return}
+  s+=rep[k]!=null?rep[k]:p.x});
+ return s+x.slice(pos)}
+function keepSect(p){var pp=(p.match(/<w:pPr>[\s\S]*?<\/w:pPr>/)||[''])[0];return '<w:p>'+pp+'</w:p>'}
+function rxEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function numRepl(p,c){var t=ptx(p),m=/رقـ*م\s*[:：]?\s*([\d٠-٩]+)/.exec(t);if(m&&c.num)p=repl(p,new RegExp('(?<=رقـ*م\\s*[:：]?\\s*)'+rxEsc(m[1])),toAr(c.num));
+ t=ptx(p);m=/لسنـ*ة\s*[:：]?\s*([\d٠-٩]+)/.exec(t);if(m&&c.year)p=repl(p,new RegExp('(?<=لسنـ*ة\\s*[:：]?\\s*)'+rxEsc(m[1])),toAr(c.year));return p}
+window.__rtFill=fill;window.__rtScan=scan;
+/* ===== التخزين ===== */
+var KEY=function(t){return 'rtpl_'+t},get=function(t){try{return JSON.parse(localStorage.getItem(KEY(t))||'null')}catch(e){return null}};
+function b64of(u){var s='',C=0x8000;for(var i=0;i<u.length;i+=C)s+=String.fromCharCode.apply(null,u.subarray(i,i+C));return btoa(s)}
+/* ===== الشاشة ===== */
+var st=document.createElement('style');st.textContent='#tplc{display:none!important}#rtc .m{white-space:pre-line;margin-top:6px}';document.head.appendChild(st);
+var sec=document.createElement('section');sec.className='card';sec.id='rtc';
+sec.innerHTML='<details><summary><h2 style="display:inline">📑 قالب مذكرة</h2> <span class="note" id="rtN"></span></summary>'+
+ '<p class="note">ارفع مذكرة Word لنوع، فتطلع مذكرات النوع ده بشكلها ونصوصها.</p>'+
+ '<div class="row"><select id="rtT" style="flex:1"></select><label class="btn sec" style="cursor:pointer">📎 ارفع القالب<input type="file" id="rtF" accept=".docx" hidden></label></div>'+
+ '<div id="rtM" class="note m"></div><div id="rtL" style="margin-top:6px"></div></details>';
+var anc=$('tplc')||$('lrn');if(anc&&anc.parentNode)anc.parentNode.insertBefore(sec,anc.nextSibling);else (document.querySelector('main')||document.body).appendChild(sec);
+function types(){var sel=$('rtT'),v=sel.value,h='<option value="">— نوع المذكرة —</option>';Object.keys(E.TYPES).forEach(function(k){h+='<option value="'+esc(k)+'">'+esc(k)+'</option>'});sel.innerHTML=h;sel.value=v;if(!sel.value&&$('type'))sel.value=$('type').value}
+function list(){var L=$('rtL'),n=0;L.innerHTML='';Object.keys(E.TYPES).forEach(function(t){var r=get(t);if(!r)return;n++;var d=document.createElement('div');d.style.cssText='border-bottom:1px solid #eee;padding:4px;font-size:13px';
+  d.innerHTML='<b>📄 '+esc(t)+'</b> <span class="note">· '+esc(r.name)+' · '+toAr(r.apps)+' دفع</span> <button type="button" class="btn sec" style="padding:1px 8px">✕ امسح</button>';
+  var b=d.querySelector('button');b.onclick=function(){if(!b.dataset.s){b.dataset.s=1;b.textContent='✕ متأكد؟';return}localStorage.removeItem(KEY(t));delete RZ[t];list();$('rtM').textContent='اتمسح قالب «'+t+'» — مذكراته هترجع بشكل البرنامج.'};L.appendChild(d)});
+ $('rtN').textContent=n?'('+toAr(n)+')':''}
+types();list();
+$('rtF').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;var t=$('rtT').value,M=$('rtM');
+ if(!t){M.textContent='⚠ اختار نوع المذكرة الأول.';return}
+ try{var buf=new Uint8Array(await f.arrayBuffer()),z=await JSZip.loadAsync(buf),d=z.file('word/document.xml');if(!d)throw Error('الملف ليس Word (docx).');
+  var r=scan(await d.async('string'));
+  if(r.miss.length){M.textContent='⚠ القالب لم يُحفظ. عدّل في Word ثم ارفعه تاني:\n• '+r.miss.join('\n• ')+(r.note.length?'\n• '+r.note.join('\n• '):'');return}
+  localStorage.setItem(KEY(t),JSON.stringify({name:f.name,b:b64of(buf),apps:r.apps.length,t:Date.now()}));await prep(t);
+  M.textContent='✓ اتحفظ قالب «'+t+'» — فيه '+toAr(r.apps.length)+' دفع، ومذكرات النوع ده هتطلع بشكله لما تختار '+toAr(r.apps.length)+' دفع.'+(r.note.length?'\n• '+r.note.join('\n• '):'');list()}
+ catch(e){M.textContent='⚠ '+e.message}};
+/* ===== وقت الإنشاء: القالب محمّل جاهز، ولو عدد الدفوع مختلف تطلع بشكل البرنامج ===== */
+var RZ={},note='',lastBase=null,TL=-1;try{TL=atob(window.TPL).length}catch(e){}
+async function prep(t){var r=get(t);if(!r){delete RZ[t];return}try{var z=await JSZip.loadAsync(Uint8Array.from(atob(r.b),function(ch){return ch.charCodeAt(0)})),F=[],ks=Object.keys(z.files);
+ for(var i=0;i<ks.length;i++)if(!z.files[ks[i]].dir)F.push([ks[i],await z.files[ks[i]].async('uint8array')]);
+ RZ[t]={F:F,x:await z.file('word/document.xml').async('string'),apps:r.apps}}catch(e){delete RZ[t]}}
+Object.keys(E.TYPES).forEach(function(t){if(get(t))prep(t)});window.__rtPrep=prep;
+var oLA=JSZip.loadAsync;JSZip.loadAsync=function(d){var p=oLA.apply(this,arguments);try{if(d&&d.length===TL)p.then(function(z){lastBase=z},function(){})}catch(e){}return p};
+var oDoc=E.docXml;E.docXml=function(x,c,ps){var R=RZ[c&&c.type],z=lastBase;lastBase=null;note='';if(!R||!z||x.indexOf('{{BODY}}')<0)return oDoc.apply(this,arguments);
+ var n=(c.defs||[]).length;if(n!==R.apps){note=' — ⚠ قالب «'+c.type+'» فيه '+toAr(R.apps)+' دفع والمذكرة فيها '+toAr(n)+'، فطلعت بشكل البرنامج';return oDoc.apply(this,arguments)}
+ var y;try{y=fill(R.x,c,ps)}catch(e){note=' — ⚠ قالب «'+c.type+'»: '+e.message+'، فطلعت بشكل البرنامج';return oDoc.apply(this,arguments)}
+ Object.keys(z.files).forEach(function(k){z.remove(k)});R.F.forEach(function(f){z.file(f[0],f[1])});note=' — بشكل قالب «'+c.type+'»';return y};
+var gm=$('genMsg');if(gm)new MutationObserver(function(){if(note&&/^تم:/.test(gm.textContent)&&gm.textContent.indexOf(note)<0){var n=note;note='';gm.textContent+=n}}).observe(gm,{childList:true,characterData:true,subtree:true});
+}catch(e){console.warn('قالب مذكرة',e)}})();
 
 </script>
 </body>

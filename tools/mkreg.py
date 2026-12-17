@@ -117,6 +117,11 @@ def build(code):
     s = rx_once(s, r"(\$\('genMsg'\)\.textContent='تم: '\+fn\+[^;]*;try\{)",
                 r"\1if(window.parent!==window&&window.parent.__regMemo)window.parent.__regMemo(blob,fn,{num:c.num,year:c.year,names:c.names,g:c.g,session:c.session,type:c.type,defName:c.defName,regCases:c.regCases})}catch(_){}try{",
                 'ربط الأرشيف')
+    # ٧) «📑 قالب مذكرة»: المذكرة تطلع بشكل قالب المستخدم (tools/regtpl.js) بدل المقارنة
+    j = s.rfind('</body>')
+    if j < 0:
+        die('مفيش </body>')
+    s = s[:j] + '<script>\n' + rd(os.path.join(ROOT, 'tools', 'regtpl.js')) + '\n</script>\n' + s[j:]
     return s, ver
 
 

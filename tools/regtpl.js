@@ -140,7 +140,7 @@ var HSH=/^[-–*\s]*(?:(?:ن)?دفع\s|الدفع|ب(?:عدم|رفض|بطلان|
 function tplDefs(P,a,b){var S=[];for(var k=a;k<b;k++){var n=P[k].n;if(!n)continue;if(/^[-–*\s]*نطلب\s*الحكم/.test(n)&&n.length<25)continue;var rs=N(P[k].t.replace(/\u0640/g,'').replace(/^[-–*\s]+/,'').replace(ORDX,'').replace(PRX,''));if(n.length<160&&HSH.test(rs)&&(RX.sec.test(n)||isHead(P[k].x)))S.push(k)}
  return S.map(function(s,i){var e=i+1<S.length?S[i+1]:b,x=P.slice(s,e).map(function(p){return p.x});while(x.length>1&&!ptx(x[x.length-1]).trim())x.pop();return {t:P[s].t.replace(/\u0640/g,'').replace(/^[-–*\s]+/,'').replace(ORDX,'').replace(PRX,'').replace(/[\s:：\-–]+$/,'').trim(),x:x}}).filter(function(d){return d.x.length>1})}
 /* ٢٫٥٢: أرقام القضايا في تطبيق الزميل تتبدل بقضايا الدعوى (الأولى بالأولى…، والأخيرة تاخد الباقي) */
-var CRX=/(?:ال)?(?:قضي[ةه]|جنح[ةه]|جناي[ةه])\s+رقم\s+[\d٠-٩]+\s+لسن[ةه]\s+[\d٠-٩]+(?:\s+(?:جنح|جنايات|جناية|جنحة|مخالفات|إداري|اداري)(?:\s+(?!و|والمقيد|والمقيدة|وقضي|وعارض|المقيد)[^\s،,.:؛()\-–]+){0,3})?/g;
+var CRX=/(?:ال)?(?:قضي[ةه]|قضيت[اي]ن|قضايا|جنح[ةه]|جناي[ةه])\s+(?:رقم|رقمي|أرقام|ارقام)\s+[\d٠-٩]+\s+لسن[ةه]\s+[\d٠-٩]+(?:\s+(?:جنح|جنايات|جناية|جنحة|مخالفات|إداري|اداري)(?:\s+(?!و|والمقيد|والمقيدة|وقضي|وعارض|المقيد)[^\s،,.:؛()\-–]+){0,3})?/g;
 function caseRefs(p,c,from){var L=[];try{L=JSON.parse(c.regCases||'[]').map(function(z){return String(z&&z.t||'').trim()}).filter(Boolean)}catch(e){}
  if(!L.length)return {p:p,n:from};var t=ptx(p),ed=[],m,i=from;CRX.lastIndex=0;var ms=[];while((m=CRX.exec(t)))ms.push(m);
  ms.forEach(function(m,k){if(i>=L.length)return;var last=k===ms.length-1,r=last?L.slice(i).join('، '):L[i];if(last)i=L.length;else i++;ed.push([m.index,m.index+m[0].length,toAr(r)])});

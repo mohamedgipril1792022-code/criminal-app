@@ -9,7 +9,7 @@ var VH='نسخة ٣٫٣١ — أُنشئت ١٧-١٢-٢٠٢٦\nالجديد: ف�
 var I=window.__intifa26;if(!I||!I.txt||!window.ENG)return;
 var SEL='#review textarea[data-k="انتفاء"]';
 function put(ta){if(!ta||ta.dataset.par31)return;ta.dataset.par31='1';var v=ta.value||'';if(!v.trim()||v.trim().charAt(0)==='(')return; /* التطبيق جوه السند */
- var L=I.txt(v.split(/\n+/));if(L)ta.value=L.join('\n\n')}
+ var L=I.txt(v.split(/\n+/));if(L)ta.value=L.join('\n')}
 function scan(){document.querySelectorAll(SEL).forEach(put)}
 var R=$('review');if(R){new MutationObserver(scan).observe(R,{childList:true,subtree:true});scan();
  R.addEventListener('input',function(e){var t=e.target;if(!t||!t.matches||!t.matches(SEL)||!t.dataset.par31)return;

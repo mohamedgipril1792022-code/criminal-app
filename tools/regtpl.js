@@ -116,7 +116,7 @@ var KEYS=[['اقتران',/اقتران/],['بطلان',/بطلان/],['صفة �
 function keyOf(t){t=N(t);for(var i=0;i<KEYS.length;i++)if(KEYS[i][1].test(t))return KEYS[i][0];return ''}
 var PRF=['أصليا : ','احتياطياً : ','على سبيل الاحتياط : ','ومن باب الاحتياط الكلى : '],PRB=['اصليا : ','احتياطيا : ','على سبيل الاحتياط : ','ومن باب الاحتياط الكلى : '];
 function pref(L,i,n){if(i<2)return L[i];if(n>=4&&i===n-1)return L[3];return i===2?L[2]:L[3].replace(' الكلى','')}
-var PRX=/^\s*(?:(?:أ|ا)صلي[اًا]*|احتياطي[اًا]*|(?:و\s*)?(?:عل[يى]\s+سبيل\s+الاحتياط|من\s+باب\s+الاحتياط)(?:\s+الكل[يى])?)\s*[:：\-–]+\s*/;
+var PRX=/^\s*(?:(?:أ|ا)صلي[اًا]*|احتياطي[اًا]*|(?:و\s*)?(?:عل[يى]\s+سبيل\s+الاحتياط|من\s+باب\s+الاحتياط)(?:\s+(?:الكل[يى]|الشامل|البعيد|الابعد|الأبعد))*)\s*[:：\-–]+\s*/;
 /* نصوص البرنامج لكل دفع اختاره (العنوان والنص القانوني والتطبيق) وطلبات «بناء عليه» */
 function progDefs(ps,c){var T=function(p){return (p.r||[]).map(function(s){return s[0]}).join('')},nT=function(p){return N(T(p)).replace(/\s/g,'')};
  var di=ps.findIndex(function(p){return /^الدفاع/.test(nT(p))}),bi=ps.findIndex(function(p,i){return i>di&&/^بناءعليه/.test(nT(p))});if(bi<0)bi=ps.length;
@@ -135,7 +135,7 @@ function setHead(h,pre){var T=[];h.replace(/(<w:t(?:\s[^>]*)?>)([^<]*)(<\/w:t>)/
  T.forEach(function(z){var k=Math.min(left,z.t.length);left-=k;z.n=z.t.slice(k);if(first&&(z.n.trim()||z===T[T.length-1])){z.n=pre+z.n;first=false}});
  for(var k=T.length-1;k>=0;k--){var z=T[k];if(z.n===z.t)continue;h=h.slice(0,z.i)+'<w:t xml:space="preserve">'+esc(z.n)+'</w:t>'+h.slice(z.i+z.l)}return h}
 /* دفوع القالب نفسه (لو مفيش ملف دفوع): كل قسم يبدأ بـ «أولاً/أصلياً/احتياطياً…» أو بعنوان بخط عريض */
-var HSH=/^[-–*\s]*(?:الدفع|ب(?:عدم|رفض|بطلان|انتفاء|سقوط)|عدم\s|رفض\s|انتفاء\s)/;
+var HSH=/^[-–*\s]*(?:(?:ن)?دفع\s|الدفع|ب(?:عدم|رفض|بطلان|انتفاء|سقوط)|عدم\s|رفض\s|انتفاء\s|بطلان\s)/;
 function tplDefs(P,a,b){var S=[];for(var k=a;k<b;k++){var n=P[k].n;if(!n)continue;if(/^[-–*\s]*نطلب\s*الحكم/.test(n)&&n.length<25)continue;var rs=N(P[k].t.replace(/\u0640/g,'').replace(/^[-–*\s]+/,'').replace(ORDX,'').replace(PRX,''));if(n.length<160&&HSH.test(rs)&&(RX.sec.test(n)||isHead(P[k].x)))S.push(k)}
  return S.map(function(s,i){var e=i+1<S.length?S[i+1]:b,x=P.slice(s,e).map(function(p){return p.x});while(x.length>1&&!ptx(x[x.length-1]).trim())x.pop();return {t:P[s].t.replace(/\u0640/g,'').replace(/^[-–*\s]+/,'').replace(ORDX,'').replace(PRX,'').replace(/[\s:：\-–]+$/,'').trim(),x:x}}).filter(function(d){return d.x.length>1})}
 var NOTE=[];
@@ -227,8 +227,8 @@ function types(){var sel=$('rtT'),v=sel.value,h='<option value="">— نوع ا�
 function list(){var L=$('rtL'),n=0;L.innerHTML='';
  var row=function(html,del,msg){var d=document.createElement('div');d.style.cssText='border-bottom:1px solid #eee;padding:4px;font-size:13px';d.innerHTML=html+' <button type="button" class="btn sec" style="padding:1px 8px">✕ امسح</button>';
   var b=d.querySelector('button');b.onclick=function(){if(!b.dataset.s){b.dataset.s=1;b.textContent='✕ متأكد؟';return}del();list();drawBox();$('rtM').textContent=msg};L.appendChild(d)};
- TS().forEach(function(t){var r=get(t);if(!r)return;n++;row('<b>📄 '+esc(TN(t))+'</b> <span class="note">· '+esc(r.name)+'</span>',function(){localStorage.removeItem(KEY(t));delete RZ[t]},'اتمسح قالب «'+TN(t)+'».')});
- var D=getD();if(D){n++;row('<b>📚 الدفوع</b> <span class="note">· '+esc(D.name)+' · '+toAr(D.list.length)+' دفع</span>',function(){localStorage.removeItem(DK);SEL={}},'اتمسح ملف الدفوع.')}
+ TS().forEach(function(t){var r=get(t);if(!r)return;n++;row('<b>📄 '+esc(TN(t))+'</b> <span class="note">· '+esc(r.name)+'</span>',function(){rmK(KEY(t),BIN&&BIN.memos&&BIN.memos[t]);delete RZ[t]},'اتمسح قالب «'+TN(t)+'».')});
+ var D=getD();if(D){n++;row('<b>📚 الدفوع</b> <span class="note">· '+esc(D.name)+' · '+toAr(D.list.length)+' دفع</span>',function(){rmK(DK,BIN&&BIN.defs);SEL={}},'اتمسح ملف الدفوع.')}
  $('rtN').textContent=n?'('+toAr(n)+')':''}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){$('rtM').textContent='⚠ المساحة مش كفاية لحفظ الملف ده — صغّره (شيل الصور) وارفعه تاني.';return false}}
 async function readDocx(f){var buf=new Uint8Array(await f.arrayBuffer()),z;try{z=await JSZip.loadAsync(buf)}catch(e){throw Error('الملف ده مش بيتقري — لازم يكون Word بصيغة docx.')}var d=z.file('word/document.xml');if(!d)throw Error('الملف ده مش بيتقري — لازم يكون Word بصيغة docx.');return {buf:buf,x:await d.async('string')}}
@@ -275,11 +275,32 @@ var oDoc=E.docXml;E.docXml=function(x,c,ps){var tk=c&&RZ[c.type]?c.type:ALL,R=RZ
  Object.keys(z.files).forEach(function(k){z.remove(k)});R.F.forEach(function(f){z.file(f[0],f[1])});note=' — بشكل قالب «'+TN(tk)+'»'+(D&&D.list&&D.list.length?' بدفوعك':'')+' وقواعد البرنامج'+(NOTE.length?' ('+NOTE.join('، ')+')':'');return y};
 var gm=$('genMsg');if(gm)new MutationObserver(function(){if(note&&/^تم:/.test(gm.textContent)&&gm.textContent.indexOf(note)<0){var n=note;note='';gm.textContent+=n}}).observe(gm,{childList:true,characterData:true,subtree:true});
 /* ===== ٢٫٤٨: ضبط المصنع — يمسح بيانات تبويب الدفاع بس (وكمان نسختها على اللاب) ===== */
-window.__rtWipe=async function(){var n=0,ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(?:naib_|rtpl_)/.test(k)||k==='rdefs')ks.push(k)}
- ks.forEach(function(k){try{localStorage.removeItem(k);n++}catch(e){}});RZ={};SEL={};
+window.__rtWipe=async function(){var n=0,ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(?:naib_|rtpl_|rprof_)/.test(k)||k==='rdefs'||k==='rwho'||k==='tasgeel_who')ks.push(k)}
+ ks.forEach(function(k){try{localStorage.removeItem(k);n++}catch(e){}});RZ={};SEL={};BIN=null;
  var dbs=['naib_fs','naib_tpl','naib_memos'],have=null;try{if(indexedDB.databases)have=(await indexedDB.databases()).map(function(d){return d.name})}catch(e){}
  for(var j=0;j<dbs.length;j++){if(have&&have.indexOf(dbs[j])<0)continue;n+=await new Promise(function(res){try{var q=indexedDB.open(dbs[j]);q.onupgradeneeded=function(){try{q.transaction.abort()}catch(e){}};q.onerror=function(){res(0)};
   q.onsuccess=function(){var db=q.result,ns=[].slice.call(db.objectStoreNames);if(!ns.length){db.close();return res(0)}var t=db.transaction(ns,'readwrite');ns.forEach(function(s){t.objectStore(s).clear()});t.oncomplete=function(){db.close();res(1)};t.onerror=function(){db.close();res(0)}}}catch(e){res(0)}})}
  return n};
+
+/* ===== ٢٫٥٠: الأسماء — كل زميل بقوالبه ودفوعه (قوالب مدمجة + اللي يرفعه هو) ===== */
+var BIN=null,WHOK='tasgeel_who';
+function rmK(k,bi){try{if(bi)localStorage.setItem(k,'null');else localStorage.removeItem(k)}catch(e){}}
+get=function(t){var v=null;try{v=localStorage.getItem(KEY(t))}catch(e){}if(v!==null){try{return JSON.parse(v)}catch(e){return null}}return BIN&&BIN.memos&&BIN.memos[t]||null};
+getD=function(){var v=null;try{v=localStorage.getItem(DK)}catch(e){}if(v!==null){try{return JSON.parse(v)}catch(e){return null}}return BIN&&BIN.defs||null};
+async function binLoad(id){var el=id&&document.getElementById('rprof-'+id);if(!el)return null;
+ try{var o=JSON.parse(el.textContent);if(o.dz){var u=Uint8Array.from(atob(o.dz),function(c){return c.charCodeAt(0)});
+  o.defs=JSON.parse(await new Response(new Response(u).body.pipeThrough(new DecompressionStream("gzip"))).text());delete o.dz}return o}catch(e){console.warn('قوالب مدمجة',e);return null}}
+function ownKeys(){var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^rtpl_/.test(k)||k===DK)ks.push(k)}return ks}
+var whoBusy=null;
+async function whoApply(){var id='',cur='';try{id=localStorage.getItem(WHOK)||'';cur=localStorage.getItem('rwho')||''}catch(e){}
+ if(id!==cur){var o={};ownKeys().forEach(function(k){o[k]=localStorage.getItem(k)});
+  try{if(Object.keys(o).length)localStorage.setItem('rprof_'+(cur||'0'),JSON.stringify(o));else localStorage.removeItem('rprof_'+(cur||'0'))}catch(e){$('rtM').textContent='⚠ المساحة مش كفاية لحفظ قوالب الاسم السابق.';return}
+  Object.keys(o).forEach(function(k){localStorage.removeItem(k)});
+  var n=null;try{n=JSON.parse(localStorage.getItem('rprof_'+(id||'0'))||'null')}catch(e){}
+  if(n)for(var k in n){try{localStorage.setItem(k,n[k])}catch(e){}}
+  localStorage.removeItem('rprof_'+(id||'0'));localStorage.setItem('rwho',id)}
+ BIN=await binLoad(id);RZ={};SEL={};var P=[];TS().forEach(function(t){if(get(t))P.push(prep(t))});await Promise.all(P);list();drawBox()}
+window.__rtWho=function(id){try{localStorage.setItem(WHOK,id||'')}catch(e){}whoBusy=whoApply();return whoBusy};
+whoBusy=whoApply();
 window.__rtLap=function(){var L=window.__LAP;return L?{on:true,ok:!!L.ok,pend:L.pend||0}:{on:false}};
 }catch(e){console.warn('قالب مذكرة',e)}})();

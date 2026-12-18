@@ -121,8 +121,24 @@ def build(code):
     j = s.rfind('</body>')
     if j < 0:
         die('مفيش </body>')
-    s = s[:j] + '<script>\n' + rd(os.path.join(ROOT, 'tools', 'regtpl.js')) + '\n</script>\n' + s[j:]
+    s = s[:j] + profs() + '<script>\n' + rd(os.path.join(ROOT, 'tools', 'regtpl.js')) + '\n</script>\n' + s[j:]
     return s, ver
+
+
+def profs():
+    """قوالب الزملاء المدمجة (tools/prof_<id>.json) — الدفوع مضغوطة gzip."""
+    import glob, gzip, base64
+    out = ''
+    for p in sorted(glob.glob(os.path.join(ROOT, 'tools', 'prof_*.json'))):
+        pid = os.path.basename(p)[5:-5]
+        if pid.endswith('_op'):
+            continue
+        o = json.loads(rd(p))
+        d = o.pop('defs', None)
+        if d:
+            o['dz'] = base64.b64encode(gzip.compress(json.dumps(d, ensure_ascii=False).encode('utf-8'), mtime=0)).decode()
+        out += '<script type="application/json" id="rprof-%s">%s</script>\n' % (pid, json.dumps(o, ensure_ascii=False).replace('</', '<\\/'))
+    return out
 
 
 def main():

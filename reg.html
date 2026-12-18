@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- regcode:255 · منقولة من نائب الدولة (تبويب التسجيل) -->
+<!-- regcode:256 · منقولة من نائب الدولة (تبويب التسجيل) -->
 <meta charset="utf-8">
 <script>/* ذاكرة البرنامج على اللاب (نسخة ١ · ١٢-١٢-٢٠٢٦): كل ما يحفظه البرنامج (localStorage و IndexedDB)
    يتكتب كمان في مجلد data جوه «pdf tools helper» عن طريق قارئ ويندوز، ولما البرنامج يفتح بياخد منه.
@@ -3158,11 +3158,9 @@ window.__rtParse=parseDefs;
 /* ===== الشاشة ===== */
 var st=document.createElement('style');st.textContent='#tplc{display:none!important}#rtc .m,#rdM{white-space:pre-line;margin-top:6px}#rdBox label{display:inline-block;margin:2px 8px 2px 0;font-size:14px}';document.head.appendChild(st);
 var sec=document.createElement('section');sec.className='card';sec.id='rtc';
-sec.innerHTML='<details><summary><h2 style="display:inline">📑 قالب المذكرة والدفوع</h2> <span class="note" id="rtN"></span></summary>'+
- '<p class="note">قالب المذكرة: الشكل (الرأس والوقائع والخاتمة). ملف الدفوع: كل دفع تحت عنوان بخط عريض.</p>'+
- '<div class="row"><select id="rtT" style="flex:1"></select><label class="btn sec" style="cursor:pointer">📎 قالب المذكرة<input type="file" id="rtF" accept=".docx" hidden></label></div>'+
- '<div class="row" style="margin-top:6px"><label class="btn sec" style="cursor:pointer">📎 ملف الدفوع<input type="file" id="rdF" accept=".docx" multiple hidden></label>'+
- '<button type="button" class="btn sec" id="rxS">💾 حفظ قوالبي في ملف</button><label class="btn sec" style="cursor:pointer">📂 فتح ملف قوالب<input type="file" id="rxF" accept=".json" hidden></label></div>'+
+/* ٢٫٥٦: زراير رفع قالب الزميل وملف الدفوع وملف القوالب اتشالت (قوالب كل اسم مدمجة في البرنامج)؛ الكارت بيظهر بس لو فيه قوالب محفوظة عشان تتمسح */
+sec.innerHTML='<details><summary><h2 style="display:inline">📑 قوالب المذكرة والدفوع</h2> <span class="note" id="rtN"></span></summary>'+
+ '<div hidden><select id="rtT"></select><input type="file" id="rtF" accept=".docx"><input type="file" id="rdF" accept=".docx" multiple><button type="button" id="rxS"></button><input type="file" id="rxF" accept=".json"></div>'+
  '<div id="rtM" class="note m"></div><div id="rtL" style="margin-top:6px"></div></details>';
 var anc=$('tplc')||$('lrn');if(anc&&anc.parentNode)anc.parentNode.insertBefore(sec,anc.nextSibling);else (document.querySelector('main')||document.body).appendChild(sec);
 /* علامات الدفوع جنب زرار الإنشاء */
@@ -3179,9 +3177,10 @@ function types(){var sel=$('rtT'),v=sel.value,h='<option value="">— نوع ا�
 function list(){var L=$('rtL'),n=0;L.innerHTML='';
  var row=function(html,del,msg){var d=document.createElement('div');d.style.cssText='border-bottom:1px solid #eee;padding:4px;font-size:13px';d.innerHTML=html+' <button type="button" class="btn sec" style="padding:1px 8px">✕ امسح</button>';
   var b=d.querySelector('button');b.onclick=function(){if(!b.dataset.s){b.dataset.s=1;b.textContent='✕ متأكد؟';return}del();list();drawBox();$('rtM').textContent=msg};L.appendChild(d)};
- TS().forEach(function(t){var r=get(t);if(!r)return;n++;row('<b>📄 '+esc(TN(t))+'</b> <span class="note">· '+esc(r.name)+'</span>',function(){rmK(KEY(t),BIN&&BIN.memos&&BIN.memos[t]);delete RZ[t]},'اتمسح قالب «'+TN(t)+'».')});
- var D=getD();if(D){n++;row('<b>📚 الدفوع</b> <span class="note">· '+esc(D.name)+' · '+toAr(D.list.length)+' دفع</span>',function(){rmK(DK,BIN&&BIN.defs);SEL={}},'اتمسح ملف الدفوع.')}
- $('rtN').textContent=n?'('+toAr(n)+')':''}
+ var own=function(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}return v!==null&&v!=='null'};
+ TS().forEach(function(t){var r=get(t);if(!r||!own(KEY(t)))return;n++;row('<b>📄 '+esc(TN(t))+'</b> <span class="note">· '+esc(r.name)+'</span>',function(){rmK(KEY(t),BIN&&BIN.memos&&BIN.memos[t]);delete RZ[t]},'اتمسح قالب «'+TN(t)+'».')});
+ var D=getD();if(D&&own(DK)){n++;row('<b>📚 الدفوع</b> <span class="note">· '+esc(D.name)+' · '+toAr(D.list.length)+' دفع</span>',function(){rmK(DK,BIN&&BIN.defs);SEL={}},'اتمسح ملف الدفوع.')}
+ $('rtN').textContent=n?'('+toAr(n)+')':'';sec.hidden=!n}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){$('rtM').textContent='⚠ المساحة مش كفاية لحفظ الملف ده — صغّره (شيل الصور) وارفعه تاني.';return false}}
 async function readDocx(f){var buf=new Uint8Array(await f.arrayBuffer()),z;try{z=await JSZip.loadAsync(buf)}catch(e){throw Error('الملف ده مش بيتقري — لازم يكون Word بصيغة docx.')}var d=z.file('word/document.xml');if(!d)throw Error('الملف ده مش بيتقري — لازم يكون Word بصيغة docx.');return {buf:buf,x:await d.async('string')}}
 types();list();drawBox();

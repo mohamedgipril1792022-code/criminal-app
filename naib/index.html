@@ -1719,7 +1719,7 @@ $('fdx').onclick=async function(){localStorage.removeItem(DK);await hSet(null);v
 window.__root=function(){return anyDir(true)};
 window.__saveBlob=async function(blob,name){var h=await anyDir(true);if(!h)return false;try{
  var dir=h,shown=h.name;if(localStorage.getItem('naib_sesdir')==='1'){try{var r=await window.__sesDir(h);if(r){dir=r.dir;shown=r.path}}catch(_){}}
- var fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();return shown}catch(e){return false}};
+ var fh=await dir.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();return shown}catch(e){window.__saveErr={dir:h.name,msg:String(e&&e.message||e||'')};return false}};
 window.__sesDir=async function(h){var AR='٠١٢٣٤٥٦٧٨٩',en=function(x){return String(x).replace(/[٠-٩]/g,function(d){return AR.indexOf(d)})},ar=function(x){return String(x).replace(/[0-9]/g,function(d){return AR[d]})};
  var m=/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/.exec(en(document.getElementById('session').value||''));if(!m)return null;var d=+m[1],mo=+m[2],y=m[3],root=h,path=[h.name];
  if(!/^\d{4}$/.test(h.name)){root=await h.getDirectoryHandle(y,{create:true});path.push(y)}
@@ -1854,13 +1854,14 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   if((c.report||'').trim()&&!c.mufawwad)W.push('فيه منطوق تقرير ومش محدد هو لصالح مين');
   if(t.nat&&!(c.reply||'').trim())W.push('رد الجهة فاضى');
   var miss={'سابقة فصل':'prevCase','وكالة':'lawyer','ميعاد':'fileDate','مصلحة':'maslahaFact'};defs.forEach(function(k){if(miss[k]&&!(c[miss[k]]||'').trim())W.push('دفع «'+k+'» متعلّم وبياناته فاضية (هيطلع «....»)')});
-  if(!(c.session||'').trim())W.push('الجلسة فاضية');
-  if(!(c.zaem||'').trim())W.push('شرح الدعوى فاضى');
+  /* ٣٫٣٤: الخانات الرئيسية الفاضية فى سطر واحد أول المراجعة */
+  try{var em=window.__mainEmpty(c);if(em.length)W.unshift('خانات رئيسية فاضية: '+em.map(function(f){return f[1]}).join('، '))}catch(_){}
   try{var t32=ENG.TYPES[c.type]||{};if(t32.std&&t32.rk!=='ip'&&window.__regReqCount&&!window.__regReqCount(c.requests)&&!((window.__regCases&&window.__regCases(c))||[]).length)W.push('مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى خانة «القضايا»')}catch(_){}
   var hit=$('rollHit');if(hit&&/مش في الرول/.test(hit.textContent))W.push('رقم الدعوى مش موجود فى الرول المحمّل');
   return W}
  /* ٣٫٨: لو لغيت بسبب بيانات دفع ناقصة ← يفتح الخانة ويحط المؤشر فيها */
- function goMiss(c){var miss={'سابقة فصل':'prevCase','وكالة':'lawyer','ميعاد':'fileDate','مصلحة':'maslahaFact'};var k=(c.defs||[]).find(function(d){return miss[d]&&!(c[miss[d]]||'').trim()});if(!k)return;var x=$('xdefs');if(x)x.open=true;var e=$(miss[k]);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e.focus();e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},4000)},300)}}
+ window.__mainEmpty=function(c){var L=[['num','رقم الدعوى'],['year','السنة القضائية'],['session','الجلسة'],['roll','رقم الرول'],['names','اسم المدعي'],['defName','المدعى عليهم'],['requests','الطلبات'],['zaem','شرح الدعوى']],o=[];L.forEach(function(f){var e=$(f[0]);if(!e||e.closest('.hidden'))return;var v=c&&c[f[0]]!=null?c[f[0]]:e.value;if(!String(v||'').trim())o.push(f)});return o};
+ function goMiss(c){try{var em=window.__mainEmpty(c);if(em.length){var e0=$(em[0][0]);var dd=e0.closest('details');if(dd)dd.open=true;e0.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e0.focus();em.forEach(function(f){var e=$(f[0]);e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},5000)})},300);return}}catch(_){}var miss={'سابقة فصل':'prevCase','وكالة':'lawyer','ميعاد':'fileDate','مصلحة':'maslahaFact'};var k=(c.defs||[]).find(function(d){return miss[d]&&!(c[miss[d]]||'').trim()});if(!k)return;var x=$('xdefs');if(x)x.open=true;var e=$(miss[k]);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e.focus();e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},4000)},300)}}
  /* ٣٫١١: مراجعة لغوية قبل الإنشاء */
  var FIX=[['إبعادة','إبعاده'],['ابعادة','إبعاده'],['ترحيلة','ترحيله'],['إلية','إليه'],['اليه','إليه'],['علية','عليه'],['لدية','لديه'],['فية','فيه'],['عنة','عنه'],['دعواة','دعواه'],['طلباتة','طلباته'],['اسمة','اسمه'],['قرارة','قراره'],['ضدة','ضده'],['حقة','حقه'],['وكالتة','وكالته'],['ادعاءاتة','ادعاءاته'],['إقامتة','إقامته'],['اقامتة','إقامته'],['جنسيتة','جنسيته'],['والدتة','والدته'],['والدة','والده',1],['إدراجة','إدراجه'],['ادراجة','إدراجه'],['ميلادة','ميلاده'],['إبعادها','إبعادها'],['محاكمتة','محاكمته'],['حبسة','حبسه'],['منعة','منعه'],['سفرة','سفره'],['دعواها','دعواها'],['الدعوي','الدعوى'],['دعوي','دعوى'],['المدعي عليه','المدعى عليه'],['المدعي عليهما','المدعى عليهما'],['إلي','إلى'],['الي','إلى'],['حتي','حتى'],['مدي','مدى'],['لدي','لدى'],['متي','متى'],['تتمتع','تتمتع']];
  function lintStr(t){var out=[],x=String(t||'');FIX.forEach(function(f){if(f[0]===f[1]||f[2])return;var re=new RegExp('(^|[\\s(«"،,.:؛\\-–])'+f[0]+'(?=$|[\\s)»"،,.:؛\\-–])','g');if(re.test(x))out.push(f)});
@@ -2541,5 +2542,6 @@ JSZip.prototype.generateAsync=function(){var z=this,a=arguments,f=z.file('word/d
 <script src="fix31.js"></script>
 <script src="fix32.js"></script>
 <script src="fix33.js"></script>
+<script src="fix34.js"></script>
 </body>
 </html>

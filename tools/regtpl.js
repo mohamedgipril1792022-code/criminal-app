@@ -152,13 +152,34 @@ function s2(c){return toAr(String(c.sifa2Name||'').trim())||'المدعى علي
 /* ٢٫٩٢: سطور رأس المذكرة في القوالب المدمجة */
 function headTok(p,c){var g=E.gi(c.g),V={ROLL:String(c.roll||'').trim()||'         ',NUM:c.num||'....',YEAR:c.year||'....',SES:String(c.session||'').trim()||'    /    /',HPL:(E.G&&E.G.hon?E.G.hon[g]:'')+(c.names||'....'),PLK:['مدع','مدعية','مدعيان','مدعون'][g]};
  return p.replace(/\{(ROLL|NUM|YEAR|SES|HPL|PLK)\}/g,function(m,k){return esc(toAr(V[k]))})}
-function toks2(p,c,cx){var t=ptx(p),ed=[],m,re=/\{(CASES|h|q|qh|t|S2|LS2)\}/g,n=cx.n>0?cx.n:0;
- while((m=re.exec(t)))ed.push([m.index,m.index+m[0].length,m[1]==='CASES'?casesTxt(c):m[1]==='S2'?s2(c):m[1]==='LS2'?s2(c).replace(/^ال/,'لل').replace(/^(?!لل)/,'ل'):m[1]==='h'?HS[cx.g]:m[1]==='t'?(cx.g===1?'ت':''):m[1]==='q'?['ها','هما','ها'][n]:['هي','هما','هي'][n]]);return editP(p,ed)}
+/* ٢٫٩٥: سقوط العقوبة — تقسيم القضايا حسب «التصرف»: S سقوط، O مفيش عقوبة (انقضاء/براءة/حفظ)، J عقوبة جنحة، G عقوبة جناية، E فاضي أو مش مفهوم */
+function lastIx(t,re){var m,k=-1;re.lastIndex=0;while((m=re.exec(t)))k=m.index;return k}
+var DEXA='[\\d٠-٩]{1,4}\\s*[\\/\\-]\\s*[\\d٠-٩]{1,2}\\s*[\\/\\-]\\s*[\\d٠-٩]{1,4}',PEN=/حبس|سجن|غرام|مءبد|مؤبد|موبد|اشغال|اعدام/g,SQ=/سقوط\s+(?:حكم\s+)?(?:ال)?عقوب|سقط(?:ت)?\s+(?:ال)?عقوب|عقوب[هة][^،,.]{0,25}سقط/;
+function kindTf(tf){var t=N(tf||'').trim();if(!t)return 'E';if(SQ.test(t))return 'S';
+ var c=lastIx(t,PEN),o=lastIx(t,/براء|انقضاء|انقضت|حفظ|لا\s*وجه|تصالح|شخص\s+[اآ]خر/g);if(c<0&&o<0)return 'E';if(o>c)return 'O';return /سجن|مءبد|مؤبد|موبد|اشغال|اعدام/.test(t)?'G':'J'}
+/* تاريخ قرار السقوط من خانة التصرف: اللي بعد «سقوط» مباشرة، وإلا آخر تاريخ قبلها لو مفيش عقوبة بينهم */
+function sqDate(tf){var t=toAr(tf||''),n=N(t);if(n.length!==t.length)n=t;var m=/سق(?:وط|ط)/.exec(n);if(!m)return '';var a=new RegExp('^[^،,.؛]{0,45}?(?:بتاريخ|بجلسة|بجلسه|فى|في|من)\\s*('+DEXA+')').exec(t.slice(m.index));if(a)return a[1].replace(/\s/g,'');
+ var b=t.slice(0,m.index),re=new RegExp(DEXA,'g'),k,L=null;while((k=re.exec(b)))L=k;if(!L)return '';PEN.lastIndex=0;return PEN.test(N(b.slice(L.index+L[0].length)))?'':L[0].replace(/\s/g,'')}
+function grp(c){var L=[],g={S:[],O:[],J:[],G:[],E:[]};try{L=window.__regCases(c)||[]}catch(e){}L.forEach(function(x,i){g[kindTf(x.tf)].push(i)});
+ g.L=L;g.fb=!(g.S.length+g.O.length+g.J.length+g.G.length);if(g.fb)g.S=L.length?L.map(function(_,i){return i}):[0];g.C=g.S.concat(g.J,g.G).sort(function(a,b){return a-b});g.n=Math.max(L.length,1);return g}
+function gN(a){return a.length>=3?2:Math.max(a.length-1,0)}
+function gRef(g,a){var n=gN(a);if(a.length>=g.n)return ['القضية سالفة البيان','القضيتين سالفتي البيان','القضايا سالفة البيان'][n];
+ return ['القضية الواردة بالبند رقم','القضيتين الواردتين بالبندين','القضايا الواردة بالبنود'][n]+' ( '+a.map(function(i){return toAr(i+1)}).join(' – ')+' ) '+['سالفة البيان','سالفتي البيان','سالفة البيان'][n]}
+function gTok(k,c){var g=grp(c),x=k.slice(-1),a=g[x];
+ if(k[0]==='?')return '';if(k==='LO')return gRef(g,g.O).replace(/^ال/,'لل');if(k==='NO')return ['القضية','القضيتين','القضايا'][gN(g.O)];if(k[0]==='R')return gRef(g,a);if(k[0]==='q')return ['ها','هما','ها'][gN(a)];
+ var n=gN(g.S),T=g.S.map(function(i){return g.L[i]?g.L[i].tf||'':''}),hk=!g.fb&&T.every(function(t){return /قض[يى]|حكم/.test(t.slice(Math.max(0,t.search(/سق(?:وط|ط)/)-40)))&&!/قرار/.test(t)});
+ if(k==='THS')return (hk?['هذا الحكم','هذين الحكمين','هذه الأحكام']:['هذا القرار','هذين القرارين','هذه القرارات'])[n];
+ var D=T.map(sqDate),u=D.filter(function(d,i){return D.indexOf(d)===i}),w=(hk?['حكم','حكمان','أحكام']:['قرار','قراران','قرارات'])[n];
+ if(D.some(function(d){return !d}))return w;return u.length===1?w+' بتاريخ '+u[0]:w+(n===1?' بتاريخي ':' بتواريخ ')+D.join(' و ')+' على التوالي'}
+/* فقرة تبدأ بـ {?S} تتكتب بس لو فيه قضايا من النوع ده */
+function condA(A,c){if(!A.some(function(p){return /^\s*\{\?/.test(ptx(p))}))return A;var g=grp(c);return A.filter(function(p){var m=/^\s*\{\?([A-Z])\}/.exec(ptx(p));return !m||g[m[1]].length})}
+function toks2(p,c,cx){var t=ptx(p),ed=[],m,re=/\{(CASES|h|q|qh|t|S2|LS2|\?[SOJGC]|R[SJGC]|q[SJG]|LO|NO|DEC|THS)\}/g,n=cx.n>0?cx.n:0;
+ while((m=re.exec(t)))ed.push([m.index,m.index+m[0].length,m[1]==='CASES'?casesTxt(c):/^(?:\?|R|q[SJG]|LO|NO|DEC|THS)/.test(m[1])?gTok(m[1],c):m[1]==='S2'?s2(c):m[1]==='LS2'?s2(c).replace(/^ال/,'لل').replace(/^(?!لل)/,'ل'):m[1]==='h'?HS[cx.g]:m[1]==='t'?(cx.g===1?'ت':''):m[1]==='q'?['ها','هما','ها'][n]:['هي','هما','هي'][n]]);return editP(p,ed)}
 /* دفع الزميل لكل مفتاح: اللي مكتوب للنوع ده بالذات قبل العام */
 function pickK(L,S,own,c){var b={},sc={};L.forEach(function(d,i){var kk=keyOf(d.t),f=own||!d.ty||d.ty==='*'?1:(d.ty===c.type?2:0);if(kk&&f&&(!b[kk]||f>sc[kk])){b[kk]=S[i];sc[kk]=f}});return b}
 /* الدفوع المكتوبة لنوع بعينه (d.a = بداية التطبيق): نصوص القوانين والأحكام المقتبسة ماتتلمسش */
 function legX(s,c,cx,src){return s.L.map(function(p){return s.raw&&ptx(p).indexOf('{')<0?p:toks2(rules(p,cx,src),c,cx)})}
-function appX(s,c,cx,src){var n=0;return s.A.map(function(p){var q=caseRefs(rules(p,cx,src),c,n);n=q.n;return toks2(q.p,c,cx)})}
+function appX(s,c,cx,src){var n=0;return condA(s.A,c).map(function(p){var q=caseRefs(rules(p,cx,src),c,n);n=q.n;return toks2(q.p,c,cx)})}
 var ln=function(a){return (a||[]).map(function(t){return toAr(t).replace(/\s+/g,' ').trim()}).filter(Boolean)};
 /* ٢٫٨٨: تعديل الزميل في خانة التطبيق (أو اللي ثبّته بـ 📌) هو اللي يطلع في المذكرة، بشكل فقراته */
 function useEdit(mine,c,k){var W=ln(c.apps&&c.apps[k]),M=mine.map(function(p){return ln([ptx(p)])[0]||''});if(!W.length||W.join('\n')===M.filter(Boolean).join('\n'))return mine;
@@ -338,7 +359,7 @@ function mineOf(c,k){var R=c&&(RZ[c.type]||RZ[ALL]);if(!R)return null;var D=getD
  var ke=r.di;for(var j=r.di+1;j<r.ei;j++){if(/^نطلب\s*الحكم/.test(r.P[j].n)){ke=j;break}if(RX.sec.test(r.P[j].n)||RX.app.test(r.P[j].n))break}
  var L=own?tplDefs(r.P,ke+1,r.ei):D.list,s=pickK(L,L.map(splitDef),own,c)[k];if(!s||!s.A.length)return null;
  var src=srcOf(r.P.map(function(p){return p.t}).join('\n')+'\n'+L.map(function(d){return d.x.map(ptx).join('\n')}).join('\n')),cx=ctxOf(c);
- return {A:appX(s,c,cx,src).map(function(p){return ptx(p).trim()}).filter(Boolean),L:legX(s,c,cx,src).map(function(p){return ptx(p).trim()}).filter(Boolean)}}
+ return {sq:s.A.some(function(p){return /^\s*\{\?/.test(ptx(p))}),A:appX(s,c,cx,src).map(function(p){return ptx(p).trim()}).filter(Boolean),L:legX(s,c,cx,src).map(function(p){return ptx(p).trim()}).filter(Boolean)}}
 window.__rtMine=mineOf;
 oApp=E.app;E.app=function(c,k){var m=null;try{m=mineOf(c,k)}catch(e){console.warn('تطبيق الزميل',e)}return m?m.A:oApp.apply(this,arguments)};
 var I26=window.__intifa26;if(I26&&I26.txt){oTxt=I26.txt;I26.txt=function(){try{if(mineOf(window.__ctx(),'انتفاء'))return null}catch(e){}return oTxt.apply(this,arguments)}}
@@ -349,13 +370,22 @@ function mineOn(c){return !!(RZ[c.type]||RZ[ALL])}
 var pTok=window.__cuTok,pFix=window.__cuFix,pNote=window.__cuNote,pWarn=window.__cuWarn;
 function mk1(c,k){if(!mineOn(c))return false;try{return !!mineOf(c,k)}catch(e){return false}}
 function kOf(t){t=String(t).trim();var k='';document.querySelectorAll('#review [data-k]').forEach(function(a){if(a.value.trim()===t)k=a.dataset.k});return k}
-window.__cuNote=function(c,cu){if(!pNote)return '';if(mineOn(c)){var ks=c.defs&&c.defs.length?c.defs:window.__chosen(),k=ks.filter(function(k){try{return window.__revText(c,k).t===cu.t}catch(e){return false}})[0];if(!k||mk1(c,k))return ''}return pNote(c,cu)};window.__cuWarn=function(c,d,W){if(pWarn)pWarn(c,(d||[]).filter(function(k){return !mk1(c,k)}),W)};
+window.__cuNote=function(c,cu){if(!pNote)return '';if(mineOn(c)){var ks=c.defs&&c.defs.length?c.defs:window.__chosen(),k=ks.filter(function(k){try{return window.__revText(c,k).t===cu.t}catch(e){return false}})[0];if(!k||mk1(c,k))return ''}return pNote(c,cu)};window.__cuWarn=function(c,d,W){if(pWarn)pWarn(c,(d||[]).filter(function(k){return !mk1(c,k)}),W);try{sqWarn(c,d||[],W)}catch(e){console.warn('سقوط',e)}};
+/* ٢٫٩٥: تنبيهات تقسيم قضايا «سقوط العقوبة» */
+function sqWarn(c,d,W){if(!mineOn(c))return;var ks=d.filter(function(k){var m=mineOf(c,k);return m&&m.sq});if(!ks.length)return;var g=grp(c),nm=function(a){return a.map(function(i){return '«'+(g.L[i]?toAr(g.L[i].t):'القضية')+'»'}).join('، ')};
+ if(g.E.length)W.push('سقوط العقوبة: التصرف فاضي أو مش واضح في '+nm(g.E)+(g.fb?' — اتكتبت كأنها سقوط عقوبة':' — مش هيتكتب عنها فقرة في التطبيق')+'. اكتب التصرف (سقوط العقوبة / انقضاء / براءة / حفظ / حبس / غرامة …)');
+ else if(!g.S.length)W.push('نوع المذكرة «سقوط العقوبة» ومفيش قضية تصرفها سقوط عقوبة — راجع النوع أو التصرف');
+ if(!g.fb){var z=g.S.filter(function(i){return !sqDate(g.L[i].tf)});if(z.length)W.push('سقوط العقوبة: مفيش تاريخ واضح لقرار السقوط في '+nm(z)+' — الفقرة هتتكتب من غير تاريخ')}
+ if(!g.fb){var old=g.S.filter(function(i){var d=sqDate(g.L[i].tf).replace(/[٠-٩]/g,function(z){return '٠١٢٣٤٥٦٧٨٩'.indexOf(z)}).replace(/[^\d\/\-]/g,'').split(/[\/\-]/).map(Number);if(d.length<3)return false;if(d[0]<1000)d.reverse();return d[0]>1000&&new Date(d[0]+12,d[1]-1,d[2])<=new Date()});if(old.length)W.push('سقوط العقوبة: عدّى أكتر من ١٢ سنة على قرار السقوط في '+nm(old)+' والفقرة بتقول «لم تنقض بعد» — راجعها')}
+ var w=g.J.concat(g.G).filter(function(i){return /[إا]?يقاف|وقف/.test(N(g.L[i].tf))});if(w.length)W.push('العقوبة موقوفة التنفيذ في '+nm(w)+' — راجع بداية مدة رد الاعتبار في الفقرة');
+ var h=g.J.filter(function(i){return /سرق|نصب|خيان|تزوير|مسروق/.test(N(g.L[i].t+' '+g.L[i].tf))});if(h.length)W.push('المادة ٥٥٠ (أولاً): جنح السرقة والنصب وخيانة الأمانة والتزوير مدتها ١٢ سنة مش ٦ — راجع الفقرة في '+nm(h));
+ ks.forEach(function(k){var r=window.__revText&&window.__revText(c,k);if(!r||!r.pin)return;var ta=document.querySelector('#review [data-k="'+k+'"]'),t=ta?ta.value:r.t;if(/بالبند|بالبنود|(?:قرار|حكم)\S*\s+بتاريخ|بتاريخي|بتواريخ/.test(t))W.push('النص الأساسي 📌 لتطبيق «'+k+'» فيه أرقام بنود أو تاريخ قرار ثابتين — اتأكد إنهم بتوع الدعوى دي')})}
 window.__cuTok=function(c,t){if(!mk1(c,kOf(t)))return pTok?pTok(c,t):t;t=String(t);var S=casesTxt(c),L=[];try{L=window.__regCases(c)||[]}catch(e){}
  if(t.indexOf(S)>=0)t=t.split(S).join('{CASES}');else if(L.length===1)t=t.split(toAr(L[0].t)).join('{CASES}');
  CRX.lastIndex=0;if(CRX.test(t))alert('⚠ النص فيه رقم قضية مكتوب بالإيد، وهيفضل زي ما هو في المذكرات الجاية.\nلو ده رقم الدعوى دي، اكتب القضية وتصرفها في خانة «القضايا» وسيب مكانها زي ما البرنامج كتبه، وبعدين ثبّت.');CRX.lastIndex=0;return t};
 /* ضمائر المدعي والقضايا في النص المثبّت ترجع خانات */
 function pron(t){var H='(?:هما|هم|ها|ه)';return t.replace(new RegExp('(الحكم ل)'+H+NA,'g'),'$1{h}').replace(new RegExp('(نطبق علي)'+H+'(?=\\s+(?:رد|المادة))','g'),'$1{h}').replace(new RegExp('(المحكوم علي)'+H+NA,'g'),'$1{h}')
- .replace(/(أورد)ت?(?:هما|ها)(?=\s+المدع)/g,'$1{t}{q}').replace(/(القانون[يى] بالنسبة ل)(?:هما|ها)(?=\s+انقضاء)/g,'$1{q}').replace(/(نطبق علي)(?:هما|ها)(?=\s+شروط)/g,'$1{q}').replace(/(الإدارة محو|الادارة محو)(?:هما|ها)(?=\s+من)/g,'$1{q}').replace(/(بشأن|لمحو|النهائي في|المطالبة بمحو)(?:هما|ها)(?![\u0621-\u064A])/g,'$1{q}').replace(/(?:هي|هما)(?=\s+(?:\{CASES\}|:))/g,'{qh}')}
+ .replace(/(أورد)ت?(?:هما|ها)(?=\s+المدع)/g,'$1{t}{q}').replace(/(القانون[يى] بالنسبة ل)(?:هما|ها)(?=\s+انقضاء)/g,'$1{q}').replace(/(نطبق علي)(?:هما|ها)(?=\s+شروط)/g,'$1{q}').replace(/(الإدارة محو|الادارة محو)(?:هما|ها)(?=\s+من)/g,'$1{q}').replace(/(بشأن|لمحو|النهائي في|المطالبة بمحو)(?:هما|ها)(?![\u0621-\u064A])/g,'$1{q}').replace(/(?:هي|هما)(?=\s+(?:\{CASES\}|:|كالآتي))/g,'{qh}')}
 window.__cuFix=function(c,t,g,n){if(!mineOn(c)||/\{CASE\}|^\{CASES\}$/m.test(String(t)))return pFix?pFix(c,t,g,n):t;var cx=ctxOf(c),src={g:g?E.gi(g):cx.g,q:n?(n>=3?2:n-1):-1};
  return String(t).split('\n').map(function(x){return ptx(toks2(rules('<w:p><w:r><w:t>'+esc(pron(x))+'</w:t></w:r></w:p>',cx,src),c,cx))}).join('\n')};
 window.__rtLap=function(){var L=window.__LAP;return L?{on:true,ok:!!L.ok,pend:L.pend||0}:{on:false}};

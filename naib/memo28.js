@@ -9,8 +9,8 @@ var toAr=function(x){return String(x==null?'':x).replace(/[0-9]/g,function(d){re
 var toEn=function(x){return String(x==null?'':x).replace(/[٠-٩]/g,function(d){return AR.indexOf(d)})};
 var nz=function(x){return String(x||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[‎‏‪-‮]/g,'').replace(/\s+/g,' ').trim()};
 var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var F=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','via','momAcqDate','crimCase','deadParent','deathDate','hfDocs','hfPages','fathAtt'],
-    K=['stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','mahjouza','sifa2','urg7','hfOn','fathOn'];
+var F=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','hfDocs','hfPages','fathAtt'],
+    K=['stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','hfOn','fathOn'];
 function idOf(num,year){var n=toEn(num).replace(/\D/g,''),y=toEn(year).replace(/\D/g,'');return n?n+'|'+y:''}
 function curId(){return idOf(($('num')||{}).value,($('year')||{}).value)}
 function typeLabel(t){try{return (ENG.TYPES[t]||{}).label||t||''}catch(_){return t||''}}
@@ -62,7 +62,7 @@ function openMemo(id){var r=CACHE[id];if(!r)return;
  var g=$('g');if(g&&o.g)g.dataset.manual='1'; /* النوع (مدعى/مدعية) اتحدد وقت ما المذكرة اتعملت */
  try{window.__mfSync&&window.__mfSync()}catch(_){}try{window.__vis()}catch(_){}try{window.__regVis&&window.__regVis()}catch(_){}
  try{window.__sug()}catch(_){}
- var S=window.__state;if(S&&r.chosen&&r.chosen.length){var ch=r.chosen.filter(function(k){return S.defs.indexOf(k)>=0});if(ch.length){S.defs=ch.concat(S.defs.filter(function(k){return ch.indexOf(k)<0}));S.on={};ch.forEach(function(k){S.on[k]=true});try{window.__renderDefs()}catch(_){}}}
+ var S=window.__state;if(S&&r.chosen&&r.chosen.length){var ch=r.chosen.filter(function(k){return S.defs.indexOf(k)>=0});if(ch.length){S.defs=ch.concat(S.defs.filter(function(k){return ch.indexOf(k)<0}));S.on={};ch.forEach(function(k){S.on[k]=true});try{if(o.xman==null)window.__xfrom(ch)}catch(_){}try{window.__renderDefs()}catch(_){}}}
  document.dispatchEvent(new Event('input'));
  setTimeout(function(){setVal('hfDocs',o.hfDocs);setVal('hfPages',o.hfPages);if(!reg&&o.hfOn!=null){setVal('hfOn',o.hfOn);try{$('hfOn').dispatchEvent(new Event('change'))}catch(_){}}if(o.fathOn!=null)setVal('fathOn',o.fathOn);if(o.fathAtt)setVal('fathAtt',o.fathAtt);
   try{if(r.rv)window.__reviewRestore(r.rv)}catch(e){console.error(e)}

@@ -311,6 +311,16 @@ button.sec{background:var(--acc2);color:var(--acc)}
 details{border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin-top:8px}
 summary{cursor:pointer;color:var(--acc);font-weight:600}
 .note{font-size:13px;color:var(--mut)}
+.xc{border:1px solid var(--line);border-radius:8px;margin-top:8px;background:#fff}
+.xc.on{border-color:var(--acc)}
+.xh{display:flex;align-items:center;gap:4px;padding-inline-start:12px}
+.xh .xon{width:20px;height:20px;flex:none;margin:0}
+.xt{flex:1;min-width:0;min-height:46px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;background:none;border:0;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:8px}
+.xs{font-size:13px;color:var(--mut)}.xs.ok{color:#1e6b34}.xs.miss{color:#8a5200}.xs.bad{color:#a11}
+.xa{margin-inline-start:auto;color:var(--mut)}.xt[aria-expanded=true] .xa{transform:rotate(180deg)}
+.xb{padding:4px 12px 12px;border-top:1px solid var(--line)}.xb .grid{margin-top:8px}
+.xi{font-size:14px;margin-top:8px}.xi div{padding:6px 10px;border-radius:6px;margin-top:4px;background:var(--acc2)}.xi .bad{background:#fdecea;color:#a11}.xi .ok{background:#e7f6ea;color:#1e6b34}.xi .warn{background:#fff7e0;color:#7a4a00}
+.xpt{white-space:pre-wrap;line-height:1.9;margin-top:6px}
 </style>
 </head>
 <body>
@@ -394,16 +404,29 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </div>
 </section>
 
-<section class="card"><details id="xdefs"><summary><b>بيانات الدفوع الإضافية</b> <span class="note">(سابقة فصل · سند وكالة · ميعاد · زوال مصلحة · وقف تعليقى) — املا اللى ينطبق والبرنامج يقترح الدفع لوحده</span></summary>
-<div class="grid" style="margin-top:8px">
-<label>دعوى سابقة بنفس الطلبات (رقم ولسنة)<input id="prevCase" placeholder="٤١٧٥٩ لسنة ٧٦ ق"></label>
+<section class="card"><details id="xdefs" open><summary><b>الدفوع الإضافية</b> <span class="note">علّم على الدفع يدخل المذكرة، أو دوس على اسمه تشوف خاناته</span></summary>
+<input type="hidden" id="xman"><span id="urg7Home" class="hidden"><input type="checkbox" id="urg7"></span>
+<div id="xcards"><div class="xc" data-x="سابقة فصل"><div class="xh"><input type="checkbox" class="xon" aria-label="ضيف دفع سابقة الفصل"><button type="button" class="xt" aria-expanded="false"><b>سابقة الفصل</b><span class="xs"></span><span class="xa" aria-hidden="true">▾</span></button></div>
+<div class="xb" hidden><div class="grid"><label>رقم الدعوى السابقة<input id="prevCase" placeholder="٤١٧٥٩ لسنة ٧٦ ق"></label>
 <label>جلسة الحكم فيها<input id="prevDate" placeholder="٢٨/١/٢٠٢٣"></label>
 <label class="wide">منطوق الحكم السابق<input id="prevRuling" placeholder="بقبولها شكلاً ورفضها موضوعاً"></label>
-<label class="wide">المحامى رافع الدعوى (لو مقدمش سند وكالة)<span style="display:flex;gap:6px"><input id="lawyer" placeholder="الأستاذ ..." style="flex:1"><select id="lawyerG" title="محامى ولا محامية"><option value="auto">تلقائى من الاسم</option><option value="m">محامى</option><option value="f">محامية</option></select></span></label><span id="urg7Home" class="hidden"><input type="checkbox" id="urg7"></span>
-<label class="wide">واقعة العلم بالقرار (للميعاد)<input id="miaadFact" placeholder="القرار رقم ... نُشر فى الجريدة الرسمية بتاريخ ..."></label>
+<label class="wide">الحكم فصل فى الموضوع؟<select id="prevMaw"><option value="">تلقائى من المنطوق</option><option value="y">أيوه، فصل فى الموضوع</option><option value="n">لأ (عدم قبول، شق عاجل، ترك…)</option></select></label>
+<div class="wide checks"><label><input type="checkbox" id="prevP"> نفس الخصوم</label><label><input type="checkbox" id="prevM"> نفس الطلبات (المحل)</label><label><input type="checkbox" id="prevS"> نفس السبب</label></div></div><div class="xi"></div><details class="xp"><summary>👁 معاينة الفقرة زى ما هتطلع فى المذكرة</summary><div class="xpt"></div></details></div></div>
+<div class="xc" data-x="وكالة"><div class="xh"><input type="checkbox" class="xon" aria-label="ضيف دفع سند الوكالة"><button type="button" class="xt" aria-expanded="false"><b>سند الوكالة</b><span class="xs"></span><span class="xa" aria-hidden="true">▾</span></button></div>
+<div class="xb" hidden><div class="grid"><label class="wide">المحامى رافع الدعوى<span style="display:flex;gap:6px"><input id="lawyer" placeholder="الأستاذ ..." style="flex:1;min-width:0"><select id="lawyerG" title="محامى ولا محامية"><option value="auto">تلقائى من الاسم</option><option value="m">محامى</option><option value="f">محامية</option></select></span></label></div><div class="xi"></div><details class="xp"><summary>👁 معاينة الفقرة زى ما هتطلع فى المذكرة</summary><div class="xpt"></div></details></div></div>
+<div class="xc" data-x="ميعاد"><div class="xh"><input type="checkbox" class="xon" aria-label="ضيف دفع بعد الميعاد"><button type="button" class="xt" aria-expanded="false"><b>بعد الميعاد</b><span class="xs"></span><span class="xa" aria-hidden="true">▾</span></button></div>
+<div class="xb" hidden><div class="grid"><label>نوع القرار<select id="qType"><option value="">تلقائى من الطلبات</option><option value="p">إيجابى</option><option value="n">سلبى (امتناع)</option></select></label>
+<label>تاريخ العلم بالقرار<input id="miaadDate" placeholder="١/٢/٢٠٢٥"></label>
 <label>تاريخ رفع الدعوى<input id="fileDate" placeholder="١١/٥/٢٠٢٥"></label>
-<label class="wide">سبب زوال المصلحة (بالنص)<textarea id="maslahaFact" style="min-height:44px" placeholder="ولما كان الثابت ... أن مدة المراقبة انتهت بتاريخ ..."></textarea></label>
-<label>الدعوى الدستورية (للوقف التعليقى)<input id="dst" placeholder="١٤٩ لسنة ٣٥ ق دستورية"></label>
+<label>تاريخ التظلم (لو فيه)<input id="tazDate" placeholder="١٥/٢/٢٠٢٥"></label>
+<label>تاريخ رفض التظلم (لو رد)<input id="tazRep" placeholder="سيبه فاضى لو مفيش رد"></label>
+<label class="wide">واقعة العلم بالنص (اختيارى)<input id="miaadFact" placeholder="القرار رقم ... نُشر فى الجريدة الرسمية بتاريخ ..."></label></div><div class="xi"></div><details class="xp"><summary>👁 معاينة الفقرة زى ما هتطلع فى المذكرة</summary><div class="xpt"></div></details></div></div>
+<div class="xc" data-x="مصلحة"><div class="xh"><input type="checkbox" class="xon" aria-label="ضيف دفع زوال المصلحة"><button type="button" class="xt" aria-expanded="false"><b>زوال المصلحة</b><span class="xs"></span><span class="xa" aria-hidden="true">▾</span></button></div>
+<div class="xb" hidden><div class="grid"><label>السبب<select id="maslahaKind"><option value="">اختار السبب</option><option value="muda">انتهاء مدة القرار</option><option value="ijaba">إجابة الطلب</option><option value="ifraj">الإفراج</option><option value="raf3">رفع الاسم من القوائم</option><option value="other">سبب تانى (أكتبه بنفسى)</option></select></label>
+<label>التاريخ<input id="maslahaDate" placeholder="١/٢/٢٠٢٦"></label>
+<label class="wide">النص اللى هيتكتب<textarea id="maslahaFact" style="min-height:70px" placeholder="ولما كان الثابت ... أن مدة المراقبة انتهت بتاريخ ..."></textarea></label></div><div class="xi"></div><details class="xp"><summary>👁 معاينة الفقرة زى ما هتطلع فى المذكرة</summary><div class="xpt"></div></details></div></div>
+<div class="xc" data-x="تعليقى"><div class="xh"><input type="checkbox" class="xon" aria-label="ضيف دفع وقف تعليقى"><button type="button" class="xt" aria-expanded="false"><b>وقف تعليقى</b><span class="xs"></span><span class="xa" aria-hidden="true">▾</span></button></div>
+<div class="xb" hidden><div class="grid"><label class="wide">الدعوى الدستورية<input id="dst" placeholder="١٤٩ لسنة ٣٥ ق دستورية"></label></div><div class="xi"></div><details class="xp"><summary>👁 معاينة الفقرة زى ما هتطلع فى المذكرة</summary><div class="xpt"></div></details></div></div>
 </div></details></section>
 
 <section class="card">
@@ -604,6 +627,7 @@ var ENG = (function () {
   };
 
   /* ===== اقتراح الدفوع ===== */
+  function X35(c, k) { var f = window.__xstat; if (!f) return false; var r = f(c, k); return r.ok; }
   function suggest(c) {
     var t = TYPES[c.type] || {}, out = [], why = [];
     if (c.stamp) { out.push('بطلان'); why.push('توقيع المحامي أكلشيه/فورمة بدون اسمه ← بطلان صحيفة'); }
@@ -612,7 +636,7 @@ var ENG = (function () {
     var pr = (c.prisoner || '').trim(), nm = (c.names || '').trim();
     if (!c.sifa && /إفراج|عفو/.test(c.type) && pr && nm && pr !== nm && out.indexOf('صفة') < 0) { out.push('صفة'); why.push('رافع الدعوى («' + nm + '») غير المسجون («' + pr + '») ← صفة تلقائى'); }
     ['وكالة', 'صفة', 'بطلان', 'ولائى', 'ميعاد', 'مصلحة', 'سابقة فصل', 'لجنة'].forEach(function (k) { if (MF(c, k) && out.indexOf(k) < 0) { out.push(k); why.push('تقرير المفوضين انتهى لـ«' + k + '» ← اتضاف الدفع'); } });
-    if ((c.prevCase || '').trim()) { out.push('سابقة فصل'); why.push('فيه دعوى سابقة بنفس الطلبات ← عدم جواز نظر لسابقة الفصل'); }
+    if (X35(c, 'سابقة فصل')) { out.push('سابقة فصل'); why.push('دعوى سابقة اتحد فيها الخصوم والمحل والسبب وفصلت فى الموضوع ← عدم جواز نظر لسابقة الفصل'); }
     if (c.taaliq) { out.push('تعليقى'); why.push('الدعوى مستندة للفقرة الثالثة من المادة ٣ ← وقف تعليقى لحين الفصل فى الدستورية'); }
     if (t.wilai) { out.push('ولائى'); why.push('إعادة محاكمة / طعن على حكم جنائى ← عدم اختصاص ولائى (القضاء العادى)'); }
     if (c.type === 'إفراج صحى') { out.push('ولائى'); why.push('الإفراج الصحي ← عدم اختصاص ولائي'); }
@@ -620,7 +644,7 @@ var ENG = (function () {
     if (t.nat && !c.lajna) { out.push('لجنة'); why.push('العريضة لم تذكر رقم وتاريخ طلب لجنة التوفيق ← ٧ لسنة ٢٠٠٠' + (c.waqf ? ' (الجنسية: يُكتب حتى مع وقف التنفيذ)' : '')); }
     if (t.man3 && c.reason) { out.push('رفض'); why.push('رد الجهة ذكر سبب المنع ← رفض فقط'); }
     else { out.push('انتفاء'); out.push('رفض'); if (t.man3) why.push('مافيش رد أو الرد قال غير مدرج ← انتفاء ثم رفض'); }
-    if ((c.fileDate || '').trim() && (c.miaadFact || '').trim()) { out.push('ميعاد'); why.push('مواعيد العلم ورفع الدعوى مكتوبة ← بعد الميعاد'); }
+    if (X35(c, 'ميعاد')) { out.push('ميعاد'); why.push('الدعوى مرفوعة بعد ستين يوم بالحساب ← بعد الميعاد'); }
     if ((c.maslahaFact || '').trim()) { out.push('مصلحة'); why.push('المصلحة زالت ← زوال شرط المصلحة'); }
     out = ORDER.filter(function (k) { return out.indexOf(k) >= 0; });
     return { list: out, why: why };
@@ -745,7 +769,7 @@ var ENG = (function () {
     var M = function (w) { return mf(c, w); };
     if (k === 'سابقة فصل') {
       A.push(head.replace(/ \.$/, ' ،'));
-      A.push('وكان {P} قد سبق و{aqamA} الدعوى رقم ' + toAr((c.prevCase || '....').trim()) + ' بذات الطلبات وضد ذات الخصوم ولنفس السبب ، وقد قضت المحكمة فيها' + ((c.prevDate || '').trim() ? ' بجلسة ' + toAr(c.prevDate.trim()) : '') + ' ' + toAr((c.prevRuling || 'بقبولها شكلاً ورفضها موضوعاً').trim().replace(/^ب?/, 'ب')) + ' .');
+      A.push('وكان {P} قد سبق و{aqamA} الدعوى رقم ' + toAr((c.prevCase || '....').trim()) + ' بذات الطلبات وضد ذات الخصوم ولنفس السبب ، وقد قضت المحكمة فيها' + ((c.prevDate || '').trim() ? ' بجلسة ' + toAr(c.prevDate.trim()) : '') + ' ' + toAr(((c.prevRuling || '').trim() ? c.prevRuling.trim().replace(/^ب?/, 'ب') : '....')) + ' .');
       A.push('وإذ {lamYuqaddim} {P} ثمة مستندات جديدة فى الدعوى الماثلة تغاير ما {qaddamhu} فى الدعوى سالفة الذكر ، ومن ثم يكون الحكم المذكور حجة علي{h} باعتباره حكماً قطعياً فصل فى موضوع النزاع المطروح بعد أن تناقش فيه الطرفان ، واستقرت حقيقته بينهما بهذا الحكم استقراراً مانعاً من إعادة طرحه من جديد فى أى دعوى تالية محلها أى حقوق متفرعة من هذه المسألة المشتركة بين الدعويين أو مترتبة عليها ، والبت فيه بحكم ثان .');
       A.push('ومن حيث إن طلبات {Pn} فى الدعوى الماثلة هى ذات الطلبات التى سبق وأن أقيمت بشأنها الدعوى المذكورة ضد ذات المدعى عليهم ولذات الأسباب ، ومن ثم فقد اتحدت الدعويان خصوماً ومحلاً وسبباً ، الأمر الذى تتوافر معه موجبات القضاء بعدم جواز نظر الدعوى الماثلة لسابقة الفصل فيها' + M('سابقة فصل') + ' ، مما يكون معه الدفع الماثل فى محله جديراً بالقبول .');
     } else if (k === 'وكالة') {
@@ -755,7 +779,7 @@ var ENG = (function () {
       A.push('ولما كان موضوع الدعوى يحكمه نص الفقرة الثالثة من المادة الثالثة من القانون رقم ١٥٤ لسنة ٢٠٠٤ بشأن تعديل بعض أحكام القانون رقم ٢٦ لسنة ١٩٧٥ ، وكانت المحكمة الدستورية العليا ما زالت تنظر الدعوى رقم ' + hd(c, '{DST}') + ' وموضوعها بحث مدى اتفاق الفقرة الثالثة من المادة الثالثة من القانون رقم ١٥٤ لسنة ٢٠٠٤ مع أحكام الدستور ولم يصدر فيها حكم حتى الآن ، ولما كان الفصل فى مدى دستورية هذا النص يعد مسألة أولية لازمة للفصل فى مدى أحقية {Pn} فى التمتع بالجنسية المصرية وأن البت فى هذه المسألة الأولية يخرج عن ولاية هذه المحكمة ، ومن ثم يتعين والحال كذلك الحكم بوقف الدعوى الماثلة تعليقاً لحين الفصل فى الدعوى الدستورية المذكورة إعمالاً لحكم المادة ١٢٩ من قانون المرافعات المدنية والتجارية ، وهو الأمر الذى يضحى معه دفعنا الماثل متفقاً وصحيح القانون .');
     } else if (k === 'ميعاد') {
       A.push(head);
-      A.push('وبفرض اعتبار القرار المطعون فيه قراراً إدارياً يجوز الطعن عليه بالإلغاء – وهو ما لا نسلم به – فلما كان الثابت بالأوراق أن ' + toAr((c.miaadFact || '{P} قد علم بالقرار المطعون فيه علماً يقينياً بتاريخ ....').trim()) + ' ، ومن ثم كان يتوجب علي{h} أن يبادر بإقامة دعوا{h} الماثلة فى ميعاد غايته ستون يوماً من هذا التاريخ ، إلا أن{h} {aqamA} الدعوى الماثلة بتاريخ ' + toAr((c.fileDate || '....').trim()) + ' أى بعد الميعاد المحدد قانوناً .');
+      A.push('وبفرض اعتبار القرار المطعون فيه قراراً إدارياً يجوز الطعن عليه بالإلغاء – وهو ما لا نسلم به – فلما كان الثابت بالأوراق أن ' + toAr(window.__miaadTxt(c)) + ' ، إلا أن{h} {aqamA} الدعوى الماثلة بتاريخ ' + toAr((c.fileDate || '....').trim()) + ' أى بعد الميعاد المحدد قانوناً .');
       A.push('الأمر الذى تكون الدعوى معه قد أقيمت بعد المواعيد المقررة قانوناً وفقاً لنص المادة ٢٤ من قانون مجلس الدولة' + M('ميعاد') + ' ، ومن ثم يضحى دفعنا الماثل قد صادف صحيح الواقع والقانون .');
     } else if (k === 'مصلحة') {
       A.push(head);
@@ -1322,8 +1346,8 @@ var ALL=ENG.ORDER.slice();
 var state={defs:[],on:{},apps:null,claim:null,tak:null};window.__state=state;
 Object.keys(ENG.TYPES).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=ENG.TYPES[t].label||t;$('type').appendChild(o)});
 $('ver').onclick=function(){alert('نسخة ٣٫١٩ — أُنشئت ١٢-١٢-٢٠٢٦\nالجديد: بيانات البرنامج (المسودات وسجل المذكرات والرول والإعدادات) بقت محفوظة على اللاب فى مجلد data جوه «pdf tools helper» — مش بتضيع لو المتصفح اتمسح\n\nنسخة ٣٫١٨ — أُنشئت ١٢-١٢-٢٠٢٦\nالجديد: فى تاب «تسجيل» النوع الافتراضى بقى «تسجيل عادية» (لما تفتح التاب أو تبدأ مذكرة جديدة)\n\nنسخة ٣٫١٧ — أُنشئت ١١-١٢-٢٠٢٦\nالجديد: خانة شرح الدعوى فيها «وذلك بزعم من أنه» باهت وانت بتكمل بعده · لو فيه تكييف، أول فقرة فى التطبيق («وهديا بما تقدم وإذ يبتغى…») بتاخد من التكييف اللى كتبته\n\nنسخة ٣٫١٦ — أُنشئت ١١-١٢-٢٠٢٦\nالجديد: «اتعلم من مذكرة عدلتها» بقى بياخد النوع اللى انت مختاره وبيانات الدعوى المفتوحة (أو بياناتها من السجل)، فبيشتغل فى التسجيل والمتنوع · زرار «حفظ الحكم» فى مكتبة الأحكام اتصلح · تنبيه لو ذاكرة البرنامج اتملت والحفظ وقف · النسخة الاحتياطية بتسجّل رقم النسخة\n\nنسخة ٣٫١٥ — أُنشئت ٩-١٢-٢٠٢٦: النسخة الاحتياطية بقت تلقائية كل يوم وبعد أى تعديل فى 📌 النصوص الأساسية أو الأنواع المضافة أو شرح الدعوى أو القواعد المتعلّمة — بتتحفظ فى فولدر «نسخ احتياطية - نائب الدولة» جوه مجلد الحفظ وبيفضل آخر ١٥ نسخة\n\nنسخة ٣٫١٤: انتفاء القرار فى رد اعتبار جناية/جنحة ووقف التنفيذ وسقوط العقوبة بقى نفس تطبيق الرفض (القضايا وتصرفها ورد الاعتبار) وبينتهى بنهاية دفع الانتفاء\n\nنسخة ٣٫١٣: تابين فوق «متنوع | تسجيل». التسجيل: عادية · رد اعتبار جناية · رد اعتبار جنحة · وقف تنفيذ العقوبة · سقوط العقوبة · مسجل خطر · معلومة تفتيش · معلومة انتربول — بخانة القضايا (كل قضية بنوعها وجنبها التصرف) والطلبات (وقف ثم إلغاء / إلغاء / وقف بس ← اقتران). انتفاء فى كل التسجيل ما عدا العادية · ٧ لسنة ٢٠٠٠ بتتشال مع وقف التنفيذ أو اللجنة · قضية/قضيتين/قضايا لوحدها · مفيش تقرير مفوضين ولا حافظة · التكييف: عادى / من غير / بإيدك\n\nنسخة ٣٫١٢: «➕ نوع مذكرة جديد» فى الأدوات — ترفع مذكرة Word جاهزة والبرنامج يقسّمها (التكييف · كل دفع بسنده وتطبيقه · شرح الدعوى) وتراجع وتحفظ والنوع يظهر فى القايمة. ولسه تقدر تبعت المذكرة لـClaude يضيفها كنوع كامل\n\nنسخة ٣٫١١: تعديلاتك بتتحفظ مع المسودة\n\nنسخة ٣٫١٠: الشاشة خطوات\n\nنسخة ٣٫٩: من مذكرة مازن جيلانى\n\nنسخة ٣٫٨: Cancel على بيانات دفع ناقصة بيوديك على الخانة\n\nنسخة ٣٫٧: التكييف والتطبيق المعدلين بيدخلوا دايماً · تقرير المفوضين لأكتر من حالة · محجوزة للحكم + طلب فتح باب مرافعة · نوع إبعاد · ذكر/أنثى تلقائى · «ساقط قيد» اتشالت من اسم الملف')};
-var FIELDS=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','via','momAcqDate','crimCase','deadParent','deathDate'];
-var CHK=['stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','mahjouza','sifa2','urg7'];
+var FIELDS=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate'];
+var CHK=['stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7'];
 /* ٣٫٧: تقرير المفوضين ممكن ينتهى لأكتر من حالة */
 var MFO=[['لصالحه','لصالح المدعى'],['رفض','رفض'],['انتفاء','انتفاء القرار'],['وكالة','عدم تقديم سند الوكالة'],['صفة','انتفاء الصفة'],['لجنة','٧ لسنة ٢٠٠٠'],['ولائى','عدم اختصاص ولائى'],['ميعاد','بعد الميعاد'],['مصلحة','زوال المصلحة'],['سابقة فصل','سابقة الفصل'],['بطلان','بطلان صحيفة']];
 function mfBuild(){var b=$('mfBox');if(!b||b.children.length)return;MFO.forEach(function(o){var l=document.createElement('label');l.style.cssText='display:inline-flex;gap:4px;align-items:center;font-weight:400';l.innerHTML='<input type="checkbox" data-mf="'+o[0]+'"> '+o[1];b.appendChild(l)});
@@ -1340,12 +1364,12 @@ function ctx(){var c={};FIELDS.forEach(function(f){c[f]=$(f).value});CHK.forEach
 function renderDefs(){var box=$('defs');box.innerHTML='';
  state.defs.forEach(function(k,i){var d=document.createElement('div');d.className='def'+(state.on[k]?'':' off');
   d.innerHTML='<input type="checkbox" '+(state.on[k]?'checked':'')+'><b>'+NAMES[k]+'</b><span class="note">'+ENG.hd(ctx(),ENG.DEF_HEAD[k])+'</span><span class="mv"><button title="لأعلى">▲</button><button title="لأسفل">▼</button></span>';
-  d.querySelector('input').onchange=function(e){state.on[k]=e.target.checked;renderDefs();syncReview()};
+  d.querySelector('input').onchange=function(e){state.on[k]=e.target.checked;try{window.__xset(k,e.target.checked)}catch(_){}renderDefs();syncReview()};
   var b=d.querySelectorAll('.mv button');
   b[0].onclick=function(){if(i>0){state.defs.splice(i,1);state.defs.splice(i-1,0,k);renderDefs();syncReview()}};
   b[1].onclick=function(){if(i<state.defs.length-1){state.defs.splice(i,1);state.defs.splice(i+1,0,k);renderDefs();syncReview()}};
   box.appendChild(d)});
- updName()}
+ updName();try{window.__xcards&&window.__xcards()}catch(e){console.warn('٣٫٣٥',e)}}
 function chosen(){return state.defs.filter(function(k){return state.on[k]})}
 function updName(){var c=ctx();c.defs=chosen();if(c.num&&c.names&&c.defs.length)$('fname').textContent='اسم الملف: '+ENG.fileName(c);}
 function suggest(){var c=ctx(),s=ENG.suggest(c);state.on={};s.list.forEach(function(k){state.on[k]=true});
@@ -1354,7 +1378,7 @@ function suggest(){var c=ctx(),s=ENG.suggest(c);state.on={};s.list.forEach(funct
 $('sug').onclick=suggest;window.__sug=suggest;window.__vis=vis;window.__ctx=ctx;window.__chosen=chosen;window.__renderDefs=renderDefs;window.__syncReview=syncReview;
 /* ٢٫٥: بعد تحميل المذكرة ← مذكرة جديدة فاضية + الرول مفتوح على آخر جلسة */
 window.__newMemo=function(){var $=function(i){return document.getElementById(i)};
- ['regInfo','regCases','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','momAcqDate','crimCase','deathDate'].forEach(function(f){var e=$(f);if(e)e.value=''});
+ ['regInfo','regCases','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','momAcqDate','crimCase','deathDate'].forEach(function(f){var e=$(f);if(e)e.value=''});
  CHK.forEach(function(f){var e=$(f);if(e)e.checked=false});try{$('reqMode').value='auto'}catch(_){}$('g').value='m';$('g').dataset.manual='';
  try{state.apps=null;state.dirty=false;$('review').innerHTML=''}catch(e){}var rh=$('rollHit');if(rh)rh.textContent='';
  var ss=$('rSes');if(ss&&ss.value){var d=ss.value.split('|')[0];$('session').value=d.replace(/\d/g,function(x){return '٠١٢٣٤٥٦٧٨٩'[x]})}
@@ -1400,17 +1424,18 @@ function CU(){try{return JSON.parse(localStorage.getItem('naib_custom')||'{}')}c
 function CUsave(o){try{localStorage.setItem('naib_custom',JSON.stringify(o))}catch(e){}}
 function tok(c,t){var nm=(c.names||'').trim(),lw=(c.lawyer||'').trim();t=String(t);if(nm)t=t.split(nm).join('{NAME}');if(lw)t=t.split(lw).join('{LAWYER}');return t}
 function detok(c,t){return String(t).split('{NAME}').join((c.names||'').trim()).split('{LAWYER}').join((c.lawyer||'').trim()||'....')}
-function cuGet(c,k){var o=CU()[c.type];if(!o)return null;if(k==='tak')return o.tak?{t:detok(c,o.tak),g:o.g}:null;return o.apps&&o.apps[k]?{t:detok(c,o.apps[k]),g:o.ga&&o.ga[k]}:null}
+function cuGet(c,k){var o=CU()[c.type];if(!o)return null;if(k==='tak')return o.tak?{t:detok(c,o.tak),g:o.g}:null;return o.apps&&o.apps[k]?{t:detok(c,window.__cuFix?window.__cuFix(c,o.apps[k],o.ga&&o.ga[k],o.gn&&o.gn[k]):o.apps[k]),g:o.ga&&o.ga[k],n:o.gn&&o.gn[k]}:null}
 function pinBtn(k){var b=document.createElement('button');b.type='button';b.className='btn sec';b.style.cssText='padding:2px 8px;font-size:12px;margin-inline-start:8px';b.textContent='📌 خلّيه الأساسى للنوع ده';
  b.onclick=function(e){e.preventDefault();e.stopPropagation();var c=ctx(),ta=k==='tak'?$('tak'):document.querySelector('#review [data-k="'+k+'"]');if(!ta)return;
   if(!confirm('هيبقى النص ده هو الأساسى لنوع «'+c.type+'» فى '+(k==='tak'?'التكييف':'تطبيق «'+NAMES[k]+'»')+' فى كل المذكرات الجاية.\n(اسم المدعى'+(c.lawyer?' والمحامى':'')+' بيتغيروا لوحدهم — راجع التذكير والتأنيث لو المدعى مختلف)\nموافق؟'))return;
-  var o=CU(),t=o[c.type]||(o[c.type]={});if(k==='tak'){t.tak=tok(c,ta.value.trim());t.g=c.g}else{t.apps=t.apps||{};t.ga=t.ga||{};t.apps[k]=tok(c,ta.value.trim());t.ga[k]=c.g}CUsave(o);b.textContent='✓ اتحفظ كأساسى';try{window.__drawCU&&window.__drawCU()}catch(_){}};return b}
+  var o=CU(),t=o[c.type]||(o[c.type]={});if(k==='tak'){t.tak=tok(c,ta.value.trim());t.g=c.g}else{t.apps=t.apps||{};t.ga=t.ga||{};t.apps[k]=tok(c,window.__cuTok?window.__cuTok(c,ta.value.trim()):ta.value.trim());t.ga[k]=c.g;t.gn=t.gn||{};t.gn[k]=window.__isReg&&window.__isReg(c.type)&&window.__regCount?window.__regCount(c):0}CUsave(o);b.textContent='✓ اتحفظ كأساسى';try{window.__drawCU&&window.__drawCU()}catch(_){}};return b}
+window.__revText=function(c,k){var cu=cuGet(c,k);return {t:cu?cu.t:ENG.app(c,k).join('\n'),pin:!!cu,n:cu?cu.n:0}};
 function gNote(c,g){if(!g||g===c.g)return '';var L={m:'مدعى',f:'مدعية',d:'مدعيان',p:'مدعون'};return '⚠ النص الأساسى ده اتكتب لـ«'+L[g]+'» — راجع التذكير والتأنيث'}
 function revSec(c,k){var cu=cuGet(c,k),A=cu?[cu.t]:ENG.app(c,k);
   var det=document.createElement('details');det.open=true;det.dataset.sec=k;
   det.innerHTML='<summary>تطبيق: '+NAMES[k]+'</summary><textarea data-k="'+k+'" style="width:100%;min-height:180px"></textarea><details><summary>السند القانوني والأحكام (للاطلاع/التعديل)</summary><textarea data-l="'+k+'" style="width:100%;min-height:200px"></textarea></details>';
   det.querySelector('[data-k]').value=A.join('\n')||'(التطبيق داخل السند القانوني)';
-  det.querySelector('summary').appendChild(pinBtn(k));if(cu){var nt=document.createElement('div');nt.className='note';nt.textContent='📌 ده النص الأساسى المعدل بتاعك للنوع ده '+gNote(c,cu.g);det.insertBefore(nt,det.querySelector('[data-k]'))}
+  det.querySelector('summary').appendChild(pinBtn(k));if(cu){var nt=document.createElement('div');nt.className='note';nt.textContent='📌 ده النص الأساسى المعدل بتاعك للنوع ده '+gNote(c,cu.g)+(window.__cuNote?window.__cuNote(c,cu):'');det.insertBefore(nt,det.querySelector('[data-k]'))}
   det.querySelector('[data-l]').value=ENG.legal(c,k).concat(rulingLines(c,k)).join('\n');return det}
 /* ٣٫٧: المراجعة متتمسحش لو اتعدلت — بس تترتب على الدفوع المختارة */
 function syncReview(){var box=$('review');if(!box.children.length)return;var c=ctx();c.defs=chosen();
@@ -1770,7 +1795,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   if(!v.length&&/(بالغاء|الغاء القرار|بثبوت|باحقي|بوقف تنفيذ)/.test(r))v.push('لصالحه');
   if(v.length){var old=$('mufawwad').value;$('mufawwad').value=v.join('+');try{window.__mfSync()}catch(_){}if(old!==$('mufawwad').value){clearTimeout(window.__detT);window.__detT=setTimeout(function(){try{window.__sug()}catch(_){}},500)}}}
  $('report').addEventListener('input',det);$('report').addEventListener('change',det);
- ['prevCase','lawyer','fileDate','miaadFact','maslahaFact','prisoner','names'].forEach(function(i){var e=$(i);if(e)e.addEventListener('change',function(){try{window.__sug()}catch(_){}})});
+ ['prisoner','names'].forEach(function(i){var e=$(i);if(e)e.addEventListener('change',function(){try{window.__sug()}catch(_){}})});
  ['momAcq','taaliq','type'].forEach(function(i){$(i).addEventListener('change',function(){try{window.__vis();window.__sug()}catch(_){}})});
 })();
 </script>
@@ -1781,10 +1806,10 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  gj=function(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},sj=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
  nz=function(x){return String(x||'').replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()},
  numK=function(){return toEn($('num').value).replace(/\D/g,'')},esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
- var F=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','via','momAcqDate','crimCase','deadParent','deathDate','hfDocs','hfPages'],
-     K=['stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','mahjouza','sifa2','urg7'];
+ var F=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','hfDocs','hfPages'],
+     K=['stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7'];
  function snap(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value});K.forEach(function(f){var e=$(f);if(e)o[f]=e.checked});return o}
- function load(o){try{var rv=$('review');rv.innerHTML=''}catch(_){}F.forEach(function(f){var e=$(f);if(e&&o[f]!=null)e.value=o[f]});K.forEach(function(f){var e=$(f);if(e)e.checked=!!o[f]});
+ function load(o){try{var rv=$('review');rv.innerHTML=''}catch(_){}F.forEach(function(f){var e=$(f);if(!e)return;if(o[f]!=null)e.value=o[f];else if(window.__xnew&&window.__xnew.indexOf(f)>=0)e.value=''});K.forEach(function(f){var e=$(f);if(e)e.checked=!!o[f]});
   try{window.__vis();window.__sug()}catch(_){}document.dispatchEvent(new Event('input'))}
  /* ===== ١٢: فولدر الجلسة ===== */
  $('sesdir').checked=localStorage.getItem('naib_sesdir')==='1';$('sesdir').onchange=function(){localStorage.setItem('naib_sesdir',this.checked?'1':'0')};
@@ -1809,8 +1834,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  new MutationObserver(function(){mark()}).observe($('rList'),{childList:true,subtree:false});mark();
  /* ===== ١١: سابقة الفصل من منطوقات الرول ===== */
  function prevHit(){var nm=nz($('names').value),n=numK();if(!nm||nm.length<6)return;var hits=Object.keys(RS).map(function(k){return RS[k]}).filter(function(r){return r.num!==n&&nz(r.pl)===nm});
-  if(!hits.length)return;var r=hits[0],h=$('rollHit');if(!$('prevCase').value.trim()){$('prevCase').value=toAr(r.num)+' لسنة '+toAr(r.year)+' ق';$('prevDate').value=toAr(r.date||'');$('prevRuling').value=r.ruling;try{window.__sug()}catch(_){}}
-  if(h){var sp=h.querySelector('.ph');if(!sp){sp=document.createElement('div');sp.className='ph';h.appendChild(sp)}sp.textContent='⚖ نفس المدعى ليه دعوى سابقة '+toAr(r.num)+' لسنة '+toAr(r.year)+' ق اتحكم فيها: '+r.ruling+' ← اتضاف دفع سابقة الفصل'}}
+  if(!hits.length)return;var r=hits[0],h=$('rollHit');try{window.__prevAsk(r,h)}catch(e){console.error(e)}}
  $('names').addEventListener('change',prevHit);$('num').addEventListener('change',function(){setTimeout(prevHit,700)});
  /* ===== ١: حافظة المستندات ===== */
  function hfDefault(){var c=window.__ctx(),t=ENG.TYPES[c.type]||{},r=(c.reply||'').trim();return '- كتاب '+(t.agency||'الجهة الإدارية')+' بتاريخ    /    /'+toAr(new Date().getFullYear())+' والذى يتبين منه :-'+(r?'\n'+r:'')}
@@ -1853,7 +1877,8 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   if(ENG.MF(c,'لصالحه')&&defs.indexOf('رفض')<0)W.push('تقرير المفوضين لصالح المدعى ومفيش دفع رفض يتحط فيه الرد على التقرير');
   if((c.report||'').trim()&&!c.mufawwad)W.push('فيه منطوق تقرير ومش محدد هو لصالح مين');
   if(t.nat&&!(c.reply||'').trim())W.push('رد الجهة فاضى');
-  var miss={'سابقة فصل':'prevCase','وكالة':'lawyer','ميعاد':'fileDate','مصلحة':'maslahaFact'};defs.forEach(function(k){if(miss[k]&&!(c[miss[k]]||'').trim())W.push('دفع «'+k+'» متعلّم وبياناته فاضية (هيطلع «....»)')});
+  try{window.__cuWarn&&window.__cuWarn(c,defs,W)}catch(_){}
+  defs.forEach(function(k){var r=window.__xstat&&window.__xstat(c,k);if(!r)return;if(r.miss.length)W.push('دفع «'+k+'» ناقص: '+r.miss.map(function(x){return x[1]}).join('، '));if(r.bad)W.push('دفع «'+k+'»: '+r.bad)});
   /* ٣٫٣٤: الخانات الرئيسية الفاضية فى سطر واحد أول المراجعة */
   try{var em=window.__mainEmpty(c);if(em.length)W.unshift('خانات رئيسية فاضية: '+em.map(function(f){return f[1]}).join('، '))}catch(_){}
   try{var t32=ENG.TYPES[c.type]||{};if(t32.std&&t32.rk!=='ip'&&window.__regReqCount&&!window.__regReqCount(c.requests)&&!((window.__regCases&&window.__regCases(c))||[]).length)W.push('مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى خانة «القضايا»')}catch(_){}
@@ -1861,7 +1886,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   return W}
  /* ٣٫٨: لو لغيت بسبب بيانات دفع ناقصة ← يفتح الخانة ويحط المؤشر فيها */
  window.__mainEmpty=function(c){var L=[['num','رقم الدعوى'],['year','السنة القضائية'],['session','الجلسة'],['roll','رقم الرول'],['names','اسم المدعي'],['defName','المدعى عليهم'],['requests','الطلبات'],['zaem','شرح الدعوى']],o=[];L.forEach(function(f){var e=$(f[0]);if(!e||e.closest('.hidden'))return;var v=c&&c[f[0]]!=null?c[f[0]]:e.value;if(!String(v||'').trim())o.push(f)});return o};
- function goMiss(c){try{var em=window.__mainEmpty(c);if(em.length){var e0=$(em[0][0]);var dd=e0.closest('details');if(dd)dd.open=true;e0.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e0.focus();em.forEach(function(f){var e=$(f[0]);e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},5000)})},300);return}}catch(_){}var miss={'سابقة فصل':'prevCase','وكالة':'lawyer','ميعاد':'fileDate','مصلحة':'maslahaFact'};var k=(c.defs||[]).find(function(d){return miss[d]&&!(c[miss[d]]||'').trim()});if(!k)return;var x=$('xdefs');if(x)x.open=true;var e=$(miss[k]);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e.focus();e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},4000)},300)}}
+ function goMiss(c){try{var em=window.__mainEmpty(c);if(em.length){var e0=$(em[0][0]);var dd=e0.closest('details');if(dd)dd.open=true;e0.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e0.focus();em.forEach(function(f){var e=$(f[0]);e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},5000)})},300);return}}catch(_){}var XS=function(d){var r=window.__xstat&&window.__xstat(c,d);return r&&(r.miss[0]||r.bad)?r:null},k=(c.defs||[]).find(XS);if(!k)return;var x3=XS(k),miss={};miss[k]=(x3.miss[0]||[x3.fix||'xdefs'])[0];try{window.__xopen(k)}catch(_){}var x=$('xdefs');if(x)x.open=true;var e=$(miss[k]);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e.focus();e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},4000)},300)}}
  /* ٣٫١١: مراجعة لغوية قبل الإنشاء */
  var FIX=[['إبعادة','إبعاده'],['ابعادة','إبعاده'],['ترحيلة','ترحيله'],['إلية','إليه'],['اليه','إليه'],['علية','عليه'],['لدية','لديه'],['فية','فيه'],['عنة','عنه'],['دعواة','دعواه'],['طلباتة','طلباته'],['اسمة','اسمه'],['قرارة','قراره'],['ضدة','ضده'],['حقة','حقه'],['وكالتة','وكالته'],['ادعاءاتة','ادعاءاته'],['إقامتة','إقامته'],['اقامتة','إقامته'],['جنسيتة','جنسيته'],['والدتة','والدته'],['والدة','والده',1],['إدراجة','إدراجه'],['ادراجة','إدراجه'],['ميلادة','ميلاده'],['إبعادها','إبعادها'],['محاكمتة','محاكمته'],['حبسة','حبسه'],['منعة','منعه'],['سفرة','سفره'],['دعواها','دعواها'],['الدعوي','الدعوى'],['دعوي','دعوى'],['المدعي عليه','المدعى عليه'],['المدعي عليهما','المدعى عليهما'],['إلي','إلى'],['الي','إلى'],['حتي','حتى'],['مدي','مدى'],['لدي','لدى'],['متي','متى'],['تتمتع','تتمتع']];
  function lintStr(t){var out=[],x=String(t||'');FIX.forEach(function(f){if(f[0]===f[1]||f[2])return;var re=new RegExp('(^|[\\s(«"،,.:؛\\-–])'+f[0]+'(?=$|[\\s)»"،,.:؛\\-–])','g');if(re.test(x))out.push(f)});
@@ -2203,7 +2228,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  function note(){var c=window.__ctx(),n=window.__regCount(c),t=ENG.TYPES[c.type]||{},a=cnt(get());
   var rq=window.__regReqCount?window.__regReqCount(c.requests):1,man=$('regN')&&$('regN').value!=='auto',warn=!a&&!rq;
   $('rcNote').style.color=warn?'#c0392b':'';$('rcNote').style.fontWeight=warn?'bold':'';
-  $('rcNote').textContent=(warn?'⚠ مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى الخانة اللى تحت · ':'')+(a||warn?'':man?'':'(مكتبتش قضايا — العدد من الطلبات) ')+(man?'(العدد اخترته بإيدك) ':'')+'← '+(n===1?'قضية':n===2?'قضيتين':'قضايا')+(t.rk==='ad'?' · لو القضايا مكتوبة فى الطلبات التطبيق هيقول «المبينة بعريضة دعواه»':' · القضية اللى ليها تصرف بيتكتب تحتها رد الاعتبار');
+  $('rcNote').textContent=(warn?'⚠ مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى الخانة اللى تحت · ':'')+(a||warn?'':man?'':'(مكتبتش قضايا — العدد من الطلبات) ')+(man?'(العدد اخترته بإيدك) ':'')+(window.__nBadge?(window.__nBadge(n,man,warn),''):'← '+(n===1?'قضية':n===2?'قضيتين':'قضايا'))+(t.rk==='ad'?' · لو القضايا مكتوبة فى الطلبات التطبيق هيقول «المبينة بعريضة دعواه»':' · القضية اللى ليها تصرف بيتكتب تحتها رد الاعتبار');
   if(n!==zN){zN=n;var z=$('zaem');if(z&&isReg(c.type)){try{var old=z.dataset.auto==='1';
     /* ٣٫٣٢: شرح الدعوى لو لسه زى النص الجاهز (لقضية/قضيتين/قضايا) بيتغير مع العدد حتى بعد فتح البرنامج من جديد */
     for(var q=1;q<=3&&!old&&z.value.trim();q++){window.__regNForce=q;old=z.value.trim()===String(window.__zaemDef(c.type)).trim()}window.__regNForce=0;
@@ -2543,5 +2568,7 @@ JSZip.prototype.generateAsync=function(){var z=this,a=arguments,f=z.file('word/d
 <script src="fix32.js"></script>
 <script src="fix33.js"></script>
 <script src="fix34.js"></script>
+<script src="fix35.js"></script>
+<script src="fix36.js"></script>
 </body>
 </html>

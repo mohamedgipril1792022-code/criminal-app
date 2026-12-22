@@ -179,7 +179,7 @@ function toks2(p,c,cx){var t=ptx(p),ed=[],m,re=/\{(CASES|h|q|qh|ms|t|S2|LS2|\?[S
 function pickK(L,S,own,c){var b={},sc={};L.forEach(function(d,i){var kk=keyOf(d.t),f=own||!d.ty||d.ty==='*'?1:(d.ty===c.type?2:0);if(kk&&f&&(!b[kk]||f>sc[kk])){b[kk]=S[i];sc[kk]=f}});return b}
 /* الدفوع المكتوبة لنوع بعينه (d.a = بداية التطبيق): نصوص القوانين والأحكام المقتبسة ماتتلمسش */
 function legX(s,c,cx,src){return s.L.map(function(p){return s.raw&&ptx(p).indexOf('{')<0?p:toks2(rules(p,cx,src),c,cx)})}
-function appX(s,c,cx,src){var n=0;return condA(s.A,c).map(function(p){var q=caseRefs(rules(p,cx,src),c,n);n=q.n;return toks2(q.p,c,cx)})}
+function appX(s,c,cx,src){var n=0;return condA(s.A,c).map(function(p){var q=caseRefs(rules(p,cx,src),c,n);n=q.n;/* ٣٫١٧: أرقام فقرات التطبيق هندية دايماً */return toks2(q.p,c,cx).replace(/(<w:t(?:\s[^>]*)?>)([^<]*)(<\/w:t>)/g,function(m,o,t,z){return o+t.replace(/&#?\w+;|[0-9]/g,function(d){return d.length>1?d:toAr(d)})+z})})}
 var ln=function(a){return (a||[]).map(function(t){return toAr(t).replace(/\s+/g,' ').trim()}).filter(Boolean)};
 /* ٢٫٨٨: تعديل الزميل في خانة التطبيق (أو اللي ثبّته بـ 📌) هو اللي يطلع في المذكرة، بشكل فقراته */
 function useEdit(mine,c,k){var W=ln(c.apps&&c.apps[k]),M=mine.map(function(p){return ln([ptx(p)])[0]||''});if(!W.length||W.join('\n')===M.filter(Boolean).join('\n'))return mine;
@@ -223,7 +223,7 @@ function fill(x,c,ps,cl){var r=scan(x),P=r.P,pc=pieces(ps);NOTE=[];
  var q0=r.ei+1,rq=[];for(var q=r.ei+1;q<P.length;q++){if(!P[q].n){continue}if(RQ.test(P[q].n))rq.push(q);else if(rq.length)break;else if(q-r.ei>3)break}
  if(rq.length&&n){var head=rq.filter(function(q){return /^[-–*\s]*نطلب/.test(P[q].n)&&P[q].n.length<25}),body=rq.filter(function(q){return head.indexOf(q)<0}),bB=P[(body[0]!=null?body[0]:rq[0])].x,G=E.G,gi=E.gi(c.g);
   var lines=items.map(function(it,i){var s=(cx.reg&&n===1?'':pref(PRB,i,n))+(it.p?(pg.bl[it.k]||it.p.h):String(it.t).replace(/^الدفع\s+/,'').replace(/[\s:：\-–]+$/,''));
-   if(i===n-1)s+=' مع إلزام '+(G&&G.Pn?G.Pn[gi]:'المدعي')+' بالمصروفات'+(n===1?'':(n===2?' فى اي من الحالين':' فى اي من الحالات'))+' .';return mkPara(bB,toAr(s))}).join('');
+   if(i===n-1)s+=' مع إلزام '+(G&&G.Pn?G.Pn[gi]:'المدعي')+' بالمصروفات'+(n===1?'':(n===2?' فى أى من الحالين':' فى أى من الحالات'))+' .';return mkPara(bB,toAr(s))}).join('');
   var first=body[0]!=null?body[0]:rq[0];F[first]=(head.length&&head[0]<first?'':'')+lines;body.forEach(function(q){if(q!==first)cut[q]=1});
   for(var q=first+1;q<=body[body.length-1];q++)if(!P[q].n)cut[q]=1}
  if(prog.length)NOTE.unshift(toAr(prog.length)+' دفع مش في '+(own?'القالب':'دفوعك')+' اتكتب بنص البرنامج');if(n&&!rq.length)NOTE.push('مالقيتش طلبات «بناء عليه» في القالب، فسبتها زي ما هي');

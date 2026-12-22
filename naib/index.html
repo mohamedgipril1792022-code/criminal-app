@@ -326,7 +326,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٤٢ · ٢٢-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٤٣ · ٢٢-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1909,6 +1909,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   if(ENG.MF(c,'لصالحه')&&defs.indexOf('رفض')<0)W.push('تقرير المفوضين لصالح المدعى ومفيش دفع رفض يتحط فيه الرد على التقرير');
   if((c.report||'').trim()&&!c.mufawwad)W.push('فيه منطوق تقرير ومش محدد هو لصالح مين');
   if(t.nat&&!(c.reply||'').trim())W.push('رد الجهة فاضى');
+  if((defs||[]).indexOf('صفة عليه')>=0&&!String(c.sifa2Name||'').trim())W.push('دفع «على غير ذى صفة»: خانة «المدعى عليه اللى مالوش صفة» فاضية — هيتكتب مكانه «المدعى عليه ....»');
   try{window.__cuWarn&&window.__cuWarn(c,defs,W)}catch(_){}
   defs.forEach(function(k){var r=window.__xstat&&window.__xstat(c,k);if(!r)return;if(r.miss.length)W.push('دفع «'+k+'» ناقص: '+r.miss.map(function(x){return x[1]}).join('، '));if(r.bad)W.push('دفع «'+k+'»: '+r.bad)});
   /* ٣٫٣٤: الخانات الرئيسية الفاضية فى سطر واحد أول المراجعة */

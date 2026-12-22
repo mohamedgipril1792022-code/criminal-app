@@ -66,7 +66,7 @@ var oA=ENG.app;ENG.app=function(c){var q=oA.apply(this,arguments);if(!Array.isAr
 try{(window.__sug25&&window.__sug25.list||[]).forEach(function(x){x.text=fixText(x.text);x.lead=fixText(x.lead);x.h=fixText(x.h)})}catch(_){}
 
 /* ===== (ب) القاموس ===== */
-var DIC=null,TIER=[],MY={};try{MY=JSON.parse(localStorage.getItem('naib_words')||'{}')||{}}catch(_){}
+var DIC=null,TIER=[],MY={};try{MY=JSON.parse(localStorage.getItem('naib_words')||'{}')||{}}catch(_){}MY['تذيل']=1;
 var dicReady=(async function(){try{var b=atob(WB64),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);WB64='';
  var t=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(),D=new Map();
  t.split('\n\n').forEach(function(s,k){var p='';s.split('\n').forEach(function(x){if(!x)return;p=p.slice(0,parseInt(x[0],36))+x.slice(1);D.set(p,k)})});DIC=D}catch(e){console.warn('القاموس',e)}})();
@@ -95,7 +95,7 @@ function fields(only){var c=window.__ctx(),o=[],reg=!!(window.__isReg&&window.__
  var ch=[];try{ch=window.__chosen()}catch(_){}
  ch.forEach(function(k){var t=document.querySelector('#review textarea[data-k="'+k+'"]');if(t&&t.value.trim().charAt(0)!=='(')add(t,'تطبيق '+(NM[k]||k),'g')});
  if(!reg)add($('reply'),'رد الجهة','q');
- ch.forEach(function(k){var t=document.querySelector('#review textarea[data-l="'+k+'"]');if(t)add(t,'سند '+(NM[k]||k),'l')});
+ ch.forEach(function(k){var t=document.querySelector('#review textarea[data-l="'+k+'"]');/* ٣٫٤٣: السند اللى من قالب الزميل للاطلاع بس، نصه مابيتعدلش من هنا */if(t&&!t.readOnly)add(t,'سند '+(NM[k]||k),'l')});
  if($('hfOn')&&$('hfOn').checked&&!reg)add($('hfDocs'),'حافظة المستندات','q');return o}
 /* أجزاء النص المنقولة بالنص: رد الجهة، واللى بين علامات التنصيص */
 function quoted(t){var q=[],m,re=/"[^"\n]{25,}"|«[^»\n]{25,}»|“[^”\n]{25,}”/g;while((m=re.exec(t)))q.push([m.index,m.index+m[0].length]);

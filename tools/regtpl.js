@@ -109,7 +109,7 @@ function rules(p,cx,src){var t=ptx(p);if(!t.trim()||isQuote(t))return p;var ed,m
   ed=[];VF.forEach(function(r){re=new RegExp(NB+'([وف]?)'+r[src.g]+'(?=\\s+(?:ال|لل)مدع)','g');while((m=re.exec(t)))ed.push([m.index,m.index+m[0].length,m[1]+r[cx.g]])});p=editP(p,ed);t=ptx(p);
   ed=[];HN.forEach(function(s){re=new RegExp(NB+'([وفبلك]{0,2})('+fx(s)+')'+HS[src.g]+NA,'g');while((m=re.exec(t)))ed.push([m.index,m.index+m[0].length,m[1]+m[2]+HS[cx.g]])});p=editP(p,ed);t=ptx(p)}
  if(cx.n>=0&&src.q>=0&&src.q!==cx.n){ed=[];var used=[];Q3.forEach(function(r){re=qrx(r[src.q]);while((m=re.exec(t))){var a=m.index,b=a+m[0].length;if(used.some(function(u){return a<u[1]&&b>u[0]}))continue;used.push([a,b]);ed.push([a,b,m[1]+r[cx.n]])}});p=editP(p,ed);t=ptx(p)}
- if(cx.g>=2){ed=[];re=/(?<=(?:^|\s)(?:إن|أن|ان|ٍإن|من|عن|على|علي|إلى|الى|حرية|حق|اسم|بين|ضد|قبل)\s+)(ال)?مدع(ون|يان|يتان)(?![\u0621-\u064A])/g;while((m=re.exec(t)))ed.push([m.index,m.index+m[0].length,(m[1]||'')+(m[2]==='ون'?'مدعين':m[2]==='يان'?'مدعيين':'مدعيتين')]);p=editP(p,ed);t=ptx(p)}
+ if(cx.g>=2){ed=[];re=/(?<=(?:^|\s)(?:إن|أن|ان|ٍإن|من|عن|على|علي|إلى|الى|حرية|حق|اسم|بين|ضد|قبل|مطاعن|إجابة|لإجابة)\s+)(ال)?مدع(ون|يان|يتان)(?![\u0621-\u064A])/g;while((m=re.exec(t)))ed.push([m.index,m.index+m[0].length,(m[1]||'')+(m[2]==='ون'?'مدعين':m[2]==='يان'?'مدعيين':'مدعيتين')]);p=editP(p,ed);t=ptx(p)}
  if(cx.md){ed=[];re=/(?<![\u0621-\u064A])ب(?:وقف\s+(?:ال)?تنفيذ(?:\s+(?:ثم\s+|و\s*)(?:ب)?[إا]لغاء)?|[إا]لغاء)(?=\s+(?:ال)?قرار(?!ات))/g;while((m=re.exec(t)))if(m[0]!==cx.md)ed.push([m.index,m.index+m[0].length,cx.md]);p=editP(p,ed)}
  return p}
 /* نوع الدفع من عنوانه (عشان البرنامج يختار ويرتب زي مذكراتك) */

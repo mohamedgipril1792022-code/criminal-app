@@ -199,7 +199,7 @@ function snapAll(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value})
  var ch=[];try{ch=window.__chosen()}catch(_){}
  var id=idOf(o.num,o.year),old=CACHE[id],now=Date.now();
  return {id:id,num:toEn(o.num).replace(/\D/g,''),year:toEn(o.year).replace(/\D/g,''),names:(o.names||'').trim(),type:o.type||'',session:o.session||'',t:now,created:old&&old.created||now,n:(old&&old.n||0)+1,
-  o:o,chosen:ch,rv:rv,gman:!!(g&&g.dataset.manual==='1'),tab:(localStorage.getItem('naib_tab')==='reg'?'reg':'mt'),ver:'٣٫٤٠'}}
+  o:o,chosen:ch,rv:rv,gman:!!(g&&g.dataset.manual==='1'),tab:(localStorage.getItem('naib_tab')==='reg'?'reg':'mt'),ver:'٣٫٤١'}}
 /* بعد ما المذكرة تطلع بنجاح (قبل ما الشاشة تتمسح) */
 var pend=0;
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#gen');if(t)pend=Date.now()},true);
@@ -625,7 +625,7 @@ window.__cuWarn=function(c,defs,W){if(!isR(c))return;(defs||[]).forEach(function
 /* ───── ٣٫٣٩: التنظيم — «نصوصى» + ترتيب الأدوات + رقم النسخة فى مكان واحد ───── */
 (function(){try{
 var $=function(i){return document.getElementById(i)},main=document.querySelector('main');
-window.__VERTXT='نسخة ٣٫٤٠ — أُنشئت ٢٢-١٢-٢٠٢٦\n\nالجديد: مراجعة لغوية قبل حفظ أى مذكرة\n• الإملاء والهمزات والتاء المربوطة والكلمات اللازقة أو المكررة، والمذكر والمؤنث، والتواريخ الغلط، وأى كلمة مش فى القاموس.\n• كل ملاحظة بمكانها وتصحيحها، وانت اللى بتختار.\n• «الكلمة صح» بتخلّى البرنامج مايسألش عنها تانى.\n• اتصلّحت أخطاء مطبعية وهمزات كانت فى نصوص البرنامج نفسها.';
+window.__VERTXT='نسخة ٣٫٤١ — أُنشئت ٢٢-١٢-٢٠٢٦\n\nالجديد: المراجعة اللغوية أدق\n• أسماء الدعوى (المدعى والسجين والمحامى) مابتتغيرش، ومنها «محمد علي السيد» و«محمد إمام».\n• بتمسك «البرائه» والكلمات اللازقة زى «انقضاءالدعوى».';
 if(!main)return;
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

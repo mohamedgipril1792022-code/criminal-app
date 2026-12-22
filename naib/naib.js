@@ -35,7 +35,7 @@ window.__sug25={list:SUG,fits:fits,scan:scan};
 /* ───── intifa26 ───── */
 /* ٣٫٢٦: فقرة «ومن ثم فإنه يتعذر- والحال هكذا- …» فى آخر كل دفع انتفاء قرار إدارى، فى كل الأنواع (طلب الأستاذ جبريل ١٣-١٢-٢٠٢٦) */
 (function(){try{
-var PAR='ومن ثم فإنه يتعذر- والحال هكذا- أن ينسب لجهة الإدارة أى رفض أو امتناع عن اتخاذ إجراء أوجبه القانون عليها؛ الأمر الذي يكون معه سكوت الجهه الإدارية وامتناعها عن إصدار هذا القرار لا يُمثل في حد ذاته قرارًا إداريًا سلبيًا- وفقًا لمفهوم الفقرة الأخيرة من المادة (10) من قانون مجلس الدولة المشار إليه ،ومن ثم يضحى دفعنا الماثل قد صادف صحيح الواقع والقانون متعيناً قبوله والقضاء بموجبه.';
+var PAR='ومن ثم فإنه يتعذر- والحال هكذا- أن ينسب لجهة الإدارة أى رفض أو امتناع عن اتخاذ إجراء أوجبه القانون عليها؛ الأمر الذي يكون معه سكوت الجهة الإدارية وامتناعها عن إصدار هذا القرار لا يُمثل في حد ذاته قرارًا إداريًا سلبيًا- وفقًا لمفهوم الفقرة الأخيرة من المادة (10) من قانون مجلس الدولة المشار إليه ، ومن ثم يضحى دفعنا الماثل قد صادف صحيح الواقع والقانون متعيناً قبوله والقضاء بموجبه.';
 function $$(id){return document.getElementById(id)}
 function toAr(s){try{return ENG.toAr(s)}catch(_){return String(s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}}
 function pT(p){return (p.r||[]).map(function(r){return r[0]}).join('')}
@@ -199,7 +199,7 @@ function snapAll(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value})
  var ch=[];try{ch=window.__chosen()}catch(_){}
  var id=idOf(o.num,o.year),old=CACHE[id],now=Date.now();
  return {id:id,num:toEn(o.num).replace(/\D/g,''),year:toEn(o.year).replace(/\D/g,''),names:(o.names||'').trim(),type:o.type||'',session:o.session||'',t:now,created:old&&old.created||now,n:(old&&old.n||0)+1,
-  o:o,chosen:ch,rv:rv,gman:!!(g&&g.dataset.manual==='1'),tab:(localStorage.getItem('naib_tab')==='reg'?'reg':'mt'),ver:'٣٫٣٩'}}
+  o:o,chosen:ch,rv:rv,gman:!!(g&&g.dataset.manual==='1'),tab:(localStorage.getItem('naib_tab')==='reg'?'reg':'mt'),ver:'٣٫٤٠'}}
 /* بعد ما المذكرة تطلع بنجاح (قبل ما الشاشة تتمسح) */
 var pend=0;
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#gen');if(t)pend=Date.now()},true);
@@ -625,7 +625,7 @@ window.__cuWarn=function(c,defs,W){if(!isR(c))return;(defs||[]).forEach(function
 /* ───── ٣٫٣٩: التنظيم — «نصوصى» + ترتيب الأدوات + رقم النسخة فى مكان واحد ───── */
 (function(){try{
 var $=function(i){return document.getElementById(i)},main=document.querySelector('main');
-window.__VERTXT='نسخة ٣٫٣٩ — أُنشئت ٢٢-١٢-٢٠٢٦\n\nاتصلّح:\n• دفوع سابقة الفصل والميعاد والمصلحة والوقف التعليقى فى مذكرات التسجيل بقت بالكلام الصح، ومفيش مذكرة بتطلع وفيها رمز.\n• تقرير المفوضين «بإلغاء القرار برفض …» مابيتحسبش لصالحنا، والعلامة بتتشال لو مسحت المنطوق.\n• المدعى عليهم والجد/الجدة مابيتنقلوش من الدعوى اللى قبلها.\n• «احمد» و«أحمد» نفس الشخص فى دفع الصفة.\n• اتشال الطعن ٧٦٦٦٩ لسنة ٧١ من المقترحات.\n• السنة اللى تكتبها بتفضل، والمسودة بالرقم والسنة.\n• لو الملف ما نزلش، البيانات بتفضل على الشاشة.\n\nاتنظّم:\n• «✍ نصوصى»: كل اللى بيغيّر نص المذكرة فى مكان واحد.\n• السجل بقى جوه «📂 المذكرات المحفوظة» ومعاه Excel.\n• النسخة الاحتياطية بقى فيها ملفات القوالب.';
+window.__VERTXT='نسخة ٣٫٤٠ — أُنشئت ٢٢-١٢-٢٠٢٦\n\nالجديد: مراجعة لغوية قبل حفظ أى مذكرة\n• الإملاء والهمزات والتاء المربوطة والكلمات اللازقة أو المكررة، والمذكر والمؤنث، والتواريخ الغلط، وأى كلمة مش فى القاموس.\n• كل ملاحظة بمكانها وتصحيحها، وانت اللى بتختار.\n• «الكلمة صح» بتخلّى البرنامج مايسألش عنها تانى.\n• اتصلّحت أخطاء مطبعية وهمزات كانت فى نصوص البرنامج نفسها.';
 if(!main)return;
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}

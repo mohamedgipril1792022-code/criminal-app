@@ -326,7 +326,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٣٩ · ٢٢-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٤٠ · ٢٢-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1932,7 +1932,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  window.__lint=lintAll;window.__lintStr=lintStr;window.__lintFix=lintFix;
  var G=$('gen'),old=G.onclick,CUR=null;
  G.onclick=function(e){
-  try{var Lr=lintAll();if(Lr.R.length||Lr.dots.length){var msg='✍ مراجعة لغوية:\n';Lr.R.forEach(function(r){msg+='• '+r.where+': '+r.L.map(function(f){return f[0]+' ← '+f[1]}).join('، ')+'\n'});
+  try{var Lr=lintAll();if(window.__lintNew)Lr.R=[];/* ٣٫٤٠: المراجعة اللغوية الجديدة فى lint.js */if(Lr.R.length||Lr.dots.length){var msg='✍ مراجعة لغوية:\n';Lr.R.forEach(function(r){msg+='• '+r.where+': '+r.L.map(function(f){return f[0]+' ← '+f[1]}).join('، ')+'\n'});
     if(Lr.dots.length)msg+='• فيه «....» فاضية فى: '+Lr.dots.join('، ')+' (مش بتتصلح لوحدها)\n';
     if(Lr.R.length){var __c=window.__choice?window.__choice(msg,'صلّح وكمّل','كمّل زى ما هى'):confirm(msg+'\nOK = صلّح الحاجات دى وكمّل · Cancel = كمّل زى ما هى');if(__c===null)return;if(__c){Lr.R.forEach(function(r){r.el.value=lintFix(r.el.value);r.el.dispatchEvent(new Event('input',{bubbles:true}))})}}
     else if(!confirm(msg+'\nتكمل؟'))return}}catch(er){console.error(er)}
@@ -1970,7 +1970,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   var ai=P.findIndex(function(x){return /^\s*أقام/.test(x)});var w=ai>=0?P[ai].trim().split(/\s+/)[1]:'';c.g={'المدعي':'m','المدعى':'m','المدعية':'f','المدعيان':'d','المدعيتان':'d','المدعون':'p','المدعيات':'p'}[w]||'m';
   var zi=P.findIndex(function(x){return /^\s*وذلك بزعم/.test(x)});c.requests=ai>=0&&zi>ai?P.slice(ai+1,zi).filter(function(x){return x.trim()}).join('\n'):'';c.zaem=zi>=0?P[zi].replace(/^\s*وذلك بزعم من (القول )?أن(ه|ها|هما|هم)?\s*/,''):'';
   var ri=P.findIndex(function(x){return /^\s*وقد جرى (تحضير|نظر)/.test(x)});c.report=ri>=0?(P[ri+1]||'').trim():'';
-  var rp=P.find(function(x){return /^ولما كان ذلك وكان الثابت من الاوراق – كتاب [^-]+ - /.test(x)});if(rp)c.reply=rp.replace(/^ولما كان ذلك وكان الثابت من الاوراق – كتاب [^-]+ - /,'').replace(/\s*\.$/,'');
+  var rp=P.find(function(x){return /^ولما كان ذلك وكان الثابت من الا?أ?وراق – كتاب [^-]+ - /.test(x)});if(rp)c.reply=rp.replace(/^ولما كان ذلك وكان الثابت من الا?أ?وراق – كتاب [^-]+ - /,'').replace(/\s*\.$/,'');
   var bi=P.findIndex(function(x){return /^\s*بن\S*ا\S*ء عليه/.test(x)}),HD=[[/توقيع|ببطلان/,'بطلان'],[/سند الوكالة/,'وكالة'],[/غير ذ[ىي] صفة/,'صفة'],[/سابقة الفصل/,'سابقة فصل'],[/تعليقي/,'تعليقى'],[/٧ لسنة ٢٠٠٠|7 لسنة 2000/,'لجنة'],[/ولائي/,'ولائى'],[/الميعاد/,'ميعاد'],[/المصلحة/,'مصلحة'],[/نتفاء/,'انتفاء'],[/رفض/,'رفض']],defs=[];
   if(bi>=0)P.slice(bi+1,bi+9).forEach(function(l){for(var k=0;k<HD.length;k++)if(HD[k][0].test(l)){if(defs.indexOf(HD[k][1])<0)defs.push(HD[k][1]);break}});
   c.defs=defs;c.names=(fname.split('_')[3]||'').split(' - ')[0]||'المدعى';c.firstName=c.names;c.defName='';c.defLabel='';c.session='';return c}
@@ -2539,7 +2539,7 @@ window.__tpl={compare:compare,run:run,applyTo:applyTo,statBlocks:statBlocks,mirr
 </script>
 <script>
 /* ٣٫٢٢: زرار ⟳ جنب رقم النسخة — يحفظ اللى لسه ماتبعتش للاب ويفتح البرنامج من جديد بآخر نسخة منشورة */
-(function(){var v=document.getElementById('ver');if(!v)return;var CUR=(((document.getElementById('ver')||{}).textContent||'').match(/[٠-٩]+٫[٠-٩]+/)||['٣٫٣٩'])[0];
+(function(){var v=document.getElementById('ver');if(!v)return;var CUR=(((document.getElementById('ver')||{}).textContent||'').match(/[٠-٩]+٫[٠-٩]+/)||['٣٫٤٠'])[0];
  var st=document.createElement('style');st.textContent='@keyframes naibSpin{to{transform:rotate(360deg)}}#updBtn{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:50%;width:30px;height:30px;font-size:18px;line-height:30px;padding:0;margin-inline-start:6px;cursor:pointer}#updBtn.spin span{display:inline-block;animation:naibSpin .8s linear infinite}';document.head.appendChild(st);
  var b=document.createElement('button');b.id='updBtn';b.type='button';b.title='تحديث البرنامج لآخر نسخة';b.innerHTML='<span>⟳</span>';v.insertAdjacentElement('afterend',b);
  var ss=null;try{ss=window.sessionStorage}catch(e){}
@@ -2585,5 +2585,6 @@ JSZip.prototype.generateAsync=function(){var z=this,a=arguments,f=z.file('word/d
 
 </script>
 <script src="naib.js"></script>
+<script src="lint.js"></script>
 </body>
 </html>

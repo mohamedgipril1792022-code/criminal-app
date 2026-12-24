@@ -199,7 +199,7 @@ function snapAll(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value})
  var ch=[];try{ch=window.__chosen()}catch(_){}
  var id=idOf(o.num,o.year),old=CACHE[id],now=Date.now();
  return {id:id,num:toEn(o.num).replace(/\D/g,''),year:toEn(o.year).replace(/\D/g,''),names:(o.names||'').trim(),type:o.type||'',session:o.session||'',t:now,created:old&&old.created||now,n:(old&&old.n||0)+1,
-  o:o,chosen:ch,rv:rv,gman:!!(g&&g.dataset.manual==='1'),tab:(localStorage.getItem('naib_tab')==='reg'?'reg':'mt'),ver:'٣٫٥٣'}}
+  o:o,chosen:ch,rv:rv,gman:!!(g&&g.dataset.manual==='1'),tab:(localStorage.getItem('naib_tab')==='reg'?'reg':'mt'),ver:'٣٫٥٤'}}
 /* بعد ما المذكرة تطلع بنجاح (قبل ما الشاشة تتمسح) */
 var pend=0;
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#gen');if(t)pend=Date.now()},true);
@@ -625,7 +625,7 @@ window.__cuWarn=function(c,defs,W){if(!isR(c))return;(defs||[]).forEach(function
 /* ───── ٣٫٣٩: التنظيم — «نصوصى» + ترتيب الأدوات + رقم النسخة فى مكان واحد ───── */
 (function(){try{
 var $=function(i){return document.getElementById(i)},main=document.querySelector('main');
-window.__VERTXT='نسخة ٣٫٥٣ — أُنشئت ٢٢-١٢-٢٠٢٦\n\nالجديد: تصليح «كان المدعيان / كان المدعون» (كانت بتتكتب غلط «كان المدعيين / المدعين» فى ٣٫٥١ و٣٫٥٢)\n\nنسخة ٣٫٥٢: كل قوايم أنواع المذكرات بتعرض أنواع التبويب المفتوح بس (تسجيل أو متنوع)\n\nنسخة ٣٫٥١: صيغة مؤنث كاملة (مدعيتان / مدعيات) فى المذكرة كلها، وخانة «ومعه» الواحدة: لوحده / وآخر / وأخرى / وآخرين / وأخريات\n\nنسخة ٣٫٥٠: «السيد/السيدة» حسب أول اسم، و«وآخر/وأخرى/وآخرين/وأخريات» بعد الاسم\n\nنسخة ٣٫٤٩: نوع «جنسية لجد لأب - وفاة الأب بعد ٢٠٠٤» من مذكرة ٥٧٩٢١ لسنة ٨٠\n\nنسخة ٣٫٤٨: كلمة «إنتفاء» بتتكتب بالهمزة فى المذكرة واسم الملف والشاشة (نصوص الأحكام والقوانين بين علامات التنصيص زى ما هى)\n\nنسخة ٣٫٤٧: علامتى التنصيص حوالين حكم الطعن ٧٤٤٨٣ لسنة ٦٧ فى مذكرات جنسية لأم\n\nنسخة ٣٫٤٦: تقرير المفوضين بقى بند واضح: «لصالح الدولة» و«ضد الدولة»، و«ما انتهى إليه التقرير» بيتكتب لوحده من العلامات\n\nنسخة ٣٫٤٥: أسماء الدفوع اتعدلت واتقسمت «دفوع تُضاف» و«بيانات الدعوى»، وعلامة لجنة فض المنازعات بقت بتضيف الدفع (كانت بتشيله)\n\nنسخة ٣٫٤٤: خانات الطلبات وشرح الدعوى ورد الجهة ومنطوق التقرير بتفتح لوحدها على قد الكلام، وشرح الدعوى بقى بعرض الصفحة\n\nنسخة ٣٫٤٣: تنبيه قبل حفظ المذكرة لو دفع «على غير ذى صفة» موجود وخانة المدعى عليه فاضية\n\nنسخة ٣٫٤٢: «ولما كانت المدعية» بدل «ولما كان المدعية» في مسجل خطر وانتربول وغيرهم\n• نص المادة ١٠ من قانون مجلس الدولة مابقاش بيتغير مع الطلبات\n\nنسخة ٣٫٤١: المراجعة اللغوية أدق\n• أسماء الدعوى (المدعى والسجين والمحامى) مابتتغيرش، ومنها «محمد علي السيد» و«محمد إمام».\n• بتمسك «البرائه» والكلمات اللازقة زى «انقضاءالدعوى».';
+window.__VERTXT='نسخة ٣٫٥٤ — أُنشئت ٢٤-١٢-٢٠٢٦\n\nالجديد: المذكرة الرسمية لجنسية لأم (٥١٥١١ لسنة ٨٠)، ورد الجهة بيدخل المراجعة حتى لو اتكتب بعدها، ومنطوق التقرير الكامل مع «ضد الدولة»، و«اختيار الكل» فى المراجعة اللغوية\n\nنسخة ٣٫٥٣: تصليح «كان المدعيان / كان المدعون» (كانت بتتكتب غلط «كان المدعيين / المدعين» فى ٣٫٥١ و٣٫٥٢)\n\nنسخة ٣٫٥٢: كل قوايم أنواع المذكرات بتعرض أنواع التبويب المفتوح بس (تسجيل أو متنوع)\n\nنسخة ٣٫٥١: صيغة مؤنث كاملة (مدعيتان / مدعيات) فى المذكرة كلها، وخانة «ومعه» الواحدة: لوحده / وآخر / وأخرى / وآخرين / وأخريات\n\nنسخة ٣٫٥٠: «السيد/السيدة» حسب أول اسم، و«وآخر/وأخرى/وآخرين/وأخريات» بعد الاسم\n\nنسخة ٣٫٤٩: نوع «جنسية لجد لأب - وفاة الأب بعد ٢٠٠٤» من مذكرة ٥٧٩٢١ لسنة ٨٠\n\nنسخة ٣٫٤٨: كلمة «إنتفاء» بتتكتب بالهمزة فى المذكرة واسم الملف والشاشة (نصوص الأحكام والقوانين بين علامات التنصيص زى ما هى)\n\nنسخة ٣٫٤٧: علامتى التنصيص حوالين حكم الطعن ٧٤٤٨٣ لسنة ٦٧ فى مذكرات جنسية لأم\n\nنسخة ٣٫٤٦: تقرير المفوضين بقى بند واضح: «لصالح الدولة» و«ضد الدولة»، و«ما انتهى إليه التقرير» بيتكتب لوحده من العلامات\n\nنسخة ٣٫٤٥: أسماء الدفوع اتعدلت واتقسمت «دفوع تُضاف» و«بيانات الدعوى»، وعلامة لجنة فض المنازعات بقت بتضيف الدفع (كانت بتشيله)\n\nنسخة ٣٫٤٤: خانات الطلبات وشرح الدعوى ورد الجهة ومنطوق التقرير بتفتح لوحدها على قد الكلام، وشرح الدعوى بقى بعرض الصفحة\n\nنسخة ٣٫٤٣: تنبيه قبل حفظ المذكرة لو دفع «على غير ذى صفة» موجود وخانة المدعى عليه فاضية\n\nنسخة ٣٫٤٢: «ولما كانت المدعية» بدل «ولما كان المدعية» في مسجل خطر وانتربول وغيرهم\n• نص المادة ١٠ من قانون مجلس الدولة مابقاش بيتغير مع الطلبات\n\nنسخة ٣٫٤١: المراجعة اللغوية أدق\n• أسماء الدعوى (المدعى والسجين والمحامى) مابتتغيرش، ومنها «محمد علي السيد» و«محمد إمام».\n• بتمسك «البرائه» والكلمات اللازقة زى «انقضاءالدعوى».';
 if(!main)return;
 function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -743,3 +743,37 @@ var oT=window.__setTab;if(oT)window.__setTab=function(){var x=oT.apply(this,argu
 document.addEventListener('click',function(){setTimeout(run,0)});document.addEventListener('focusin',function(e){if(e.target&&I.indexOf(e.target.id)>=0)run()});
 run();setTimeout(run,800);
 }catch(e){console.warn('٣٫٥٢',e)}})();
+
+/* ───── ٣٫٥٤: المراجعة بتتحدّث لو أى بيان اتغير بعدها (رد الجهة، الاسم، التقرير…) — وتعديلاتك بإيدك بتفضل ───── */
+(function(){try{
+var $=function(i){return document.getElementById(i)},S=window.__state,conf={};if(!S||!window.__sigOf)return;
+/* دمج: الفقرات اللى إنت ماعدلتهاش بتاخد النص الجديد */
+function merge(O,U,N){var o=O.split('\n'),u=U.split('\n'),n=N.split('\n'),a=o.length,b=n.length,i,k,L=[];
+ for(i=a;i>=0;i--){L[i]=[];for(k=b;k>=0;k--)L[i][k]=i===a||k===b?0:o[i]===n[k]?L[i+1][k+1]+1:Math.max(L[i+1][k],L[i][k+1])}
+ var H=[],h=null;i=k=0;while(i<a||k<b){if(i<a&&k<b&&o[i]===n[k]){h=null;i++;k++;continue}if(!h){h={at:i,del:[],add:[]};H.push(h)}if(k<b&&(i===a||L[i][k+1]>=L[i+1][k]))h.add.push(n[k++]);else h.del.push(o[i++])}
+ var bad=false;H.reverse().forEach(function(x){var p=-1,q;
+  if(x.del.length){for(q=0;q+x.del.length<=u.length;q++)if(x.del.every(function(z,y){return u[q+y]===z})){p=q;break}}
+  else{var pv=x.at?o[x.at-1]:null;p=pv==null?0:u.indexOf(pv);if(p>=0&&pv!=null)p++}
+  if(p<0){bad=true;return}u.splice.apply(u,[p,x.del.length].concat(x.add))});return {t:u.join('\n'),bad:bad}}
+window.__rev3=merge;
+function refresh(){var R=$('review');if(!R||!R.children.length){conf={};return}var s=window.__sigOf();if(S.sig===s)return;
+ if(!S.dirty){conf={};window.__prepQuiet();return}
+ S.sig=s;var c=window.__ctx();c.defs=window.__chosen();
+ c.defs.forEach(function(k){var d=R.querySelector('details[data-sec="'+k+'"]');if(!d)return;var f=window.__revSec(c,k);
+  ['k','l'].forEach(function(w){var t=d.querySelector('[data-'+w+']'),z=f.querySelector('[data-'+w+']');if(!t||!z||t.__base==null||t.__base===z.value)return;
+   if(t.value===t.__base)t.value=z.value;else{var m=merge(t.__base,t.value,z.value);t.value=m.t;if(m.bad&&w==='k')conf[k]=1}t.__base=z.value})});
+ try{window.__save()}catch(_){}}
+window.__revRefresh=refresh;
+var T;['input','change'].forEach(function(n){document.addEventListener(n,function(e){if(e.target&&e.target.closest&&e.target.closest('#review'))return;clearTimeout(T);T=setTimeout(refresh,900)})});
+window.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#gen,.stepNext,[data-next]');if(b){clearTimeout(T);refresh()}},true);
+var nz=function(s){return String(s||'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u064B-\u0652\u0640\u200e\u200f]/g,'').replace(/\s+/g,' ').trim()};
+window.__revWarn=function(c){var W=[],R=$('review'),D=window.__chosen();
+ D.forEach(function(k){if(conf[k])W.push('نص «'+k+'» متعدّل بإيدك وفيه بيان اتغير بعد التعديل — راجعه')});
+ var r=nz(c.reply).replace(/^و?انه /,'').slice(0,28);if(r.length>8&&R){var raw=false,has=false;D.forEach(function(k){try{if(nz(ENG.app(Object.assign({},c,{defs:D}),k).join(' ')).indexOf(r)>=0)raw=true}catch(_){}
+  var t=R.querySelector('[data-k="'+k+'"]');if(nz(t?t.value:window.__revText(c,k).t).indexOf(r)>=0)has=true});if(raw&&!has)W.push('رد الجهة مكتوب فى خانته ومش موجود فى نص الدفوع')}
+ return W};
+var nm=window.__newMemo;if(nm)window.__newMemo=function(){conf={};return nm.apply(this,arguments)};
+/* تواريخ الأحكام: يوم/شهر/سنة من غير أصفار ولا شُرَط */
+var RD=/(^|[^\d٠-٩\/\-])([\d٠-٩]{1,2})\s?([\/\-])\s?([\d٠-٩]{1,2})\s?\3\s?([\d٠-٩]{4})(?![\d٠-٩])/g,z0=function(x){return x.length>1?x.replace(/^[0٠]/,''):x};
+var oL=ENG.legal;ENG.legal=function(c){var A=oL.apply(this,arguments);return Array.isArray(A)?A.map(function(s){return typeof s==='string'?s.replace(RD,function(m,a,d,q,b,y){return a+z0(d)+'/'+z0(b)+'/'+y}):s}):A};
+}catch(e){console.warn('٣٫٥٤',e)}})();

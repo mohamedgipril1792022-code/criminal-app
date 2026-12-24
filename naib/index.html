@@ -341,7 +341,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٥٣ · ٢٢-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٥٤ · ٢٤-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -821,6 +821,40 @@ var ENG = (function () {
       if ((c.maslahaFact || '').trim()) A.push(toAr(c.maslahaFact.trim()));
       else if (hasR) A.push(reply(c));
       A.push('ومن ثم فإن مصلحة {Pn} فى الدعوى الماثلة قد زالت ولن تعود علي{h} فائدة عملية من الاستجابة لطلبات{h} ، مراعاة للاعتبارات العملية التى توجب ألا يكون الحكم فى الدعوى بمنأى عن الحالة الواقعية التى انتهى إليها أمر النزاع بين {Pn} وجهة الإدارة' + M('مصلحة') + ' ، مما يضحى معه الدفع الماثل مصادفاً لصحيح الواقع والقانون جديراً بالقبول .');
+    } else if (c.type === 'جنسية لأم' && (k === 'انتفاء' || k === 'رفض') && !c.momAcq) {
+      /* ٣٫٥٤: المذكرة الرسمية لجنسية لأم — مذكرة ٥١٥١١ لسنة ٨٠ (نفس التطبيق فى الدفعين) */
+      A.push('وهديا بما تقدم ولما {kan} {P} {yabtaghiS} من دعوا{h} ' + claim);
+      A.push('وحيث إن المادة الثالثة من القانون رقم ١٥٤ لسنة ٢٠٠٤ بشأن الجنسية تشترط ثلاثة شروط للحصول على الجنسية بوصف{h} من أبناء الأم المصرية هي :');
+      A.push('(١) تقدم طالب الجنسية بنفسه أو من ينوب عنه بطلب للإدارة العامة للجوازات والهجرة والجنسية لمنحه الجنسية المصرية على النموذج المعد لذلك .');
+      A.push('(٢) تقدمه بالمستندات المطلوبة لإثبات تمتع الأم بالجنسية المصرية .');
+      A.push('(٣) إعطاء وزير الداخلية فرصة استبعاد العناصر التي قد لا يستفيد منها المجتمع المصرى فيرفض طلب اكتساب الجنسية المصرية قانوناً .');
+      var rp = hasR ? (k === 'انتفاء' ? rshort(c) : c.reply.trim()).replace(/[\s.،,]+$/, '').replace(/^و?[إأا]نه\s+/, '') : '', multi = /\n/.test(rp);
+      var dcs = 'المتطلبة قانوناً لإثبات جنسية والدت{h} المصرية والمستندات الدالة على إقامة أصول الأم والتي تثبت {anna} يحق ل{h} اكتساب الجنسية المصرية بوصف{h} من أبناء الأم المصرية لجهة الإدارة للاطلاع عليها وتقدير مدى أحقيت{h} في اكتساب الجنسية المصرية طبقاً للمادة المشار إليها ، واستطلاع رأي الجهات الأمنية المعنية في هذا الشأن .';
+      var said = !c.applied && !multi && /لم\s+[يت]تقدم/.test(rp);
+      var did = c.applied ? '{Pn} وإن {taqaddam} بطلب لاكتساب الجنسية المصرية إلا {anna} {lamYataqaddam} بالمستندات ' + dcs : '{Pn} {lamYataqaddam} بطلب لاكتساب{h} الجنسية المصرية مشفوعاً بالمستندات ' + dcs;
+      if (!hasR) A.push('ولما كان ذلك وكان الثابت من الأوراق أن ' + did);
+      else {
+        var ld = 'ولما كان ذلك وكان الثابت من كتاب ' + t.agency + (/^(?:بال|لا |لم )/.test(rp) ? ' أنه ' : /^[أا]ن\s/.test(rp) ? ' ' : ' - ') + rp;
+        if (multi) { A.push(ld + ' .'); A.push('وحيث إن ' + did); }
+        else A.push(ld + (said ? ' ، و{lamYataqaddam} بالمستندات ' + dcs : ' وأن ' + did));
+      }
+      var brd = 'وكان عبء إثبات الجنسية المصرية يقع على عاتق من يدعيها و{ajaz} {P} عن تقديم المستندات التي {tukhawwil} الحق في اكتساب الجنسية المصرية تبعاً لوالدت{h} الأمر الذى ينتفى معه في حق{h} شرط اكتساب الجنسية المصرية وفقاً لأحكام القانون';
+      if (c.saqit) A.push('كما تبين أن شهادة ميلاد الأم من سواقط القيد ، ومن ثم لا تعبر عن حقيقة تاريخ ومحل ميلادها لأن ميلاد الشخص بناءً على إجراءات ساقط القيد لا يصادف حقيقة تاريخ ومحل الميلاد ، فضلا عن أن شهادة الميلاد ساقط القيد تصدر بإجراءات تقوم بها مصلحة الأحوال المدنية لتقدير سن صاحب الشأن بالتقريب بمعرفة أحد الأطباء ، أما بالنسبة لبيان الجنسية فتعتمد على أقوال صاحب الشأن والتحريات الإدارية وقد تصيب أو تخطئ ، لذلك فإن شهادة ميلاد ساقط القيد ليست لها حجية قطعية فى إثبات الميلاد فما بال حجيتها من حيث الجنسية .');
+      if (c.art2) {
+        A[A.length - 1] += ' ولما كان ذلك كذلك ' + brd + ' .';
+        A.push('وبالنسبة لما {yadda} {P} من أحقيت{h} فى الحصول على الجنسية المصرية باعتبار{h} {mawlud} لأم مصرية الجنسية طبقاً لنص المادة الثانية من القانون رقم ١٥٤ لسنة ٢٠٠٤ :');
+        A.push('فذلك مردود عليه بأن هذه المادة تنص على أنه " يكون مصريا :من ولد لأب مصرى أو لأم مصرية " . باستقراء نص هذه المادة نجد أنها تنطبق على من ولد لأم مصرية بعد تاريخ صدور القانون رقم ١٥٤ لسنة ٢٠٠٤ الصادر فى ١٤/٧/٢٠٠٤ حيث إن أبناء الأم المصرية المولودين بعد هذا التاريخ يعتبرون مصريين بقوة القانون . وحيث إن {Pn} قد ' + ['ولد', 'ولدت', 'ولدا', 'ولدوا', 'ولدتا', 'ولدن'][gi(g)] + (c.birth ? ' بتاريخ ' + toAr(c.birth) + ' أى' : '') + ' قبل صدور القانون رقم ١٥٤ لسنة ٢٠٠٤ ومن ثم لا تنطبق علي{h} أحكام تلك المادة ولا يجوز الاستناد إليها فى منح{h} الجنسية المصرية .');
+        A.push('وبالنسبة لما {yadda} {P} من أحقيت{h} فى الحصول على الجنسية المصرية باعتبار{h} {mawlud} لأم مصرية الجنسية طبقاً لنص المادة الثالثة من القانون رقم ١٥٤ لسنة ٢٠٠٤ .');
+      }
+      if (k === 'انتفاء') A.push('ولما كان ذلك كذلك ' + brd + ' .');
+      else {
+        A.push('ولما كان ذلك كذلك ' + brd + ' ومن ثم فإن الدعوى الماثلة جاءت مفتقرة لسندها والدليل عليها مما يستوجب الحكم برفضها' + mf(c, 'رفض') + '.');
+        if (MF(c, 'لصالحه')) {
+          A.push('ولا ينال من ذلك ما ورد بتقرير هيئة مفوضى الدولة من أنه انتهى إلى ثبوت تمتع {Pn} بالجنسية المصرية بناء على ما قُدم من أوراق – قيود ميلاد - فذلك مردود عليه بأن هذه القيود لا تثبت قانونا الجنسية المصرية لأنها لم تعد أصلا لإثبات الجنسية وإنما هى مجرد قرائن عليها تزول قيمتها إذا ما أسفر البحث عن عدم توافر أركان وشروط قيام هذه الجنسية فى حق صاحب الشأن قانونا .');
+          A.push('ومن ثم ما ورد بتقرير هيئة مفوضى الدولة مخالف للواقع والقانون ويتعين طرح ما جاء به والالتفات عنه.');
+          A.push('ومن ثم الدعوى الماثلة جاءت مفتقرة لسندها والدليل عليها مما يستوجب الحكم برفضها.');
+        }
+      }
     } else if ((c.type === 'جنسية لأم' || c.type === 'جنسية لجد/جدة') && (k === 'انتفاء' || (k === 'رفض' && !c.applied && !c.art2 && !c.momAcq && !c.saqit && !MF(c, 'لصالحه')))) {
       /* الانتفاء والرفض نفس التطبيق — بيختلفوا فى نهاية الدفع بس */
       var asl = c.type === 'جنسية لأم' ? 'لوالدت{h}' : 'ل' + via(c);
@@ -1406,7 +1440,7 @@ var MFO=[['لصالحه','لصالح المدعى'],['رفض','رفض'],['انت
 var mfOpen=false,mfAuto='',MFP=['أصلياً','احتياطياً','على سبيل الاحتياط'];
 function mfKeys(){return String($('mufawwad').value||'').split('+').filter(Boolean)}
 function mfGen(K){var c=ctx(),t=ENG.TYPES[c.type]||{},i={m:0,f:1,d:2,p:3, e: 4, n: 5}[c.g]||0,L=K.filter(function(k){return k!=='لصالحه'}).map(function(k){return (window.__intif||String)(ENG.hd(c,ENG.DEF_HEAD[k])).trim().replace(/[\s.،:\-]+$/,'')});
- if(K.indexOf('لصالحه')>=0)L.push(t.nat?'بثبوت تمتع '+['المدعي','المدعية','المدعيين','المدعين','المدعيتين','المدعيات'][i]+' بالجنسية المصرية':'بإلغاء القرار المطعون فيه، مع ما يترتب على ذلك من آثار');
+ if(K.indexOf('لصالحه')>=0)L.push(c.type==='جنسية لأم'?(L.length?'':'بقبول الدعوى شكلاً، وفي الموضوع ')+'بثبوت تمتع '+['المدعي','المدعية','المدعيين','المدعين','المدعيتين','المدعيات'][i]+' بالجنسية المصرية تبعاً لوالدت'+['ه','ها','هما','هم','هما','هن'][i]+' المصرية، مع ما يترتب على ذلك من آثار، وإلزام جهة الإدارة المصروفات':t.nat?'بثبوت تمتع '+['المدعي','المدعية','المدعيين','المدعين','المدعيتين','المدعيات'][i]+' بالجنسية المصرية':'بإلغاء القرار المطعون فيه، مع ما يترتب على ذلك من آثار');
  return L.length<2?(L[0]||''):L.map(function(x,n){return (n?'و':'')+(MFP[n]||MFP[2])+' : '+x}).join('، ')}
 function mfSet(K){var r=$('report'),v=r.value.trim(),was=mfGen(mfKeys()),au=!v||v===was||v===mfAuto;$('mufawwad').value=K.join('+');if(au)mfAuto=r.value=mfGen(K);
  mfSync();save();try{suggest()}catch(_){}try{if(!state.dirty){state.apps=null;$('review').innerHTML=''}}catch(_){}}
@@ -1503,7 +1537,7 @@ function revSec(c,k){var cu=cuGet(c,k),A=cu?[cu.t]:ENG.app(c,k);
   det.innerHTML='<summary>تطبيق: '+NAMES[k]+'</summary><textarea data-k="'+k+'" style="width:100%;min-height:180px"></textarea><details><summary>السند القانوني والأحكام (للاطلاع/التعديل)</summary><textarea data-l="'+k+'" style="width:100%;min-height:200px"></textarea></details>';
   det.querySelector('[data-k]').value=A.join('\n')||'(التطبيق داخل السند القانوني)';
   det.querySelector('summary').appendChild(pinBtn(k));if(cu){var nt=document.createElement('div');nt.className='note';nt.textContent='📌 ده النص الأساسى المعدل بتاعك للنوع ده '+gNote(c,cu.g)+(window.__cuNote?window.__cuNote(c,cu):'');det.insertBefore(nt,det.querySelector('[data-k]'))}
-  det.querySelector('[data-l]').value=ENG.legal(c,k).concat(rulingLines(c,k)).join('\n');return det}
+  det.querySelector('[data-l]').value=ENG.legal(c,k).concat(rulingLines(c,k)).join('\n');det.querySelectorAll('[data-k],[data-l]').forEach(function(t){t.__base=t.value});return det}
 /* ٣٫٧: المراجعة متتمسحش لو اتعدلت — بس تترتب على الدفوع المختارة */
 function syncReview(){var box=$('review');if(!box.children.length)return;var c=ctx();c.defs=chosen();
  c.defs.forEach(function(k){var d=box.querySelector('details[data-sec="'+k+'"]');box.appendChild(d||revSec(c,k))});
@@ -1521,7 +1555,9 @@ function prep(){var c=ctx();c.defs=chosen();if(!c.defs.length){alert('اختار
  if((window.__CT||{})[c.type])$('tak').value=window.__ctDetok(c,(window.__CT[c.type].tak||''));var ctk=cuGet(c,'tak');if(ctk){$('tak').value=ctk.t;var nn=document.createElement('span');nn.className='note';nn.textContent=' 📌 التكييف الأساسى بتاعك '+gNote(c,ctk.g);tk.appendChild(nn)}tk.insertBefore(pinBtn('tak'),tk.querySelector('textarea'));
  c.defs.forEach(function(k){box.appendChild(revSec(c,k))});
  $('takc').value=ENG.fill('حيث إن {Pn} {yatlub} الحكم – وفقا للتكييف القانوني الصحيح للطلبات:-',c.g)+'\nاولا :- بقبول الدعوى شكلا .\nوفى الموضوع : '+$('tak').value+'\nوفى ضوء ذلك التكيف نبدى دفاعنا التالى :-';takVis(md);
- state.apps=true;updName()}
+ state.apps=true;state.sig=sigOf();updName()}
+function sigOf(){var c=ctx();c.defs=chosen();return JSON.stringify(c)}
+window.__sigOf=sigOf;window.__prepQuiet=function(){if(!state.dirty&&$('review').children.length&&chosen().length)prep()};window.__revSec=revSec;
 function takDef(t){try{var o=JSON.parse(localStorage.getItem('naib_takmode')||'{}');if(o[t])return o[t]}catch(_){}var x=(window.__CT||{})[t];if(x&&x.takMode)return x.takMode;return ENG.TYPES[t]&&ENG.TYPES[t].reg?'none':'normal'}
 function takVis(v){var a=$('takL'),b=$('takcL');if(a)a.style.display=v==='normal'?'':'none';if(b)b.style.display=v==='custom'?'':'none'}
 $('prep').onclick=prep;
@@ -1963,7 +1999,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  function hfName(c){return 'حافظة_'+toAr(toEn(c.num))+'_'+toAr(toEn(c.year))+'_'+ENG.safeName(c.names)+'.docx'}
  $('hfOnly').onclick=async function(){var c=window.__ctx();if(!c.num||!c.names){alert('اكتب رقم الدعوى واسم المدعي');return}var w;try{w=await saveB(await hfBlob(c),hfName(c))}catch(e){$('genMsg').textContent='⚠ ما نزلش: '+hfName(c);return}$('genMsg').textContent='تم: '+hfName(c)+(w?' — «'+w+'»':'')};
  /* ===== ٥: مراجعة قبل التحميل ===== */
- function review(c){var W=[];if(/^[dpen]$/.test(c.g)&&!/\sو[آأ]خر(ى|ين|يات)?$/.test(c.names||''))W.push('المدعون أكثر من واحد والاسم من غير «وآخر/وأخرى/وآخرين/وأخريات»');var z=nz(c.zaem+' '+c.requests),t=ENG.TYPES[c.type]||{},defs=c.defs||[];z=z.replace(/المدعي علي(هم|هما|ها|ه)/g,' ');
+ function review(c){var W=[];try{window.__revWarn&&window.__revWarn(c).forEach(function(x){W.push(x)})}catch(_){}if(/^[dpen]$/.test(c.g)&&!/\sو[آأ]خر(ى|ين|يات)?$/.test(c.names||''))W.push('المدعون أكثر من واحد والاسم من غير «وآخر/وأخرى/وآخرين/وأخريات»');var z=nz(c.zaem+' '+c.requests),t=ENG.TYPES[c.type]||{},defs=c.defs||[];z=z.replace(/المدعي علي(هم|هما|ها|ه)/g,' ');
   if(c.g==='m'&&/(^| )(انها|مولوده|المدعيه)( |$)/.test(z))W.push('المدعى «مذكر» بس شرح الدعوى أو الطلبات فيها صيغة مؤنث');
   if(c.g==='f'&&/(^| )(انه|مولود|المدعي)( |$)/.test(z.replace(/انها|المدعيه|مولوده/g,'')))W.push('المدعية «مؤنث» بس شرح الدعوى أو الطلبات فيها صيغة مذكر');
   if(!t.nat&&/وقف/.test(c.requests||'')&&defs.indexOf('لجنة')>=0)W.push('الطلبات فيها وقف تنفيذ ومعلّم دفع ٧ لسنة ٢٠٠٠ (مش جنسية)');

@@ -341,7 +341,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٧٤ · ٢٥-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٧٥ · ٢٥-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -2769,7 +2769,12 @@ window.__dates={fmt:fmt,fixXml:fixXml};
 var G=JSZip.prototype.generateAsync;
 JSZip.prototype.generateAsync=function(){var z=this,a=arguments,f=z.file('word/document.xml');
  if(!f)return G.apply(z,a);
- return f.async('string').then(function(x){try{var y=fixXml(x);if(y!==x)z.file('word/document.xml',y)}catch(e){console.warn('٣٫٢٣ تواريخ',e)}return G.apply(z,a)})};
+ return f.async('string').then(function(x){try{var y=fixXml(x);if(y!==x)z.file('word/document.xml',y)}catch(e){console.warn('٣٫٢٣ تواريخ',e)}return w2007(z)}).then(function(){return G.apply(z,a)})};
+/* ٣٫٧٥: ملف يفتح على أوفيس ٢٠٠٧ — من غير إضافات النسخ الأحدث، ومن غير مجلدات فاضية جوه الملف، وترتيب الأجزاء زى الوورد */
+function clean07(x){return x.replace(/\s+mc:Ignorable="[^"]*"/g,'').replace(/<a:extLst>[\s\S]*?<\/a:extLst>/g,'').replace(/<(w1[4-6]\w*:\w+)(?:\s[^>]*)?\/>/g,'').replace(/\s+(?:w1[4-6]\w*|wp14):\w+="[^"]*"/g,'').replace(/\s+xmlns:(?:cx\d?|aink|am3d|oel|w1[4-6]\w*|wp14|wpc|wpg|wpi|wps|mc)="[^"]*"/g,'')}
+function w2007(z){var K=Object.keys(z.files).filter(function(k){return !z.files[k].dir&&/^word\/[^\/]+\.xml$/.test(k)});
+ return Promise.all(K.map(function(k){return z.file(k).async('string').then(function(x){if(/<mc:|<w1[4-6]\w*:\w+[^>]*[^\/]>/.test(x))return;var y=clean07(x);if(y!==x)z.file(k,y)})})).catch(function(e){console.warn('٣٫٧٥ أوفيس ٢٠٠٧',e)}).then(function(){
+  var F=z.files,N={},P=Object.keys(F).filter(function(k){return !F[k].dir}),first=['[Content_Types].xml','_rels/.rels','word/document.xml','word/_rels/document.xml.rels'];first.filter(function(k){return F[k]}).concat(P.filter(function(k){return first.indexOf(k)<0})).forEach(function(k){N[k]=F[k]});Object.keys(F).forEach(function(k){delete F[k]});Object.keys(N).forEach(function(k){F[k]=N[k]})})}
 }catch(e){console.warn('٣٫٢٣ تواريخ',e)}})();
 
 </script>

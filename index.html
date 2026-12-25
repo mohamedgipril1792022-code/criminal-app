@@ -318,15 +318,27 @@ async function readZip(buf){
 }
 const CT=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0});
 const crc=d=>{let c=~0;for(let i=0;i<d.length;i++)c=CT[(c^d[i])&255]^(c>>>8);return ~c>>>0};
-function writeZip(fs){
+// أوفيس ٢٠٠٧: من غير إضافات النسخ الأحدث ولا مجلدات فارغة داخل الملف، وبترتيب الأجزاء المعتاد
+function docx07(fs){
+ if(!fs.some(f=>f.name==='word/document.xml'))return fs;
+ const dec=new TextDecoder(),enc=new TextEncoder(),first=['[Content_Types].xml','_rels/.rels','word/document.xml','word/_rels/document.xml.rels'];
+ const L=fs.filter(f=>!f.name.endsWith('/')).map(f=>{if(!/^word\/[^\/]+\.xml$/.test(f.name))return f;
+  try{const x=dec.decode(f.data);let y=x;
+   const ids=[...x.matchAll(/<wp:docPr\b[^>]*?\sid="(\d+)"/g)].map(m=>m[1]);if(new Set(ids).size<ids.length){let n=1000;y=y.replace(/(<wp:docPr\b[^>]*?\sid=")\d+"/g,(m,a)=>a+(++n)+'"')}
+   if(!/<mc:|<w1[4-6]\w*:\w+[^>]*[^\/]>/.test(y))y=y.replace(/\s+mc:Ignorable="[^"]*"/g,'').replace(/<a:extLst>[\s\S]*?<\/a:extLst>/g,'').replace(/<(w1[4-6]\w*:\w+)(?:\s[^>]*)?\/>/g,'').replace(/\s+(?:w1[4-6]\w*|wp14):\w+="[^"]*"/g,'').replace(/\s+xmlns:(?:cx\d?|aink|am3d|oel|w1[4-6]\w*|wp14|wpc|wpg|wpi|wps|mc)="[^"]*"/g,'');
+   return y===x?f:{...f,data:enc.encode(y)}}catch(e){return f}});
+ const ix=f=>{const i=first.indexOf(f.name);return i<0?9:i};
+ return L.map((f,i)=>[f,i]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(a=>a[0]);
+}
+function writeZip(fs){fs=docx07(fs);
  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
  for(const f of fs){
-  const nm=enc.encode(f.name),c=crc(f.data),sz=f.data.length;
+  const nm=enc.encode(f.name),u8=/[^\x00-\x7f]/.test(f.name)?0x0800:0,c=crc(f.data),sz=f.data.length;
   const h=new DataView(new ArrayBuffer(30));
-  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,u8,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);
   parts.push(new Uint8Array(h.buffer),nm,f.data);
   const g=new DataView(new ArrayBuffer(46));
-  g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x0800,true);g.setUint32(16,c,true);g.setUint32(20,sz,true);g.setUint32(24,sz,true);g.setUint16(28,nm.length,true);g.setUint32(42,off,true);
+  g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,u8,true);g.setUint16(14,0x21,true);g.setUint32(16,c,true);g.setUint32(20,sz,true);g.setUint32(24,sz,true);g.setUint16(28,nm.length,true);g.setUint32(42,off,true);
   cd.push(new Uint8Array(g.buffer),nm);off+=30+nm.length+sz;
  }
  let cs=0;for(const x of cd)cs+=x.length;

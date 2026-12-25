@@ -4573,4 +4573,29 @@ window.opTplFix=function(x){try{return x.replace(/<w:p[ >](?:(?!<w:p[ >])[\s\S])
 }catch(e){console.warn('المراجعة اللغوية للرأي',e)}})();
 
 </script><!-- /oplint -->
+<script>
+/* اختصارات الكيبورد فى أى خانة كتابة (عربى وإنجليزى): Ctrl+C نسخ · X قص · V لصق · A تحديد الكل · Z تراجع · Y إعادة */
+(function(){if(window.__keys)return;window.__keys=1;
+var OKT=/^(?:text|search|url|tel|password|)$/i,H=new WeakMap(),buf='',fired={},busy=false;
+function ed(){var e=document.activeElement;return e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&OKT.test(e.getAttribute('type')||'')))?e:null}
+function rec(e,mark){var h=H.get(e);if(!h){h={L:[{v:e.value,s:e.selectionStart}],i:0,t:0};H.set(e,h);return h}
+ if(h.L[h.i].v===e.value)return h;var now=Date.now(),d=Math.abs(e.value.length-h.L[h.i].v.length),x={v:e.value,s:e.selectionStart};h.L.length=h.i+1;
+ if(!mark&&d<=1&&now-h.t<700&&h.i>0)h.L[h.i]=x;else{h.L.push(x);if(h.L.length>200)h.L.shift();h.i=h.L.length-1}h.t=now;return h}
+function say(e){e.dispatchEvent(new Event('input',{bubbles:true}))}
+function go(e,k){var h=rec(e,1),n=h.i+k;if(n<0||n>=h.L.length)return;h.i=n;h.t=0;busy=true;var x=h.L[n];e.value=x.v;try{e.setSelectionRange(x.s,x.s)}catch(_){}say(e);setTimeout(function(){if(e.value!==x.v)h.L[n]={v:e.value,s:x.s};busy=false},0)}
+function ins(e,t){if(e.readOnly||e.disabled)return;rec(e,1);if(!document.execCommand('insertText',false,t)){e.setRangeText(t,e.selectionStart,e.selectionEnd,'end');say(e)}rec(e,1)}
+['copy','cut','paste'].forEach(function(n){document.addEventListener(n,function(){fired[n]=Date.now();if(n!=='paste'){var t=sel();if(t)buf=t}},true)});
+function sel(){var e=ed();return e?e.value.slice(e.selectionStart,e.selectionEnd):String(getSelection()||'')}
+document.addEventListener('focusin',function(){var e=ed();if(e)rec(e,1)});
+document.addEventListener('input',function(v){var e=v.target;if(!busy&&e&&e===ed())setTimeout(function(){if(!busy)rec(e)},0)});
+document.addEventListener('keydown',function(v){if(!(v.ctrlKey||v.metaKey)||v.altKey||v.defaultPrevented)return;var c=v.code,e=ed(),t0=Date.now();
+ if(e&&c==='KeyA'){v.preventDefault();e.select();return}
+ if(e&&!e.readOnly&&!e.disabled&&(c==='KeyZ'||c==='KeyY')){v.preventDefault();go(e,c==='KeyY'||v.shiftKey?1:-1);return}
+ if(v.shiftKey)return;
+ if(c==='KeyC'||(c==='KeyX'&&e)){var t=sel(),cut=c==='KeyX',n=cut?'cut':'copy';if(!t)return;
+  setTimeout(function(){if((fired[n]||0)>=t0)return;buf=t;var ok=false;try{ok=document.execCommand(n)}catch(_){}if(ok&&(fired[n]||0)>=t0)return;
+   try{navigator.clipboard.writeText(t).catch(function(){})}catch(_){}if(cut&&!e.readOnly&&sel()===t)ins(e,'')},40);return}
+ if(e&&c==='KeyV'){var v0=e.value;setTimeout(function(){if((fired.paste||0)>=t0||e.value!==v0)return;var p;try{p=navigator.clipboard.readText()}catch(_){p=Promise.reject()}p.then(function(t){return t||buf},function(){return buf}).then(function(t){if(t&&document.activeElement===e)ins(e,t)})},60)}
+},false)})();
+</script>
 </body></html>

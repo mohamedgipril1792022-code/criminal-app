@@ -95,6 +95,7 @@ function fields(only){var c=window.__ctx(),o=[],reg=!!(window.__isReg&&window.__
  var tm=document.querySelector('#review input[name=takm]:checked'),m=tm?tm.value:'';if(m==='normal')add($('tak'),'التكييف','g');if(m==='custom')add($('takc'),'التكييف','g');
  var ch=[];try{ch=window.__chosen()}catch(_){}
  ch.forEach(function(k){var t=document.querySelector('#review textarea[data-k="'+k+'"]');if(t&&t.value.trim().charAt(0)!=='(')add(t,'تطبيق '+(NM[k]||k),'g')});
+ if($('photos')&&$('photos').checked&&ch.indexOf('رفض')>=0&&$('phRev')&&$('phRev').style.display!=='none')add($('phApp'),'تطبيق جحد الصور الضوئية','g');
  if(!reg)add($('reply'),'رد الجهة','q');
  ch.forEach(function(k){var t=document.querySelector('#review textarea[data-l="'+k+'"]');/* ٣٫٤٣: السند اللى من قالب الزميل للاطلاع بس، نصه مابيتعدلش من هنا */if(t&&!t.readOnly)add(t,'سند '+(NM[k]||k),'l')});
  if($('hfOn')&&$('hfOn').checked&&!reg)add($('hfDocs'),'حافظة المستندات','q');return o}

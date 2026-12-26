@@ -341,7 +341,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨٠ · ٢٦-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨١ · ٢٦-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1810,20 +1810,24 @@ var RO=gj('naib_roll',null),RE=gj('naib_rollends',[]),DONE=gj('naib_done',{});if
 var sKey=function(x){var p=String(x).split('/').map(Number);return p[2]*10000+p[1]*100+p[0]},dUs=function(x){return '‪'+toAr(String(x).replace(/\//g,'_'))+'‬'},nz=function(x){return String(x||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()};
 function xd(v){if(typeof v==='number'&&v>20000&&v<80000){var d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.getUTCDate()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()}var s=toEn(v).trim(),m=/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(s);return m?(+m[3])+'/'+(+m[2])+'/'+m[1]:s}
 function parse(buf,name){var wb=XLSX.read(buf,{type:'array'}),rows=[],dates={};
- var names=wb.SheetNames.filter(function(n){return /متنو/.test(n)&&/\((أ|ا|ب)\)/.test(n)});if(!names.length)names=wb.SheetNames.filter(function(n){return /متنو/.test(n)&&!/عاجل/.test(n)});names=names.concat(wb.SheetNames.filter(function(n){return /تسجيل/.test(n)&&!/عاجل/.test(n)}));
+ /* ٣٫٨١: نوع الشيت من اسمه، ولو الاسم مقصوص أو ناقص من سطر الجلسة اللى جوه الشيت */
+ var KI={},names=[];wb.SheetNames.forEach(function(n){var w=wb.Sheets[n];if(!w||!w['!ref'])return;var hd='';try{hd=XLSX.utils.sheet_to_json(w,{header:1,defval:'',raw:true,range:0}).slice(0,8).map(function(r){return r.join(' ')}).filter(function(x){return /متنو|تسجي/.test(x)&&/موضوع|عاجل|جلس/.test(x)})[0]||''}catch(_){}
+  var t=/متنو|تسجي/.test(n)?n:hd;if(!/متنو|تسجي/.test(t)||/عاجل/.test(n)||/عاجل/.test(hd))return;var rg=/تسجي/.test(t);
+  var sc=/\(\s*ب\s*\)/.test(n)?'ب':/\(\s*[أاإ]\s*\)/.test(n)?'أ':/\(\s*ب\s*\)/.test(hd)?'ب':/\(\s*[أاإ]\s*\)/.test(hd)?'أ':'';
+  if(!rg&&!sc&&!/موضوع/.test(n+hd))return;KI[n]={reg:rg,sec:rg?'':sc};names.push(n)});names.sort(function(a,b){return (KI[a].reg?1:0)-(KI[b].reg?1:0)});
  names.forEach(function(n){var a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true}),dt='',h=-1;
   for(var i=0;i<Math.min(a.length,12);i++){var line=toEn(a[i].join(' '));var m=/(\d{4})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,2})/.exec(line);if(m&&!dt)dt=(+m[3])+'/'+(+m[2])+'/'+m[1];if(!m){var m2=/جلسة\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(line);if(m2&&!dt)dt=(+m2[1])+'/'+(+m2[2])+'/'+m2[3]}if(h<0&&/رقم\s*الدعو/.test(line))h=i}
   if(!dt){var mn=/(\d{1,2})\s*-\s*(\d{1,2})\s*-\s*(\d{4})/.exec(toEn(n));if(mn)dt=(+mn[1])+'/'+(+mn[2])+'/'+mn[3]}
   if(h<0)return;var H=a[h].map(function(x){return nz(x)}),ci=function(re){for(var k=0;k<H.length;k++)if(re.test(H[k]))return k;return -1};
   var cm=ci(/^م$/),cn=ci(/رقم الدعو/),cy=ci(/^ق$/),cp=ci(/^المدعي$/),cd=ci(/المدعي عليه/),cv=ci(/الجلسه السابقه/);if(cm<0)cm=0;
-  var sec=/\(ب\)/.test(n)?'ب':/\((أ|ا)\)/.test(n)?'أ':'',isReg=/تسجيل/.test(n);
+  var sec=KI[n].sec,isReg=KI[n].reg;
   for(var r=h+1;r<a.length;r++){var R=a[r],num=toEn(R[cn]).replace(/\D/g,'');if(!num)continue;rows.push({roll:toEn(R[cm]).replace(/\D/g,''),num:num,year:toEn(R[cy]).replace(/\D/g,''),pl:String(R[cp]||'').trim(),def:cd>=0?String(R[cd]||'').trim():'',prev:cv>=0?xd(R[cv]):'',date:dt,sec:sec,reg:isReg})}
   if(dt)dates[dt]=1});
  var seen={};rows=rows.filter(function(c){var k=c.num+'|'+c.year+'|'+c.date+'|'+c.sec+'|'+(c.reg?1:0);if(seen[k])return false;seen[k]=1;return true});
  return {name:name,rows:rows,dates:Object.keys(dates).sort(function(a,b){return sKey(a)-sKey(b)})}}
 var match=function(c){return !RE.length||RE.some(function(e){return String(c.num).slice(-e.length)===e})},isDone=function(c){return !!DONE[c.num+'|'+c.year]};
 function sesL(){var m={};RO.rows.forEach(function(c){if(TABR(c))m[c.date+'|'+c.sec]=1});return Object.keys(m).sort(function(a,b){var x=a.split('|'),y=b.split('|');return sKey(x[0])-sKey(y[0])||(x[1]>y[1]?1:-1)})}
-function fillSes(){var sel=$('rSes'),cur=sel.value||gj('naib_rollses','');sel.innerHTML='';sel.add(new Option('كل الجلسات',''));var L=sesL();L.forEach(function(k){var p=k.split('|');sel.add(new Option('موضوعى متنوع'+(p[1]?' ('+p[1]+')':'')+' — جلسة '+dUs(p[0]),k))});sel.value=L.indexOf(cur)>=0?cur:''}
+function fillSes(){var sel=$('rSes'),cur=sel.value||gj('naib_rollses','');sel.innerHTML='';sel.add(new Option('كل الجلسات',''));var L=sesL();L.forEach(function(k){var p=k.split('|');sel.add(new Option((localStorage.getItem('naib_tab')==='reg'?'موضوعى تسجيل':'موضوعى متنوع')+(p[1]?' ('+p[1]+')':'')+' — جلسة '+dUs(p[0]),k))});sel.value=L.indexOf(cur)>=0?cur:''}
 function inSes(c){var ss=$('rSes').value;return !ss||(c.date+'|'+c.sec)===ss}
 function TABR(c){return (localStorage.getItem('naib_tab')==='reg')===!!c.reg}
 function all(){return RO.rows.filter(function(c){return match(c)&&inSes(c)&&TABR(c)})}

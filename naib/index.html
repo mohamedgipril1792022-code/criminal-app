@@ -298,6 +298,8 @@ textarea{min-height:70px;resize:vertical;line-height:1.7}
 .ckg{margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
 .ckg:not(:has(label:not(.hidden))){display:none}
 .ckh{font-size:14px}
+#refCard{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+#refCard .refT{flex-direction:row;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink)}
 #mfCard{border:2px solid #1e4e6e;border-radius:10px;padding:12px 14px;background:#fff;color:var(--ink)}
 .mfT{margin:0 0 10px;font-size:18px;font-weight:700;color:#1e4e6e}
 .mfS{display:flex;flex-wrap:wrap;gap:10px}
@@ -341,7 +343,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨٩ · ٢٨-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٠ · ٢٨-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -429,6 +431,21 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 <label class="wide">رد الجهة الإدارية — بالنص كما هو. في الجنسية: من «بالكشف فى المصادر» وبعده «الرد على الادعاءات» من غير التكييف القانونى<textarea id="reply"></textarea></label>
 <div class="row wide" id="agDrop" style="gap:6px;border:2px dashed #9bb;border-radius:8px;padding:8px;align-items:center"><label class="btn sec" style="cursor:pointer">📷 صوّر / ارفع مذكرة الجهة<input type="file" id="agFile" accept="image/*,.pdf,.docx,.txt" multiple hidden></label><span class="note" id="agMsg">صور أو PDF أو Word — أو اسحبها هنا. البرنامج يقراها بقارئ ويندوز وياخد الرد من «بالكشف بمصادر…» ويشيل التكييف القانونى</span></div>
 <div class="row wide"><button class="btn sec" id="cleanR" type="button">✂ استخرج من مذكرة الجهة كاملة</button><span class="note">الصق مذكرة الجهة كلها واضغط — بياخد من «بالكشف/بالرجوع لمصادر» ويشيل «التكييف القانونى» ويكمل من «الرد على الادعاءات»</span></div>
+<div class="wide" id="refCard"><label class="refT"><input type="checkbox" id="refd"> محالة من محكمة تانية (محافظة) — ليها ديباجة مخصوصة فى الوقائع</label>
+<div id="refBox" hidden><div class="grid" style="margin-top:8px">
+<label>المحكمة اللى أحالتها<input id="refCourt" list="refCts" placeholder="سوهاج"></label><datalist id="refCts"><option value="سوهاج"><option value="أسيوط"><option value="قنا"><option value="الأقصر"><option value="أسوان"><option value="المنيا"><option value="بني سويف"><option value="الفيوم"><option value="الإسكندرية"><option value="البحيرة"><option value="كفر الشيخ"><option value="الغربية"><option value="المنوفية"><option value="القليوبية"><option value="الشرقية"><option value="الدقهلية"><option value="دمياط"><option value="بورسعيد"><option value="الإسماعيلية"><option value="السويس"><option value="مطروح"></datalist>
+<label>الدائرة هناك (اختيارى)<input id="refCirc" placeholder="السابعة بعد المائة أفراد سوهاج"></label>
+<label>رقم الدعوى القديم<input id="refNum" inputmode="numeric" placeholder="٨٧٥١"></label>
+<label>السنة القضائية<input id="refYear" inputmode="numeric" placeholder="١٥"></label>
+<label>جلسة الإحالة إلى القاهرة<input id="refDate" placeholder="٢٦/٣/٢٠٢٦"></label>
+<label>اتنظر عندهم إيه؟<select id="refUrg"><option value="">تلقائى من الطلبات</option><option value="1">الشق العاجل</option><option value="0">الدعوى من غير شق عاجل</option></select></label>
+<label>تقرير المفوضين<select id="refRep"><option value="">تلقائى (من «ما انتهى إليه التقرير» فى الخطوة ٣)</option><option value="cairo">اتعمل فى القاهرة</option><option value="there">اتعمل عندهم قبل الإحالة</option><option value="none">لسه مفيش تقرير</option></select></label>
+<label id="refMufL">جلسة الإحالة إلى المفوضين (اختيارى)<input id="refMuf" placeholder="٣١/٨/٢٠٢٦"></label>
+</div>
+<div class="note" id="refL1" style="margin-top:8px"></div>
+<label style="margin-top:6px">الفقرة اللى بعد «وذلك بزعم» — عدّلها براحتك<textarea id="refPrev" style="min-height:150px"></textarea></label>
+<div class="row"><button type="button" class="btn sec" id="refAuto" hidden>↺ رجّع النص التلقائى</button><span class="note" id="refNote"></span></div>
+<input type="hidden" id="refTxt"></div></div>
 <div class="wide" id="mfCard"><h3 class="mfT">تقرير هيئة المفوضين</h3><input type="hidden" id="mufawwad">
 <div class="mfS"><label><input type="checkbox" id="mfPro"> لصالح الدولة</label><label><input type="checkbox" id="mfCon"> ضد الدولة</label></div>
 <div id="mfProBox" hidden><div class="note">علّم بالترتيب: الأول أصلياً، واللى بعده احتياطياً</div><div id="mfBox"></div></div>
@@ -1231,6 +1248,27 @@ var ENG = (function () {
   }
 
   /* ===== بناء المذكرة ===== */
+  /* ٣٫٩٠: الدعوى المحالة من محكمة فى محافظة — من مذكرته فى الدعوى ٦٠١١١ لسنة ٨٠ (أصلها ٨٧٥١ لسنة ١٥ سوهاج) */
+  function refKind(c) { return c.refRep || ((c.report || '').trim() ? 'cairo' : 'none'); }
+  function refCourt(c) { var x = String(c.refCourt || '').trim().replace(/\s+/g, ' '); return !x ? 'محكمة القضاء الإداري' : /محكمة/.test(x) ? x : 'محكمة القضاء الإداري ب' + x.replace(/^ب(?=ال|سوهاج|أسيوط|قنا|أسوان)/, ''); }
+  function refFirst(c) {
+    var n = toAr(String(c.refNum || '').trim()), y = toAr(String(c.refYear || '').trim().replace(/\s*ق\s*$/, ''));
+    return fill('{aqam} {P} الدعوى الماثلة ابتداءً بموجب عريضة أودعت قلم كتاب ' + refCourt(c) + (n ? ' وقيدت برقم ' + n + (y ? ' لسنة ' + y + ' ق' : '') : '') + ' {talab} في ختامها الحكم:-', c.g);
+  }
+  function refText(c) {
+    var D = function (x) { return toAr(String(x || '').trim().replace(/\s*م\s*$/, '')); }, d = D(c.refDate), m = D(c.refMuf || c.resDate), k = refKind(c);
+    var u = c.refUrg ? c.refUrg === '1' : /وقف\s*(ال)?تنفيذ/.test(c.requests || ''), ci = String(c.refCirc || '').trim();
+    var rep = toAr(String(c.report || '').trim().replace(/^\(|\)$/g, '').trim()), R = rep ? ' والذى ارتأى الحكم :\n( ' + rep + ' )' : '';
+    var s = 'وقد جرى نظر ' + (u ? 'الشق العاجل من الدعوى' : 'الدعوى') + ' أمام ' + refCourt(c) + (ci ? ' ' + (/^الدائرة/.test(ci) ? '' : 'الدائرة ') + toAr(ci) : '') + ' على النحو الثابت ';
+    var to = 'إحالتها إلى الدائرة الأولى بالقاهرة بذات المحكمة للاختصاص', muf = 'إحالة الدعوى إلى هيئة مفوضى الدولة لتحضيرها وإعداد تقرير بالرأى القانونى ' + (u ? 'فى شقيها' : 'فيها');
+    var end = 'وعقب إحالتها قيدت بالرقم عاليه ، وجرى نظرها أمام الدائرة المشار إليها';
+    if (k === 'there') return s + 'بمحاضر الجلسات ، ' + (m ? 'وبجلسة ' + m + ' م ' : 'و') + 'قررت المحكمة ' + muf + R + (rep ? '\n' : ' ، ') + (d ? 'وبجلسة ' + d + ' م ' : 'و') + 'قررت المحكمة ' + to + ' ، ' + end + ' .';
+    s += u ? (d ? 'بمحضر جلسة ' + d + ' م' : 'بمحاضر الجلسات') + ' حيث قررت المحكمة ' + to : 'بمحاضر الجلسات ، ' + (d ? 'وبجلسة ' + d + ' م ' : 'و') + 'قررت المحكمة ' + to;
+    s += ' ، ' + end;
+    return k === 'cairo' ? s + ' ، ' + (m ? 'وبجلسة ' + m + ' م ' : 'و') + 'قررت المحكمة ' + muf + (R || ' .') : s + ' .';
+  }
+  setTimeout(function () { ENG.refFirst = refFirst; ENG.refText = refText; ENG.refKind = refKind; }, 0);
+
   function build(c) {
     var g = c.g, t = TYPES[c.type], ps = [];
     var defs = c.defs;
@@ -1240,13 +1278,14 @@ var ENG = (function () {
     var uIx = function (i) { return GRP && i > defs.indexOf('صفة عليه') ? i - 1 : i; };
     ps.push(P([['"الواقعــــــــــــــــــــــات "', 40, 1, 1]], { jc: 'center', sb: 8 }));
     ps.push(E());
-    ps.push(P([[fill('{aqam} {P} الدعوى الماثلة بموجب عريضة أودعت قلم كتاب محكمة القضاء الإداري بالقاهرة {talab} في ختامها الحكم:-', g), 32, 0, 0]]));
+    ps.push(P([[c.refd ? refFirst(c) : fill('{aqam} {P} الدعوى الماثلة بموجب عريضة أودعت قلم كتاب محكمة القضاء الإداري بالقاهرة {talab} في ختامها الحكم:-', g), 32, 0, 0]]));
     (c.requests || '').split(/\n+/).forEach(function (l) { if (l.trim()) ps.push(P([[toAr(l.trim()), 32, 0, 0]])); });
     if ((c.zaem || '').trim()) {
       var lead = 'وذلك بزعم من ' + G.anna[gi(g)];
       ps.push(P([[lead, 32, 1, 1], [' ' + toAr(c.zaem.trim().replace(/^(وذلك بزعم من (?:القول )?أن(?:هما|هن|ها|هم|ه)?)\s*/, '').replace(/^و?[أإا]ن(?:هما|هن|ها|هم|ه)\s+/, '')), 32, 0, 0]]));
     }
-    if ((c.report || '').trim()) {
+    if (c.refd) String(c.refTxt || refText(c)).split(/\n+/).forEach(function (l) { if (l.trim()) ps.push(P([[toAr(l.trim()), 32, 0, 0]])); });
+    else if ((c.report || '').trim()) {
       var rd = toAr((c.resDate || '').trim());
       ps.push(P([[c.urgent ? 'وقد جرى نظر الشق العاجل من الدعوى على النحو الثابت بمحاضر الجلسات' + (rd ? ' وبجلسة ' + rd : '') + ' قررت المحكمة إحالة الدعوى إلى هيئة مفوضى الدولة لاعداد تقرير بالرأى القانونى فيها والذى ارتأى الحكم :'
         : (rd ? 'وقد جرى تحضير الدعوى امام هيئة مفوضى الدولة على النحو الثابت بمحاضرها وبجلسة ' + rd + ' تقرر حجز الدعوى لاعداد تقرير بالرأى القانونى فى موضوعها والذى ارتأى الحكم :'
@@ -1532,7 +1571,7 @@ ENG.suggest=function(c){var t=ENG.TYPES[c.type]||{};if(!t.reg)return oS.apply(th
  if(c.type!=='تسجيل عادية'){L.push('انتفاء');why.push('تسجيل غير عادية ← انتفاء ثم رفض')}else why.push('تسجيل عادية ← من غير انتفاء');
  L.push('رفض');return {list:ENG.ORDER.filter(function(k){return L.indexOf(k)>=0}),why:why}};
 /* ctx */
-window.__regCtx=function(c){var t=ENG.TYPES[c.type]||{};if(!t.reg)return;c.reg=true;c.report='';c.mufawwad='';c.reqMode=mode(c);c.waqf=c.reqMode!=='ilgha';
+window.__regCtx=function(c){var t=ENG.TYPES[c.type]||{};if(!t.reg)return;c.reg=true;if(!(c.refd&&c.refRep!=='none'))c.report='';c.mufawwad='';c.reqMode=mode(c);c.waqf=c.reqMode!=='ilgha';
  var n=N(c);c.zaem=String(c.zaem||'').split('{CASES}').join(nGd(n)).split('{FIHA}').join('في'+pr(n)).split('{REQ}').join(REQ(c))};
 window.__regZFix=function(t){var c=window.__ctx?window.__ctx():{};if(!isReg(c.type))return t;var n=N(c);return String(t).split('{CASES}').join(nGd(n)).split('{FIHA}').join('في'+pr(n))};
 window.__regCount=N;window.__regReqCount=reqSet;window.__regReqList=reqList;window.__regCases=casesOf;window.__regMode=mode;
@@ -1547,8 +1586,8 @@ var ALL=ENG.ORDER.slice();
 var state={defs:[],on:{},apps:null,claim:null,tak:null};window.__state=state;
 Object.keys(ENG.TYPES).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=ENG.TYPES[t].label||t;$('type').appendChild(o)});
 $('ver').onclick=function(){alert(window.__VERTXT||$('ver').textContent)};
-var FIELDS=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp'];
-var CHK=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM'];
+var FIELDS=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'];
+var CHK=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd'];
 /* ٣٫٧: تقرير المفوضين ممكن ينتهى لأكتر من حالة */
 var MFO=[['لصالحه','لصالح المدعى'],['رفض','رفض'],['انتفاء','إنتفاء القرار'],['وكالة','عدم تقديم سند الوكالة'],['صفة','إنتفاء الصفة'],['لجنة','٧ لسنة ٢٠٠٠'],['ولائى','عدم اختصاص ولائى'],['ميعاد','بعد الميعاد'],['مصلحة','زوال المصلحة'],['سابقة فصل','سابقة الفصل'],['بطلان','بطلان عريضة']];
 /* ٣٫٤٦: لصالح الدولة / ضد الدولة + «ما انتهى إليه التقرير» بيتملى من العلامات (كلام المستخدم مابيتمسحش) */
@@ -1574,9 +1613,9 @@ function vis(){var t=ENG.TYPES[$('type').value]||{};try{var cx=(window.__CT||{})
  $('viaBox').classList.toggle('hidden',!/^جنسية (لجد|أحفاد|وفاة)/.test($('type').value));var dth=$('type').value==='جنسية وفاة الأصل';$('adBox').classList.toggle('hidden',$('type').value!=='جنسية الجد لأب');$('ahfBox').classList.toggle('hidden',!dth);$('ahfBox2').classList.toggle('hidden',!dth);if(dth&&$('via').value==='جدت{h} لوالدت{h}'){$('via').value='';$('via').placeholder='جدت{h} لوالدت{h} (فاضى = حسب المتوفى)'}if($('type').value==='جنسية أحفاد'&&$('via').value==='جدت{h} لوالدت{h}')$('via').value='جدت{h} لوالد{h}';$('crimBox').classList.toggle('hidden',$('type').value!=='إعادة محاكمة جنائية');$('momAcqBox').classList.toggle('hidden',!$('momAcq').checked||!/^جنسية ل(أم|جد)/.test($('type').value));
  document.querySelectorAll('.man3Only').forEach(function(e){e.classList.toggle('hidden',!t.man3)});
  var pr=/إفراج|عفو/.test($('type').value);$('prisonerBox').classList.toggle('hidden',!pr&&!$('sifa').checked);$('prisonerLbl').textContent=pr?'اسم المسجون':'صاحب الشأن (اللي الدعوى لصالحه)';
- $('birthBox').classList.toggle('hidden',!$('art2').checked);try{window.__regVis&&window.__regVis()}catch(_){}}
+ $('birthBox').classList.toggle('hidden',!$('art2').checked);try{window.__refVis&&window.__refVis()}catch(_){}try{window.__regVis&&window.__regVis()}catch(_){}}
 function ctx(){var c={};FIELDS.forEach(function(f){c[f]=$(f).value});CHK.forEach(function(f){c[f]=$(f).checked});
- c.names=c.names.trim();try{window.__plInfo&&Object.assign(c,window.__plInfo(c.names,c.g,c.plHon))}catch(_){}c.firstName=c.names;try{window.__regCtx&&window.__regCtx(c)}catch(_){}return c}
+ c.names=c.names.trim();try{window.__plInfo&&Object.assign(c,window.__plInfo(c.names,c.g,c.plHon))}catch(_){}c.firstName=c.names;try{window.__regCtx&&window.__regCtx(c)}catch(_){}if(c.refd&&c.refRep==='none'){c.report='';c.mufawwad=''}return c}
 function renderDefs(){var box=$('defs');box.innerHTML='';
  state.defs.forEach(function(k,i){if(noDef(k)||(hidDef(k)&&!state.on[k]))return;var d=document.createElement('div');d.className='def'+(state.on[k]?'':' off');
   d.innerHTML='<input type="checkbox" '+(state.on[k]?'checked':'')+'><b>'+NAMES[k]+'</b><span class="note">'+(window.__intif||String)(ENG.hd(ctx(),ENG.DEF_HEAD[k]))+'</span><span class="mv"><button title="لأعلى">▲</button><button title="لأسفل">▼</button></span>';
@@ -1598,7 +1637,7 @@ function suggest(){var c=ctx(),s=ENG.suggest(c);state.on={};s.list.forEach(funct
 $('sug').onclick=suggest;window.__sug=suggest;window.__vis=vis;window.__ctx=ctx;window.__chosen=chosen;window.__renderDefs=renderDefs;window.__syncReview=syncReview;
 /* ٢٫٥: بعد تحميل المذكرة ← مذكرة جديدة فاضية + الرول مفتوح على آخر جلسة */
 window.__newMemo=function(){mfOpen=false;mfAuto='';var $=function(i){return document.getElementById(i)};
- ['regInfo','regCases','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','momAcqDate','crimCase','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp'].forEach(function(f){var e=$(f);if(e)e.value=''});
+ ['regInfo','regCases','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','momAcqDate','crimCase','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'].forEach(function(f){var e=$(f);if(e)e.value=''});
  CHK.forEach(function(f){var e=$(f);if(e)e.checked=false});try{$('reqMode').value='auto'}catch(_){}$('g').value='m';$('g').dataset.manual='';try{window.__setDefN('2');$('via').value='جدت{h} لوالدت{h}';$('deadParent').value='الأم';$('year').dataset.man=''}catch(_){}
  try{state.apps=null;state.dirty=false;$('review').innerHTML=''}catch(e){}var rh=$('rollHit');if(rh)rh.textContent='';
  var ss=$('rSes');if(ss&&ss.value){var d=ss.value.split('|')[0];$('session').value=d.replace(/\d/g,function(x){return '٠١٢٣٤٥٦٧٨٩'[x]})}
@@ -2087,8 +2126,8 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  gj=function(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},sj=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
  nz=function(x){return String(x||'').replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()},
  numK=function(){return toEn($('num').value).replace(/\D/g,'')},esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
- var F=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','hfDocs','hfPages'],
-     K=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM'];
+ var F=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt','hfDocs','hfPages'],
+     K=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd'];
  function snap(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value});K.forEach(function(f){var e=$(f);if(e)o[f]=e.checked});return o}
  function load(o){try{var rv=$('review');rv.innerHTML=''}catch(_){}F.forEach(function(f){var e=$(f);if(!e)return;if(o[f]!=null)e.value=o[f];else if(window.__xnew&&window.__xnew.indexOf(f)>=0)e.value=''});K.forEach(function(f){var e=$(f);if(e)e.checked=!!o[f]});if(o.g)$('g').dataset.manual='1';try{window.__autoG()}catch(_){}
   try{window.__vis();window.__sug()}catch(_){}document.dispatchEvent(new Event('input'))}
@@ -2223,7 +2262,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   var m=/الدعوى\s*رقم\s*([0-9٠-٩]+)\s*لسنة\s*([0-9٠-٩]+)/.exec(P.join(' '));c.num=m?m[1]:'';c.year=m?m[2]:'٨٠';
   var ai=P.findIndex(function(x){return /^\s*أقام/.test(x)});var w=ai>=0?P[ai].trim().split(/\s+/)[1]:'';c.g={'المدعي':'m','المدعى':'m','المدعية':'f','المدعيان':'d','المدعيتان':'e','المدعون':'p','المدعيات':'n'}[w]||'m';
   var zi=P.findIndex(function(x){return /^\s*وذلك بزعم/.test(x)});c.requests=ai>=0&&zi>ai?P.slice(ai+1,zi).filter(function(x){return x.trim()}).join('\n'):'';c.zaem=zi>=0?P[zi].replace(/^\s*وذلك بزعم من (القول )?أن(هما|هن|ها|هم|ه)?\s*/,''):'';
-  var ri=P.findIndex(function(x){return /^\s*وقد جرى (تحضير|نظر)/.test(x)});c.report=ri>=0?(P[ri+1]||'').trim():'';
+  var ri=P.findIndex(function(x){return /^\s*وقد جرى (تحضير|نظر)/.test(x)});c.report=ri>=0&&/^\s*\(/.test(P[ri+1]||'')?P[ri+1].trim():'';
   var rp=P.find(function(x){return /^ولما كان ذلك وكان الثابت من الا?أ?وراق – كتاب [^-]+ - /.test(x)});if(rp)c.reply=rp.replace(/^ولما كان ذلك وكان الثابت من الا?أ?وراق – كتاب [^-]+ - /,'').replace(/\s*\.$/,'');
   var bi=P.findIndex(function(x){return /^\s*بن\S*ا\S*ء عليه/.test(x)}),HD=[[/توقيع|ببطلان/,'بطلان'],[/سند الوكالة/,'وكالة'],[/غير ذ[ىي] صفة/,'صفة'],[/سابقة الفصل/,'سابقة فصل'],[/تعليقي/,'تعليقى'],[/٧ لسنة ٢٠٠٠|7 لسنة 2000/,'لجنة'],[/ولائي/,'ولائى'],[/الميعاد/,'ميعاد'],[/المصلحة/,'مصلحة'],[/نتفاء/,'انتفاء'],[/رفض/,'رفض']],defs=[];
   if(bi>=0)P.slice(bi+1,bi+9).forEach(function(l){for(var k=0;k<HD.length;k++)if(HD[k][0].test(l)){if(defs.indexOf(HD[k][1])<0)defs.push(HD[k][1]);break}});
@@ -2448,7 +2487,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  mv(0,[$('rollc'),$('petSec')]);var g1=grid(0);
  mv(0,['type','num','year','session'].map(lab),g1);var mj=lab('mahjouza');if(mj){mj.style.cssText='grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-direction:row';}mv(0,[$('sugBox'),mj,$('fathBox'),lab('roll'),lab('g'),$('plHonBox'),$('plTailBox'),lab('defN'),lab('defLabel'),lab('names'),$('prisonerBox'),lab('defName'),$('rollHit')],g1);
  /* ٢ */
- var g2=grid(1);mv(1,[lab('requests'),lab('zaem'),$('zaemReset')&&$('zaemReset').closest('.row')],g2);
+ var g2=grid(1);mv(1,[lab('requests'),lab('zaem'),$('zaemReset')&&$('zaemReset').closest('.row'),$('refCard')],g2);
  mv(1,[oldCase.querySelector('.checks')]);var g2b=grid(1);mv(1,[$('adBox'),$('ahfBox'),$('ahfBox2'),$('crimBox'),$('momAcqBox'),$('viaBox'),$('birthBox')],g2b);
  /* ٣ */
  var g3=grid(2);mv(2,[lab('reply'),$('agDrop'),$('cleanR')&&$('cleanR').closest('.row'),$('mfCard')],g3);

@@ -199,6 +199,8 @@ function fill(x,c,ps,cl){var r=scan(x),P=r.P,pc=pieces(ps);NOTE=[];
  if(r.pi>=0&&c.names){var nm=(c.hon?c.hon+' / ':E.G&&E.G.hon?E.G.hon[E.gi(c.g)]:'')+c.names,pp=P[r.pi].x,m=/^(.*?(?:المقامة|المقدمة|مقامة|مقدمة|المرفوعة|المقامه|المقدمه|مقامه|مقدمه|المرفوعه|مدع\S*)\s*(?:من)?\s*[:：]?\s*)(\S[\s\S]*)?$/.exec(P[r.pi].t);
   if(m&&m[2]&&m[2].trim().length>2)rep[r.pi]=repl(pp,new RegExp(rxEsc(m[2].trim())+'\\s*$'),nm);
   else{var q=r.pi+1;while(q<P.length&&!nonE(P[q]))q++;if(q<P.length&&(r.fi<0||q<r.fi)&&P[q].t.trim().length<160)rep[q]=repl(P[q].x,new RegExp(rxEsc(P[q].t.trim())),nm)}}
+ /* ٣٫٥٠: «رول (   )» في رأس القالب ياخد رقم الرول (ولو القالب المرفوع فيه رقم قديم يتبدّل) */
+ for(var rk=0;rk<r.fi;rk++)if(rep[rk]==null&&/رول\s*\(\s*[\d٠-٩]*\s*\)/.test(P[rk].t))rep[rk]=repl(rules(P[rk].x,cx,src),/(?<=رول\s*)\(\s*[\d٠-٩]*\s*\)/,'( '+(toAr(String(c.roll||'').trim())||'          ')+' )');
  /* ٣٫١٤: «( مدع )» في الرأس تبقى مدعية/مدعيان/مدعون */
  for(var hk=0;hk<r.fi;hk++)if(rep[hk]==null&&/^\(?\s*مدع\s*\)?$/.test(P[hk].n))rep[hk]=repl(P[hk].x,/م\u0640*د\u0640*ع/,['مدع','مدعية','مدعيان','مدعون','مدعيتان','مدعيات'][E.gi(c.g)]);
  if(r.si>=0&&String(c.session||'').trim())rep[r.si]=repl(P[r.si].x,DT.test(P[r.si].t)?DT:DT2,toAr(String(c.session).trim()));

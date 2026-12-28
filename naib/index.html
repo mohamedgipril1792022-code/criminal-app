@@ -341,7 +341,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨٧ · ٢٨-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨٨ · ٢٨-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -516,8 +516,9 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 <div class="row" style="margin-top:6px;align-items:center"><label>الجلسة<select id="prSes"></select></label>
 <label>النوع<select id="prKind"><option value="all">المتنوع والتسجيل</option><option value="mt">المتنوع بس</option><option value="reg">التسجيل بس</option></select></label>
 <button class="btn" id="prDir" type="button">📂 من فولدر الجلسة</button>
+<button class="btn sec" id="prAny" type="button">📁 جلسة تانية من اللاب</button>
 <label class="btn sec" style="cursor:pointer">أو اختار الملفات<input type="file" id="prF" accept=".docx" multiple hidden></label></div>
-<div class="note" id="prMsg">«من فولدر الجلسة» بيقرا الملفات من فولدر الجلسة (المتنوع والتسجيل حسب «النوع») جوه المجلد اللى اخترته للحفظ. لو المذكرة ليها أكتر من نسخة، زى (٢)، بتدخل أحدث واحدة اتعدّلت بس. ملفات .doc القديمة مش بتدخل (احفظها docx).</div></details></section>
+<div class="note" id="prMsg">«من فولدر الجلسة» بيقرا الملفات من فولدر الجلسة (المتنوع والتسجيل حسب «النوع») جوه المجلد اللى اخترته للحفظ. لو المذكرة ليها أكتر من نسخة، زى (٢)، بتدخل أحدث واحدة اتعدّلت بس. ملفات .doc القديمة مش بتدخل (احفظها docx).<br>«جلسة تانية من اللاب»: أى فولدر عندك حتى لو جلسته مش فى الرول — بتختار اللى يتطبع وترتيبه.</div><div id="prPick"></div><div id="prList"></div></details></section>
 <section class="card" id="bkc"><details><summary><h2 style="display:inline">💾 نسخة احتياطية</h2> <span class="note" id="bkN"></span></summary>
 <p class="note">بتحفظ: المسودات، المذكرات المحفوظة، النصوص الأساسية 📌، القوالب وملفاتها، الأنواع المضافة، شرح الدعوى، القواعد المتعلّمة، الأحكام المضافة، الرول — فى فولدر «نسخ احتياطية - نائب الدولة» جوه مجلد الحفظ. البرنامج بيعمل نسخة لوحده كل يوم، وبعد أى تعديل فى 📌 أو الأنواع أو شرح الدعوى، وبيحتفظ بآخر ١٥ نسخة.</p>
 <div class="row"><button class="btn" id="bkSave" type="button">💾 احفظ نسخة احتياطية دلوقتى</button><label class="btn sec" style="cursor:pointer">↩ استرجاع من نسخة<input type="file" id="bkF" accept=".json" hidden></label></div></details></section>
@@ -1955,8 +1956,8 @@ function info(){var el=$('fdi');if(!el)return;var p=localStorage.getItem(DK);
  if(dskOk()){el.textContent=p?('المذكرات بتتحفظ في: '+p):'مفيش مجلد — اضغط «اختيار مجلد» (المذكرة دلوقتى هتنزل في التنزيلات)';return}
  hGet().then(function(h){el.textContent=h?('المذكرات بتتحفظ في: '+h.name):(window.showDirectoryPicker?'مفيش مجلد — المذكرة هتنزل في التنزيلات':'اختيار مجلد بيشتغل في «نائب الدولة» المتثبت على الكمبيوتر بس — هنا المذكرة هتنزل في التنزيلات')})}
 /* شاشة اختيار المجلد */
-async function pick(){var box=$('fdPick');if(box){box.remove()}box=document.createElement('div');box.id='fdPick';box.style.cssText='margin-top:6px;padding:8px;border:2px solid #2a6;border-radius:8px;background:#f4fff6;font-size:13px';$('fdi').insertAdjacentElement('afterend',box);
- var cur=localStorage.getItem(DK)||'';if(!cur){try{cur=(await DSK.fs.exists(DEF_DIR))?DEF_DIR:''}catch(e){}}if(!cur){try{cur=await DSK.os.homedir()}catch(e){cur=SEP==='\\'?'C:\\':'/'}}
+async function pick(o){o=o||{};var box=$('fdPick');if(box){box.remove()}box=document.createElement('div');box.id='fdPick';box.style.cssText='margin-top:6px;padding:8px;border:2px solid #2a6;border-radius:8px;background:#f4fff6;font-size:13px';(o.at||$('fdi')).insertAdjacentElement('afterend',box);
+ var cur=o.start||localStorage.getItem(DK)||'';if(!cur){try{cur=(await DSK.fs.exists(DEF_DIR))?DEF_DIR:''}catch(e){}}if(!cur){try{cur=await DSK.os.homedir()}catch(e){cur=SEP==='\\'?'C:\\':'/'}}
  async function drives(){var L=[];if(SEP!=='\\')return L;for(var c of 'CDEFGHIJ'){try{if(await DSK.fs.exists(c+':\\'))L.push(c+':\\')}catch(e){}}return L}
  async function show(p){box.innerHTML='';cur=p;var top=document.createElement('div');top.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';
   var inp=document.createElement('input');inp.value=p;inp.dir='ltr';inp.style.cssText='flex:1;min-width:220px';inp.onkeydown=function(e){if(e.key==='Enter')go(inp.value.trim())};
@@ -1970,8 +1971,8 @@ async function pick(){var box=$('fdPick');if(box){box.remove()}box=document.crea
   catch(e){ls.textContent='⚠ مش قادر أفتح الفولدر ده: '+String(e.message||e).split(':')[0]}
   var nw=document.createElement('div');nw.style.cssText='display:flex;gap:6px;margin-top:6px';var ni=document.createElement('input');ni.placeholder='اسم فولدر جديد جوه ده';ni.style.flex='1';
   var bN=document.createElement('button');bN.type='button';bN.className='btn sec';bN.textContent='➕ فولدر جديد';bN.onclick=async function(){var n=ni.value.trim().replace(/[\\\/:*?"<>|]/g,'');if(!n)return;try{await DSK.fs.mkdir(pj(p,n),{recursive:true});go(pj(p,n))}catch(e){alert('مقدرتش أعمل الفولدر: '+e.message)}};nw.append(ni,bN);box.appendChild(nw);
-  var bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;margin-top:8px';var ok=document.createElement('button');ok.type='button';ok.className='btn';ok.textContent='✔ احفظ المذكرات هنا';
-  ok.onclick=function(){localStorage.setItem(DK,cur);box.remove();info()};var cx=document.createElement('button');cx.type='button';cx.className='btn sec';cx.textContent='إلغاء';cx.onclick=function(){box.remove()};bar.append(ok,cx);box.appendChild(bar)}
+  var bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;margin-top:8px';var ok=document.createElement('button');ok.type='button';ok.className='btn';ok.textContent=o.ok||'✔ احفظ المذكرات هنا';
+  ok.onclick=function(){if(o.cb){box.remove();o.cb(new DirH(cur));return}localStorage.setItem(DK,cur);box.remove();info()};var cx=document.createElement('button');cx.type='button';cx.className='btn sec';cx.textContent='إلغاء';cx.onclick=function(){box.remove();if(o.cb)o.cb(null)};bar.append(ok,cx);box.appendChild(bar)}
  async function go(p){if(!p)return;try{var s=await DSK.fs.stat(p);if(!s.isDirectory)throw new Error('ENOTDIR')}catch(e){alert('الفولدر ده مش موجود: '+p);return}show(p)}
  show(cur)}
 async function noFolderHere(){var d=null;try{d=window.claude&&claude.use?await claude.use('desktop'):null}catch(e){}var st='unavailable';try{st=d&&d.install?await d.install.state():'unavailable'}catch(e){}
@@ -1984,6 +1985,12 @@ $('fdb').onclick=async function(){await Promise.race([dskReady,new Promise(funct
  noFolderHere()};
 $('fdx').onclick=async function(){localStorage.removeItem(DK);await hSet(null);var b=$('fdPick');if(b)b.remove();info()};
 window.__root=function(){return anyDir(true)};
+/* ٣٫٨٨: اختيار أى فولدر من اللاب من غير ما يغيّر مجلد الحفظ */
+window.__pickAny=async function(at){await Promise.race([dskReady,new Promise(function(r){setTimeout(r,1500)})]);
+ if(dskOk()){if(!(await dskPerm(true)))throw Error('لازم توافق على «الوصول الكامل» عشان البرنامج يفتح فولدرات اللاب');var st=localStorage.getItem('naib_prany')||'';try{if(st&&!(await DSK.fs.exists(st)))st=''}catch(_){st=''}
+  return new Promise(function(res){pick({at:at,start:st,ok:'✔ الفولدر ده فيه الجلسة',cb:function(d){if(d)try{localStorage.setItem('naib_prany',d._p)}catch(_){}res(d)}})})}
+ if(window.showDirectoryPicker){try{return await window.showDirectoryPicker({mode:'readwrite',id:'naibpr'})}catch(e){if(e&&e.name==='AbortError')return null}}
+ return undefined};
 window.__saveBlob=async function(blob,name,pin){ /* ٣٫٦٧: pin = بيانات المذكرة وقت الضغط، عشان الشاشة بتتمسح قبل ما الحافظة تتحفظ */var h=await anyDir(true);if(!h)return false;try{
  var dir=h,shown=h.name;var rtw='';if(localStorage.getItem('naib_sesdir')==='1'||(localStorage.getItem('naib_sesauto')!=='0'&&window.__sesAuto(h))){try{var r=await window.__sesDir(h,false,pin);if(r){dir=r.dir;shown=r.path}else rtw='خانة «الجلسة» فاضية أو تاريخها مش مفهوم'}catch(x){rtw=String(x&&x.message||x||'تعذّر عمل فولدر الجلسة')}}
  if(rtw)setTimeout(function(){try{window.__saveWarn&&window.__saveWarn('⚠ «'+name+'» اتحفظت فى أصل فولدر «'+h.name+'» مش فى فولدر الجلسة، لأن '+rtw+'. اكتب تاريخ الجلسة (٦/٢/٢٠٢٧) واحفظ تانى.')}catch(_){}},300);
@@ -2312,11 +2319,11 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
     if(!o){G[k]={f:f,n:n};return}var t=(f.lastModified||0)-(o.f.lastModified||0);if(t>0||(t===0&&n>o.n)){skip.push(o.f.name);G[k]={f:f,n:n}}else skip.push(f.name)});for(var k in G)out.push(G[k].f);return {files:out,skip:skip}}
  function fnum(n){var m=/_([0-9٠-٩]+)_/.exec(n)||/([0-9٠-٩]{3,6})/.exec(n);return m?toEn(m[1]):''}
  var W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
- async function merge(files,ses){var om=order(ses);
-  files=files.filter(function(f){return /\.docx$/i.test(f.name)&&!/^~\$/.test(f.name)&&!/^مطبوع/.test(f.name)&&/^(مذكرة|حافظة)/.test(f.name)});
+ async function merge(files,ses,raw){var om=order(ses);
+  if(!raw)files=files.filter(function(f){return /\.docx$/i.test(f.name)&&!/^~\$/.test(f.name)&&!/^مطبوع/.test(f.name)&&/^(مذكرة|حافظة)/.test(f.name)});
   if(!files.length)throw new Error('مفيش ملفات مذكرات أو حوافظ docx');
-  var nw=newest(files);files=nw.files;var pos=function(f){var n=fnum(f.name),k=f.__kind,v=k?om[(k==='reg'?'r':'m')+n]:om[n];if(v==null)v=om[n];return v!=null?v:(k==='reg'?25e4:15e4)+(+n||0)/1e6};
-  files.sort(function(a,b){var oa=pos(a),ob=pos(b);if(oa!==ob)return oa-ob;return (/^حافظة/.test(a.name)?1:0)-(/^حافظة/.test(b.name)?1:0)});
+  var nw=raw?{skip:[]}:newest(files);if(!raw)files=nw.files;var pos=function(f){var n=fnum(f.name),k=f.__kind,v=k?om[(k==='reg'?'r':'m')+n]:om[n];if(v==null)v=om[n];return v!=null?v:(k==='reg'?25e4:15e4)+(+n||0)/1e6};
+  if(!raw)files.sort(function(a,b){var oa=pos(a),ob=pos(b);if(oa!==ob)return oa-ob;return (/^حافظة/.test(a.name)?1:0)-(/^حافظة/.test(b.name)?1:0)});
   var base=await JSZip.loadAsync(files[0]),ct=await base.file('[Content_Types].xml').async('string'),rels=await base.file('word/_rels/document.xml.rels').async('string'),sty=await base.file('word/styles.xml').async('string');
   var haveSty={};sty.replace(/w:styleId="([^"]+)"/g,function(m,id){haveSty[id]=1});
   ct=ct.replace('</Types>','<Override PartName="/word/hdrNone.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/ftrNone.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>');
@@ -2351,6 +2358,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   var bx=await base.file('word/document.xml').async('string'),q0=bx.indexOf('>',bx.indexOf('<w:body'))+1,q1=bx.lastIndexOf('</w:body>');
   base.file('word/document.xml',bx.slice(0,q0)+body+lastSect+bx.slice(q1));base.file('[Content_Types].xml',ct);base.file('word/_rels/document.xml.rels',rels);base.file('word/styles.xml',sty);
   return {blob:await base.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),n:files.length,skip:nw.skip,om:om,names:files.map(function(f){return f.name})}}
+ window.__pr={merge:merge,order:order,newest:newest,fnum:fnum,dk:dk};
  async function run(files,kind){var ses=$('prSes').value;$('prMsg').textContent='بيجمّع '+toAr(files.length)+' ملف…';
   try{var r=await merge(files,ses),k2=kind;
    if(!k2){var rg=0,mt=0;r.names.forEach(function(n){var u=fnum(n);if(r.om['m'+u]!=null)mt++;else if(r.om['r'+u]!=null)rg++;else mt++});k2=rg&&mt?'all':rg?'reg':'mt'}

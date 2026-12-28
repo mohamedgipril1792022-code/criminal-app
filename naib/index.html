@@ -341,7 +341,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨٣ · ٢٨-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨٤ · ٢٨-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1442,7 +1442,12 @@ function reqList(t){t=String(t||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\
   var cont=G.length&&/(مقيد|مقيده|مستانف|مستانفه|مستئنف|استئناف|استيناف|استناف|معارضه|طعن|نقض|اعتبار|تظلم|برقم|بالرقم|تحت رقم)\s*(برقم|رقم|بالرقم)?\s*$/.test(tail)&&!/(قضيه|محضر|جنايه|جنحه|دعوي|قضيتين|محضرين)\s*(رقم|برقم)?\s*$/.test(tail);
   if(cont)G[G.length-1].push(k);else G.push([k])}
  return G}
-function reqSet(t){return reqList(t).length}
+/* ٣٫٨٤: نفس الرقم فى بندين مختلفين من نفس القائمة المرقمة = قضيتين، مع تنبيه لمراجعة العريضة */
+function reqDup(t){var o=[],run={},last=0;String(t||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u061c]/g,'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-1776}).split('\n').forEach(function(l){
+  var m=/^\s*\(?\s*(\d{1,2})\s*[-–—.)\/]\s*(?!\d)(.*)$/.exec(l);if(!m)return;var n=+m[1],k=/(\d+)\s*(?:لسن[ةه]|لعام|سن[ةه])\s*((?:19|20)\d\d)/.exec(m[2]);if(n<=last)run={};last=n;if(!k)return;
+  var q=(+k[1])+'/'+k[2];if(run[q])o.push({no:+k[1],y:k[2],a:run[q],b:n});else run[q]=n});return o}
+window.__regDup=reqDup;
+function reqSet(t){return reqList(t).length+reqDup(t).length}
 function N(c){if(window.__regNForce)return window.__regNForce;var f=+(c&&c.regN||0);if(f>=1&&f<=3)return f;var cs=casesOf(c);if(cs.length)return cs.length;var r=reqSet(c.requests);if(r)return r;var t=norm(c.requests);return /القضايا/.test(t)?3:/القضيتين/.test(t)?2:1}
 var nG=function(n){return n===1?'القضية المبينة بعريضة دعوا{h}':n===2?'القضيتين المبينتين بعريضة دعوا{h}':'القضايا المبينة بعريضة دعوا{h}'};
 var nGd=function(n){return n===1?'القضية المبينة بعريضة الدعوى':n===2?'القضيتين المبينتين بعريضة الدعوى':'القضايا المبينة بعريضة الدعوى'};
@@ -2012,10 +2017,12 @@ function cleanLens(t){t=t.replace(/[​-‏‪-‮⁦-⁩­﻿]/g,'').replace(/�
 function normDates(t){return t.replace(/(^|[^٠-٩])([٠-٩]{4})\s*([\/\-.–])\s*([٠-٩]{1,2})\s*\3\s*([٠-٩]{1,2})(?![٠-٩])/g,function(m,a,y,sp,mo,d){var M=+toEn(mo),D=+toEn(d);return M>=1&&M<=12&&D>=1&&D<=31?a+d+'/'+mo+'/'+y:m})}
 var FK='naib_fixes',fixes=[];try{fixes=JSON.parse(localStorage.getItem(FK)||'[]')}catch(e){}if(!Array.isArray(fixes))fixes=[];
 var svF=function(){try{localStorage.setItem(FK,JSON.stringify(fixes))}catch(e){}},escRe=function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')},WB='[\\u0600-\\u06FFA-Za-z0-9]';
-function applyFixes(t){if(!fixes.length)return t;fixes.slice().sort(function(x,y){return y.a.length-x.a.length}).forEach(function(f){t=t.replace(new RegExp('(?<!'+WB+')'+escRe(f.a)+'(?!'+WB+')','g'),f.b)});return t}
-window.__smart=function(t){return applyFixes(normDates(toAr(cleanLens(t))))};
+function applyFixes(t){if(!fixes.length)return t;fixes.filter(function(f){return !/[0-9٠-٩]/.test(f.a+f.b)}).slice().sort(function(x,y){return y.a.length-x.a.length}).forEach(function(f){t=t.replace(new RegExp('(?<!'+WB+')'+escRe(f.a)+'(?!'+WB+')','g'),f.b)});return t}
+window.__smart=function(t){return applyFixes(normDates(toAr(cleanLens(t))).replace(/([٠-٩])(لسن[ةه])/g,'$1 $2').replace(/(لسن[ةه])([٠-٩])/g,'$1 $2'))};
+/* ٣٫٨٤: الرقم الإنجليزى اللى بيتكتب بالكيبورد بيتحول عربى وإنت بتكتب */
+document.addEventListener('input',function(e){var el=e.target;if(!el||el.tagName!=='TEXTAREA'||e.isComposing||/^(rBulk|rText)$/.test(el.id)||!/[0-9]/.test(el.value))return;var a=el.selectionStart,b=el.selectionEnd;el.value=toAr(el.value);if(document.activeElement===el)try{el.setSelectionRange(a,b)}catch(_){}},true);
 function lev(a,b){var m=a.length,n=b.length,p=[],i,j;for(j=0;j<=n;j++)p.push(j);for(i=1;i<=m;i++){var c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
-function addFix(a,b){if(!a||a===b||/^[\d٠-٩]{1,4}$/.test(a.trim())||/^[\d٠-٩]{1,4}$/.test(b.trim()))return false;fixes=fixes.filter(function(f){return !(f.a===b&&f.b===a)});var e=fixes.filter(function(f){return f.a===a})[0];if(e){if(e.b===b)return false;e.b=b}else fixes.push({a:a,b:b});svF();return true}
+function addFix(a,b){if(!a||a===b||/[0-9٠-٩]/.test(a+b)||/^[\d٠-٩]{1,4}$/.test(a.trim())||/^[\d٠-٩]{1,4}$/.test(b.trim()))return false;fixes=fixes.filter(function(f){return !(f.a===b&&f.b===a)});var e=fixes.filter(function(f){return f.a===a})[0];if(e){if(e.b===b)return false;e.b=b}else fixes.push({a:a,b:b});svF();return true}
 function learn(el){if(el._snap==null)return;var a=el._snap,b=el.value;el._snap=b;if(a===b)return;var A=a.match(/\S+\s*/g)||[],B=b.match(/\S+\s*/g)||[],n=A.length,m=B.length;if(!n||!m||n*m>4e6)return;
  var L=[],i,j;for(i=0;i<=n;i++)L.push(new Uint16Array(m+1));for(i=n-1;i>=0;i--)for(j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
  i=0;j=0;var got=0;while(i<n||j<m){if(i<n&&j<m&&A[i]===B[j]){i++;j++;continue}var si=i,sj=j;while((i<n||j<m)&&!(i<n&&j<m&&A[i]===B[j])){if(j>=m||(i<n&&L[i+1][j]>=L[i][j+1]))i++;else j++}
@@ -2488,7 +2495,8 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  function note(){var c=window.__ctx(),n=window.__regCount(c),t=ENG.TYPES[c.type]||{},a=cnt(get());
   var rq=window.__regReqCount?window.__regReqCount(c.requests):1,man=$('regN')&&$('regN').value!=='auto',warn=!a&&!rq;
   $('rcNote').style.color=warn?'#c0392b':'';$('rcNote').style.fontWeight=warn?'bold':'';
-  $('rcNote').textContent=(warn?'⚠ مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى الخانة اللى تحت · ':'')+(a||warn?'':man?'':'(مكتبتش قضايا — العدد من الطلبات) ')+(man?'(العدد اخترته بإيدك) ':'')+(window.__nBadge?(window.__nBadge(n,man,warn),''):'← '+(n===1?'قضية':n===2?'قضيتين':'قضايا'))+(t.rk==='ad'?' · لو القضايا مكتوبة فى الطلبات التطبيق هيقول «المبينة بعريضة دعواه»':' · القضية اللى ليها تصرف بيتكتب تحتها رد الاعتبار');
+  var dp=man||a||!window.__regDup?[]:window.__regDup(c.requests);if(dp.length){$('rcNote').style.color='#b45309';$('rcNote').style.fontWeight='bold'}
+  $('rcNote').textContent=dp.map(function(x){return '⚠ القضية '+ENG.toAr(x.no)+' لسنة '+ENG.toAr(x.y)+' مكررة فى البندين '+ENG.toAr(x.a)+' و'+ENG.toAr(x.b)+' — راجع العريضة · '}).join('')+(warn?'⚠ مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى الخانة اللى تحت · ':'')+(a||warn?'':man?'':'(مكتبتش قضايا — العدد من الطلبات) ')+(man?'(العدد اخترته بإيدك) ':'')+(window.__nBadge?(window.__nBadge(n,man,warn),''):'← '+(n===1?'قضية':n===2?'قضيتين':'قضايا'))+(t.rk==='ad'?' · لو القضايا مكتوبة فى الطلبات التطبيق هيقول «المبينة بعريضة دعواه»':' · القضية اللى ليها تصرف بيتكتب تحتها رد الاعتبار');
   if(n!==zN){zN=n;var z=$('zaem');if(z&&isReg(c.type)){try{var old=z.dataset.auto==='1';
     /* ٣٫٣٢: شرح الدعوى لو لسه زى النص الجاهز (لقضية/قضيتين/قضايا) بيتغير مع العدد حتى بعد فتح البرنامج من جديد */
     for(var q=1;q<=3&&!old&&z.value.trim();q++){window.__regNForce=q;old=z.value.trim()===String(window.__zaemDef(c.type)).trim()}window.__regNForce=0;

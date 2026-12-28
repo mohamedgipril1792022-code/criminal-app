@@ -173,8 +173,8 @@ function gTok(k,c){var g=grp(c),x=k.slice(-1),a=g[x];
  if(D.some(function(d){return !d}))return w;return u.length===1?w+' بتاريخ '+u[0]:w+(n===1?' بتاريخي ':' بتواريخ ')+D.join(' و ')+' على التوالي'}
 /* فقرة تبدأ بـ {?S} تتكتب بس لو فيه قضايا من النوع ده */
 function condA(A,c){if(!A.some(function(p){return /^\s*\{\?/.test(ptx(p))}))return A;var g=grp(c);return A.filter(function(p){var m=/^\s*\{\?([A-Z])\}/.exec(ptx(p));return !m||g[m[1]].length})}
-function toks2(p,c,cx){var t=ptx(p),ed=[],m,re=/\{(CASES|h|q|qh|ms|t|S2|LS2|\?[SOJGC]|R[SJGC]|q[SJG]|LO|NO|DEC|THS)\}/g,n=cx.n>0?cx.n:0;
- while((m=re.exec(t)))ed.push([m.index,m.index+m[0].length,m[1]==='CASES'?casesTxt(c):/^(?:\?|R|q[SJG]|LO|NO|DEC|THS)/.test(m[1])?gTok(m[1],c):m[1]==='S2'?s2(c):m[1]==='LS2'?s2(c).replace(/^ال/,'لل').replace(/^(?!لل)/,'ل'):m[1]==='h'?HS[cx.g]:m[1]==='t'?(cx.g===1||cx.g>3?'ت':''):m[1]==='q'?['ها','هما','ها'][n]:m[1]==='ms'?['المسجلة','المسجلتين','المسجلة'][n]:['هي','هما','هي'][n]]);return editP(p,ed)}
+function toks2(p,c,cx){var t=ptx(p),ed=[],m,re=/\{(_|CASES|h|q|qh|ms|t|S2|LS2|\?[SOJGC]|R[SJGC]|q[SJG]|LO|NO|DEC|THS)\}/g,n=cx.n>0?cx.n:0;
+ while((m=re.exec(t)))ed.push([m.index,m.index+m[0].length,m[1]==='_'?'':m[1]==='CASES'?casesTxt(c):/^(?:\?|R|q[SJG]|LO|NO|DEC|THS)/.test(m[1])?gTok(m[1],c):m[1]==='S2'?s2(c):m[1]==='LS2'?s2(c).replace(/^ال/,'لل').replace(/^(?!لل)/,'ل'):m[1]==='h'?HS[cx.g]:m[1]==='t'?(cx.g===1||cx.g>3?'ت':''):m[1]==='q'?['ها','هما','ها'][n]:m[1]==='ms'?['المسجلة','المسجلتين','المسجلة'][n]:['هي','هما','هي'][n]]);return editP(p,ed)}
 /* دفع الزميل لكل مفتاح: اللي مكتوب للنوع ده بالذات قبل العام */
 function pickK(L,S,own,c){var b={},sc={};L.forEach(function(d,i){var kk=keyOf(d.t),f=own||!d.ty||d.ty==='*'?1:(d.ty===c.type?2:0);if(kk&&f&&(!b[kk]||f>sc[kk])){b[kk]=S[i];sc[kk]=f}});return b}
 /* الدفوع المكتوبة لنوع بعينه (d.a = بداية التطبيق): نصوص القوانين والأحكام المقتبسة ماتتلمسش */

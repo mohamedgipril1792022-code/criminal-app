@@ -1,0 +1,15 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تصوير ← اللاب</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:18px;background:#f3f1ec;color:#1f2a33;font-size:17px}h1{font-size:22px;margin:0 0 14px;color:#17496b}label{display:block;background:#17496b;color:#fff;text-align:center;padding:18px;border-radius:14px;font-size:20px;font-weight:700;margin-bottom:12px}label.g{background:#fff;color:#17496b;border:2px solid #17496b}input{position:absolute;opacity:0;width:1px;height:1px}label:focus-within{outline:3px solid #c80}#l div{background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;align-items:center;gap:10px}#l img{width:52px;height:52px;object-fit:cover;border-radius:6px}</style></head><body>
+<h1>📷 تصوير ← اللاب</h1>
+<label>📷 صوّر صفحة<input id="c" type="file" accept="image/*" capture="environment"></label>
+<label class="g">🖼 من المعرض<input id="g" type="file" accept="image/*" multiple></label>
+<div id="s" role="status"></div><div id="l"></div>
+<script>
+var Q=[],busy=false,$=function(i){return document.getElementById(i)},n=0;
+function ar(x){return String(x).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+function st(){var w=Q.length;$('s').textContent=w?'⏳ باقي '+ar(w)+' صورة':(n?'✓ وصلت كل الصور للاب ('+ar(n)+')':'')}
+function shrink(f){return new Promise(function(ok){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){try{var k=Math.min(1,3200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);ok(b||f)},'image/jpeg',.92)}catch(e){ok(f)}};i.onerror=function(){ok(null)};i.src=u})}
+function add(fs){[].forEach.call(fs,function(f){var d=document.createElement('div'),im=document.createElement('img'),t=document.createElement('span');im.alt='';im.src=URL.createObjectURL(f);t.textContent='⏳ في الانتظار';d.append(im,t);$('l').prepend(d);Q.push({f:f,t:t})});st();go()}
+async function go(){if(busy)return;busy=true;while(Q.length){var x=Q[0];if(!x.b)x.b=await shrink(x.f);if(!x.b){x.t.textContent='⚠ الملف ده مش صورة';Q.shift();continue}x.t.textContent='⏳ بتتبعت…';try{var r=await fetch('/up/@@TOKEN@@',{method:'POST',body:x.b});if(!r.ok)throw 0;x.t.textContent='✓ وصلت';n++;Q.shift()}catch(e){x.t.textContent='⚠ مش واصل للاب — بحاول تاني. اتأكد إن الموبايل على نفس الواي فاي';await new Promise(function(z){setTimeout(z,3000)})}st()}busy=false}
+['c','g'].forEach(function(i){$(i).onchange=function(){add(this.files);this.value=''}});
+</script></body></html>

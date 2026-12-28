@@ -341,7 +341,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨٨ · ٢٨-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٨٩ · ٢٨-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -2030,9 +2030,13 @@ function cleanLens(t){t=t.replace(/[​-‏‪-‮⁦-⁩­﻿]/g,'').replace(/�
  return out.join('\n')}
 function normDates(t){return t.replace(/(^|[^٠-٩])([٠-٩]{4})\s*([\/\-.–])\s*([٠-٩]{1,2})\s*\3\s*([٠-٩]{1,2})(?![٠-٩])/g,function(m,a,y,sp,mo,d){var M=+toEn(mo),D=+toEn(d);return M>=1&&M<=12&&D>=1&&D<=31?a+d+'/'+mo+'/'+y:m})}
 var FK='naib_fixes',fixes=[];try{fixes=JSON.parse(localStorage.getItem(FK)||'[]')}catch(e){}if(!Array.isArray(fixes))fixes=[];
+/* ٣٫٨٩: «بالتبعة» ← «بالتبعية» و«ذلك التكيف» ← «ذلك التكييف» فى النص وفى تصحيحاتك المتعلّمة */
+window.__typo=function(t){return String(t).replace(/(^|[^ء-ي])([وف]?بال|[وف]?ال)تبعة(?=\s+(?:ل|إل|ال[يى]\s))/g,'$1$2تبعية').replace(/(ضوء\s+ذلك\s+)التكيف(?![ء-ي])/g,'$1التكييف')};
+fixes=fixes.filter(function(f){return f&&!/تبعة/.test(f.b||'')&&!(/تكييف/.test(f.a||'')&&/تكيف/.test(f.b||''))});
+try{['naib_custom','naib_types','naib_learn','naib_lib'].forEach(function(k){var v=localStorage.getItem(k);if(!v)return;var n=window.__typo(v);if(n!==v){JSON.parse(n);localStorage.setItem(k,n)}});localStorage.setItem(FK,JSON.stringify(fixes))}catch(e){}
 var svF=function(){try{localStorage.setItem(FK,JSON.stringify(fixes))}catch(e){}},escRe=function(t){return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')},WB='[\\u0600-\\u06FFA-Za-z0-9]';
 function applyFixes(t){if(!fixes.length)return t;fixes.filter(function(f){return !/[0-9٠-٩]/.test(f.a+f.b)}).slice().sort(function(x,y){return y.a.length-x.a.length}).forEach(function(f){t=t.replace(new RegExp('(?<!'+WB+')'+escRe(f.a)+'(?!'+WB+')','g'),f.b)});return t}
-window.__smart=function(t){return applyFixes(normDates(toAr(cleanLens(t))).replace(/([٠-٩])(لسن[ةه])/g,'$1 $2').replace(/(لسن[ةه])([٠-٩])/g,'$1 $2'))};
+window.__smart=function(t){return window.__typo(applyFixes(normDates(toAr(cleanLens(t))).replace(/([٠-٩])(لسن[ةه])/g,'$1 $2').replace(/(لسن[ةه])([٠-٩])/g,'$1 $2')))};
 /* ٣٫٨٤: الرقم الإنجليزى اللى بيتكتب بالكيبورد بيتحول عربى وإنت بتكتب */
 document.addEventListener('input',function(e){var el=e.target;if(!el||el.tagName!=='TEXTAREA'||e.isComposing||/^(rBulk|rText)$/.test(el.id)||!/[0-9]/.test(el.value))return;var a=el.selectionStart,b=el.selectionEnd;el.value=toAr(el.value);if(document.activeElement===el)try{el.setSelectionRange(a,b)}catch(_){}},true);
 function lev(a,b){var m=a.length,n=b.length,p=[],i,j;for(j=0;j<=n;j++)p.push(j);for(i=1;i<=m;i++){var c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
@@ -2825,7 +2829,10 @@ function la(s){return String(s).replace(/[٠-٩]/g,function(c){return c.charCode
 function ar(n){return String(n).replace(/[0-9]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'[c]})}
 function out(y,m,d){return ar(d)+M+'/'+M+ar(m)+M+'/'+M+ar(y)}
 function ok(y,m,d){return y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&d<=31}
-function spans(t){var r=[];RB.lastIndex=0;var x;while((x=RB.exec(t))){var y=+la(x[1]),m=+la(x[2]),d=+la(x[3]);if(ok(y,m,d))r.push([x.index,x.index+x[0].length,out(y,m,d)])}
+/* ٣٫٨٩: «فى تاريخ ٢١ ٠٨/١٩٨٩م» (شرطة ناقصة من القراءة) — بعد «تاريخ/جلسة/يوم/الموافق/مواليد» بس */
+var RN=new RegExp('((?:تاريخ|جلسة|يوم|الموافق|مواليد|ميلاد[هة]ا?|بين)[^0-9٠-٩\\n]{0,12})('+D+'{1,2})(?:'+S+'('+D+'{1,2})[ \\u00a0\\u200E\\u200F]+|[ \\u00a0\\u200E\\u200F]+('+D+'{1,2})'+S+')('+D+'{4})(?![0-9٠-٩]|'+S+'[0-9٠-٩])','g');
+function spans(t){var r=[];RN.lastIndex=0;var z;while((z=RN.exec(t))){var zd=+la(z[2]),zm=+la(z[3]||z[4]),zy=+la(z[5]);if(ok(zy,zm,zd))r.push([z.index+z[1].length,z.index+z[0].length,out(zy,zm,zd)])}
+ RB.lastIndex=0;var x;while((x=RB.exec(t))){var y=+la(x[1]),m=+la(x[2]),d=+la(x[3]);if(ok(y,m,d)&&!r.some(function(q){return x.index<q[1]&&x.index+x[0].length>q[0]}))r.push([x.index,x.index+x[0].length,out(y,m,d)])}
  RA.lastIndex=0;while((x=RA.exec(t))){var a=+la(x[1]),b=+la(x[2]),ys=la(x[3]),y=ys.length===2?(+ys<=50?2000+ +ys:1900+ +ys):+ys,d=a,m=b;if(m>12&&d<=12){d=b;m=a}
   if(!ok(y,m,d))continue;var s=x.index,e=s+x[0].length;if(r.some(function(q){return s<q[1]&&e>q[0]}))continue;r.push([s,e,out(y,m,d)])}
  return r.sort(function(p,q){return p[0]-q[0]})}
@@ -2841,7 +2848,7 @@ window.__dates={fmt:fmt,fixXml:fixXml};
 var G=JSZip.prototype.generateAsync;
 JSZip.prototype.generateAsync=function(){var z=this,a=arguments,f=z.file('word/document.xml');
  if(!f)return G.apply(z,a);
- return f.async('string').then(function(x){try{var y=fixXml(x);if(y!==x)z.file('word/document.xml',y)}catch(e){console.warn('٣٫٢٣ تواريخ',e)}return w2007(z)}).then(function(){return G.apply(z,a)})};
+ return f.async('string').then(function(x){try{var y=fixXml(window.__typo?window.__typo(x):x);if(y!==x)z.file('word/document.xml',y)}catch(e){console.warn('٣٫٢٣ تواريخ',e)}return w2007(z)}).then(function(){return G.apply(z,a)})};
 /* ٣٫٧٥: ملف يفتح على أوفيس ٢٠٠٧ — من غير إضافات النسخ الأحدث، ومن غير مجلدات فاضية جوه الملف، وترتيب الأجزاء زى الوورد */
 function clean07(x){return x.replace(/<(wp14:sizeRel[HV])(?:\s[^>]*)?>[\s\S]*?<\/\1>/g,'').replace(/\s+mc:Ignorable="[^"]*"/g,'').replace(/<a:extLst>[\s\S]*?<\/a:extLst>/g,'').replace(/<(w1[4-6]\w*:\w+)(?:\s[^>]*)?\/>/g,'').replace(/\s+(?:w1[4-6]\w*|wp14):\w+="[^"]*"/g,'').replace(/\s+xmlns:(?:cx\d?|aink|am3d|oel|w1[4-6]\w*|wp14|wpc|wpg|wpi|wps|mc)="[^"]*"/g,'')}
 function w2007(z){var K=Object.keys(z.files).filter(function(k){return !z.files[k].dir&&/^word\/[^\/]+\.xml$/.test(k)});

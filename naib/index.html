@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫١ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫٢ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1921,6 +1921,9 @@ $('rSes').onchange=function(){sj('naib_rollses',this.value);sesFill();show()};$(
 var add=function(){var v=toEn($('rEnd').value).replace(/\D/g,'');if(!v)return;if(RE.indexOf(v)<0)RE.push(v);sj('naib_rollends',RE);$('rEnd').value='';chips();show()};
 $('rAdd').onclick=add;$('rEnd').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();add()}};
 $('rNx').onclick=function(){var L=all().filter(function(c){return !isDone(c)});if(!L.length){alert('اكتملت قضايا الجلسة ✓');return}pick(L[0])};
+/* ٤٫٢: الدعوى التالية فى نفس الجلسة: اللى بعد الحالية بترتيب الرول، وبعدها اللى فات قبلها */
+window.__rollNext=function(num,year){num=toEn(num).replace(/\D/g,'');year=toEn(year).replace(/\D/g,'');var cur=RO.rows.filter(function(x){return x.num===num&&x.year===year&&TABR(x)});cur=cur.filter(inSes)[0]||cur[0];if(!cur)return null;
+ var L=RO.rows.filter(function(x){return match(x)&&TABR(x)&&x.date===cur.date&&x.sec===cur.sec}),i=L.indexOf(cur),U=L.slice(i+1).concat(L.slice(0,Math.max(i,0))).filter(function(x){return x!==cur&&!isDone(x)});return {next:U[0]||null,left:U.length,date:cur.date,pick:pick}};
 window.__rollFind=function(){var n=toEn($('num').value).replace(/\D/g,'');if(!n)return false;var yr=toEn($('year').value).replace(/\D/g,''),man=$('year').dataset.man==='1'&&yr,H=RO.rows.filter(function(x){return x.num===n}),S=H.filter(function(x){return x.year===yr}),oth=null;
  /* ٣٫٣٩: السنة اللى كتبتها بإيدك مابتتغيرش */
  var P=S.length?S:(man?[]:H),c=P.filter(inSes)[0]||P[0];if(!c&&man&&H.length)oth=H[0];

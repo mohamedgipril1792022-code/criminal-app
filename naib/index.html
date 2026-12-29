@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫٣ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫٤ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -372,7 +372,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 <section class="card">
 <h2>بيانات الدعوى</h2>
 <div class="grid">
-<label>نوع المذكرة<select id="type"></select></label>
+<label>نوع المذكرة<select id="type"></select></label><button type="button" class="btn sec" id="twB" aria-pressed="false" hidden style="white-space:nowrap">＋ تعويض</button><small id="twN" class="note" hidden style="font-weight:700"></small><input type="checkbox" id="tawid" style="display:none">
 <div class="wide" id="sugBox" style="grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b>نص المذكرة:</b><button type="button" class="btn">مذكرتى</button><button type="button" class="btn sec">المقترحة من الأحكام</button><small style="color:#a04a00;flex-basis:100%"></small><input type="checkbox" id="sugM" style="display:none"></div>
 <label>رقم الدعوى<input id="num" inputmode="numeric"></label>
 <label>السنة القضائية<input id="year" value="٨٠"></label>
@@ -1272,8 +1272,29 @@ var ENG = (function () {
   }
   setTimeout(function () { ENG.refFirst = refFirst; ENG.refText = refText; ENG.refKind = refKind; }, 0);
 
+  /* ٤٫٤: طلب التعويض مع أى نوع تسجيل — قسم مستقل بعد الدفوع (زر «تعويض» جنب النوع) */
+  var TAW = ['حيث تنص المادة (١٦٣) من القانون المدنى على أن :-', '" كل خطأ سبب ضرراً للغير يلزم من ارتكبه بالتعويض "', '',
+    'وقد استقر قضاء المحكمة الإدارية العليا على أن :-', '" قضاء هذه المحكمة جرى على أن مناط مسئولية الإدارة عن قراراتها الإدارية وأعمالها المادية هو وجود خطأ من جانبها، وأن يلحق بصاحب الشأن ضرر مادي أو أدبي، وأن تقوم علاقة السببية بين الخطأ والضرر، فإذا انتفى أي ركن من هذه الأركان الثلاثة انتفت مسئولية الإدارة، ولا يكون هناك أي مجال للحكم بالتعويض. كما جرى قضاؤها أيضًا بأن التعويض يُستحق عن الضرر المحقق فعلًا، أو الذي سيقع حتمًا، ولا يجوز التعويض عن الضرر الاحتمالي .... "',
+    '(يراجع حكم المحكمة الإدارية العليا فى الطعن رقم ٧٢٦٦٣ لسنة ٦٧ ق ع - جلسة ١١/٦/٢٠٢٢ - الموسوعة الشاملة لمبادئ وأحكام المحكمة الإدارية العليا - الجزء الأول ٢٠٢٥ - ص ١٢١٤)', '',
+    'كما قضت بأن :-', '" .... وفيما يتعلق بركن الضرر المترتب على القرار الإداري غير المشروع، فإنه لا يقوم على الافتراض والتسليم بمجرد إلغاء القرار المشوب بمخالفة موضوعية للقانون؛ إذ يتعين على من يدعيه إثباته بكل طرق الإثبات .... "',
+    '(يراجع حكم المحكمة الإدارية العليا فى الطعن رقم ٣٧٤٧٢ لسنة ٥٤ ق ع – الدائرة السادسة - جلسة ٢٧/٢/٢٠١٣)', '',
+    'كما قضت أيضاً بأن :-', '" قضاء التعويض ليس من مستلزمات القضاء بالإلغاء وأن لكل من القضائين أساسه الخاص الذى يقوم عليه، ذلك أن قضاء الإلغاء يقوم على عيب يصيب القرار الإدارى فى حين أن قضاء التعويض مناطه ضرورة توافر أركان مسئولية الإدارة عن قراراتها الإدارية من خطأ وضرر وعلاقة سببية .... فإذا تخلف ركن من أركان هذه المسئولية امتنع التعويض "',
+    '(الطعن رقم ٢٨٠١ لسنة ٣٥ ق ع بجلسة ٩/٧/١٩٩٥ ، والطعن رقم ٢٤٩٧ لسنة ٤٢ ق ع بجلسة ٢/٤/٢٠٠٠ - الدائرة الأولى)'];
+  function tawPars() {
+    return TAW.map(function (l) { return !l ? E() : l.charAt(0) === '(' ? P([[l, 30, 1, 1]]) : l.charAt(0) === '"' ? P([[l, 30, 0, 0]]) : Object.assign(P([[l, 30, 1, 1]]), { kn: true }); });
+  }
+  function tawApp(c) {
+    var req = /^(rd|wq|sq)$/.test((TYPES[c.type] || {}).rk || '');
+    return ['وهديا بما تقدم ، وعن ركن الخطأ : فإن تسجيل المعلومات الجنائية هو من قبيل الإجراءات الأمنية التى تتخذها وزارة الداخلية إعمالاً لاختصاصها المقرر بالمادة الثالثة من القانون رقم ١٠٩ لسنة ١٩٧١ بهدف منع الجريمة وضبطها والحفاظ على أمن المجتمع ،' + (req ? ' فضلاً عن أن {Pn} {lamYuqaddim} ما يثبت سبق تقدم{h} بطلب إلى الجهة الإدارية لمحو هذه المعلومات فلا ينسب إليها امتناع خاطئ ،' : '') + ' ومن ثم يكون مسلكها متفقاً وصحيح حكم القانون على النحو السالف بيانه ، وهو ما ينتفى معه ركن الخطأ فى جانبها ، وتنهار تبعاً له المسئولية الموجبة للتعويض .',
+      'وعن ركن الضرر : فقد جاءت أقوال {Pn} فى هذا الشأن مرسلة لم تتضمن بياناً لماهية الأضرار المادية والأدبية المدعى بها ولا لعناصرها ، و{lamYuqaddim} ثمة دليل على أنها أضرار محققة وقعت بالفعل ، والضرر لا يفترض وإنما يقع عبء إثباته على من يدعيه ، فضلاً عن أن هذه المعلومات حال وجودها لا تظهر فى صحيفة الحالة الجنائية الخاصة ب{h} ولا يتم التعامل بها مع المواطنين .',
+      'وعن علاقة السببية : فإنه على فرض وجود ضرر - وهو ما لا نسلم به - فلم يثبت أنه كان نتيجة مباشرة لتسجيل المعلومات محل التداعى ، ومن ثم تنتفى أركان المسئولية الموجبة للتعويض ، ويكون طلب التعويض قد أقيم على غير سند من الواقع أو القانون مما يتعين معه الحكم برفضه .'
+    ].map(function (x) { return fill(x, c.g); });
+  }
+
+  function tawHead(ps, x) { var h = P([[x, 32, 1, 1, 1]], { sb: 8 }); h.kn = true; ps.push(h); }
+
   function build(c) {
-    var g = c.g, t = TYPES[c.type], ps = [];
+    var g = c.g, t = TYPES[c.type], ps = [], TW = !!(c.tawid && t.reg);
     var defs = c.defs;
     /* ٣٫٣٢: «رفعها على غير ذى صفة» مع الرفض ← أولاً / ثانياً تحت درجة واحدة (أصلياً/احتياطياً…) */
     if (defs.indexOf('صفة عليه') >= 0 && defs.indexOf('رفض') >= 0) { defs = defs.filter(function (k) { return k !== 'صفة عليه'; }); defs.splice(defs.indexOf('رفض'), 0, 'صفة عليه'); c.defs = defs; }
@@ -1313,6 +1334,7 @@ var ENG = (function () {
     ps.push(E());
     defs.forEach(function (k, i) {
       var gp = GRP && k === 'صفة عليه' ? 'أولاً : ' : (GRP && k === 'رفض' ? 'ثانياً : ' : ''); var hp = P([[(((c.reg || c.type === 'جنسية أصول') && defs.length === 1) || (GRP && (k === 'رفض' || UN === 1)) ? '' : pref(PREF, uIx(i), UN)) + gp + (c.heads && c.heads[k] ? toAr(c.heads[k]) : hd(c, DEF_HEAD[k])), 32, 1, 1, 1]], { sb: 8 }); hp.kn = true; ps.push(hp);
+      if (TW && k === 'رفض') tawHead(ps, (GRP ? '' : 'أولاً : ') + 'بشأن طلب محو التسجيل الجنائى :-');
       if (k === 'رفض' && c.photos) jahd(c).forEach(function (p) { ps.push(p); });
       fmtLegal(c.legal && c.legal[k] ? c.legal[k] : legal(c, k)).forEach(function (p) { ps.push(p); });
       ps.push(E());
@@ -1321,6 +1343,11 @@ var ENG = (function () {
       if (me && A.length && !/انتهى إلي[هة] تقرير هيئة مفوض|انتهت هيئة مفوضي الدولة في تقريرها/.test(A.join(' '))) { A = A.slice(); A[A.length - 1] = String(A[A.length - 1]).replace(/\s*[.،]?\s*$/, '') + '، ' + me + ' .'; }
       A.forEach(function (x) { String(x).split(/\n+/).forEach(function (y) { if (y.trim()) ps.push(P([[toAr(y.trim()), 32, 1, 1]])); }); });
       ps.push(E());
+      if (TW && k === (defs.indexOf('رفض') >= 0 ? 'رفض' : defs[defs.length - 1])) {
+        tawHead(ps, (GRP || k !== 'رفض' ? '' : 'ثانياً : ') + 'بشأن طلب التعويض :-');
+        tawPars().forEach(function (p) { ps.push(p); }); ps.push(E());
+        tawApp(c).forEach(function (x) { ps.push(P([[toAr(x), 32, 1, 1]])); }); ps.push(E());
+      }
     });
     /* ٣٫٠: آخر صفحة ماتبقاش سطر أو اتنين لوحدهم — آخر فقرتين تطبيق + بناء عليه يفضلوا مع بعض */
     (function () { var n = 0; for (var q = ps.length - 1; q >= 0 && n < 2; q--) { if (ps[q].r.length) { ps[q].kn = true; n++; } else ps[q].kn = true; } })();
@@ -1344,7 +1371,7 @@ var ENG = (function () {
   function safeName(x) { return String(x || '').replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/\.+$/, ''); }
   function fileName(c) {
     var t = TYPES[c.type];
-    var parts = [(t.label || c.type)];
+    var parts = [(t.label || c.type) + (c.tawid && t.reg ? ' وتعويض' : '')];
     var d = c.defs.map(function (k) { return SHORT[k]; });
     var s = d.join(' ').replace('انتفاء رفض', 'انتفاء ورفض');
     parts.push(s);
@@ -1599,7 +1626,7 @@ var state={defs:[],on:{},apps:null,claim:null,tak:null};window.__state=state;
 Object.keys(ENG.TYPES).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=ENG.TYPES[t].label||t;$('type').appendChild(o)});
 $('ver').onclick=function(){alert(window.__VERTXT||$('ver').textContent)};
 var FIELDS=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'];
-var CHK=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd'];
+var CHK=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd','tawid'];
 /* ٣٫٧: تقرير المفوضين ممكن ينتهى لأكتر من حالة */
 var MFO=[['لصالحه','لصالح المدعى'],['رفض','رفض'],['انتفاء','إنتفاء القرار'],['وكالة','عدم تقديم سند الوكالة'],['صفة','إنتفاء الصفة'],['لجنة','٧ لسنة ٢٠٠٠'],['ولائى','عدم اختصاص ولائى'],['ميعاد','بعد الميعاد'],['مصلحة','زوال المصلحة'],['سابقة فصل','سابقة الفصل'],['بطلان','بطلان عريضة']];
 /* ٣٫٤٦: لصالح الدولة / ضد الدولة + «ما انتهى إليه التقرير» بيتملى من العلامات (كلام المستخدم مابيتمسحش) */
@@ -2145,7 +2172,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  nz=function(x){return String(x||'').replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()},
  numK=function(){return toEn($('num').value).replace(/\D/g,'')},esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
  var F=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt','hfDocs','hfPages'],
-     K=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd'];
+     K=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd','tawid'];
  function snap(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value});K.forEach(function(f){var e=$(f);if(e)o[f]=e.checked});return o}
  function load(o){try{var rv=$('review');rv.innerHTML=''}catch(_){}F.forEach(function(f){var e=$(f);if(!e)return;if(o[f]!=null)e.value=o[f];else if(window.__xnew&&window.__xnew.indexOf(f)>=0)e.value=''});K.forEach(function(f){var e=$(f);if(e)e.checked=!!o[f]});if(o.g)$('g').dataset.manual='1';try{window.__autoG()}catch(_){}
   try{window.__vis();window.__sug()}catch(_){}document.dispatchEvent(new Event('input'))}

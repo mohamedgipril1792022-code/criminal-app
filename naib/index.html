@@ -343,7 +343,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٠ · ٢٨-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩١ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1617,7 +1617,7 @@ function vis(){var t=ENG.TYPES[$('type').value]||{};try{var cx=(window.__CT||{})
 function ctx(){var c={};FIELDS.forEach(function(f){c[f]=$(f).value});CHK.forEach(function(f){c[f]=$(f).checked});
  c.names=c.names.trim();try{window.__plInfo&&Object.assign(c,window.__plInfo(c.names,c.g,c.plHon))}catch(_){}c.firstName=c.names;try{window.__regCtx&&window.__regCtx(c)}catch(_){}if(c.refd&&c.refRep==='none'){c.report='';c.mufawwad=''}return c}
 function renderDefs(){var box=$('defs');box.innerHTML='';
- state.defs.forEach(function(k,i){if(noDef(k)||(hidDef(k)&&!state.on[k]))return;var d=document.createElement('div');d.className='def'+(state.on[k]?'':' off');
+ state.defs.forEach(function(k,i){if(noDef(k)||(hidDef(k)&&!state.on[k]))return;var d=document.createElement('div');d.className='def'+(state.on[k]?'':' off');d.dataset.dk=k;
   d.innerHTML='<input type="checkbox" '+(state.on[k]?'checked':'')+'><b>'+NAMES[k]+'</b><span class="note">'+(window.__intif||String)(ENG.hd(ctx(),ENG.DEF_HEAD[k]))+'</span><span class="mv"><button title="لأعلى">▲</button><button title="لأسفل">▼</button></span>';
   d.querySelector('input').onchange=function(e){state.on[k]=e.target.checked;try{window.__xset(k,e.target.checked)}catch(_){}renderDefs();syncReview()};
   var b=d.querySelectorAll('.mv button');

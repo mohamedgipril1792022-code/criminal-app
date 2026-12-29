@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫٠ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫١ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1477,7 +1477,15 @@ window.__regREQ=REQ;
 /* ===== القضايا ===== */
 function casesOf(c){var a=[];try{a=JSON.parse(c.regCases||'[]')}catch(_){}return (a||[]).filter(function(x){return x&&String(x.t||'').trim()}).map(function(x){var t=A(String(x.t).trim().replace(/[.،,]+$/,''));if(!/^(ال)?(قضي[ةه]|جنح[ةه]?|جناي[ةه]|جنايات|مخالف[ةه])/.test(t))t='القضية رقم '+t;return {t:t,tf:A(String(x.tf||'').trim())}})}
 /* ٣٫٣٢: عد القضايا من الطلبات — كل «رقم لسنة» جديد = قضية تانية (بعد فصلة أو «و» أو ترقيم)، إلا لو قبله «المقيد/ة برقم» أو «المستأنف/ة برقم» أو «رد اعتبار رقم» … يبقى رقم تانى لنفس القضية. أرقام القوانين والقرارات مابتتحسبش */
-function reqList(t){t=String(t||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u061c\u00a0]/g,' ').replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-1776});t=norm(t).replace(/ى/g,'ي').replace(/ة/g,'ه');
+/* ٤٫١: «٣٣٥٣٠/٢٠١٦ جنح المرج» و«٢٠١٦/٣٣٥٣٠» و«٣٣٥٣٠ جنح المرج لسنة ٢٠١٦» = «٣٣٥٣٠ لسنة ٢٠١٦». التاريخ (يوم/شهر/سنة) وشهر/سنة مابيتلمسوش */
+function caseFmt(t){var K='(?:جنح|جنايات|جناي[ةه]|جنح[ةه]|مخالفات|[اأ]حداث|[اإ]دار[يى]|حصر|كل[يى]|[اأ]من\\s+دول[ةه]|مستأنف|مستانف|قسم|مركز)(?![ء-ي])',YR=/^(?:19|20)\d\d$/;
+ t=t.replace(new RegExp('(?<![\\d\\/\\\\.-])(\\d{1,6})(\\s*[\\/\\\\]\\s*|-)(\\d{1,6})(?!\\d|\\s*[\\/\\\\-]\\s*\\d)(\\s*'+K+')?','g'),function(m,a,sp,b,k,off,all){
+  var pre=/(?:رقم|برقم|[اأ]رقام|قضي[ةه]|جنح[ةه]|جناي[ةه]|محضر)\s*[:(]?\s*$/.test(all.slice(Math.max(0,off-20),off));if(!k&&!pre)return m;var n,y;
+  if(YR.test(b)){n=a;y=b}else if(YR.test(a)){n=b;y=a}else if(k&&/^\d\d$/.test(b)&&a.length>=3){n=a;y=(+b>50?'19':'20')+b}else return m;
+  return n+' لسنة '+y+(k||'')});
+ return t.replace(/(?<![\d\/])(?<!(?:لسن[ةه]|سن[ةه]|لعام)\s*)(\d{1,6})(\s+(?:جنح|جنايات|جناي[ةه]|جنح[ةه]|مخالفات)(?![ء-ي])[^\d\n.،,؛]{0,45}?)\s(?:لسن[ةه]|سن[ةه]|لعام)\s*((?:19|20)\d\d)(?!\d)/g,'$1 لسنة $3$2')}
+window.__caseFmt=caseFmt;
+function reqList(t){t=String(t||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u061c\u00a0]/g,' ').replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-1776});t=caseFmt(norm(t)).replace(/ى/g,'ي').replace(/ة/g,'ه');
  var R=/(\d+)\s*(?:لسنه|لعام|سنه)\s*((?:19|20)\d\d)/g,m,seen={},G=[],prev=0;
  while((m=R.exec(t))){var k=(+m[1])+'/'+m[2],tail=t.slice(Math.max(prev,m.index-60),m.index);prev=R.lastIndex;
   if(/(قانون|القانون|قرار|القرار|لائحه|اللائحه|مرسوم|المرسوم|الدستور)\s*(رقم)?\s*$/.test(tail))continue;
@@ -1486,7 +1494,7 @@ function reqList(t){t=String(t||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\
   if(cont)G[G.length-1].push(k);else G.push([k])}
  return G}
 /* ٣٫٨٤: نفس الرقم فى بندين مختلفين من نفس القائمة المرقمة = قضيتين، مع تنبيه لمراجعة العريضة */
-function reqDup(t){var o=[],run={},last=0;String(t||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u061c]/g,'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-1776}).split('\n').forEach(function(l){
+function reqDup(t){var o=[],run={},last=0;caseFmt(String(t||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u061c]/g,'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u06f0-\u06f9]/g,function(d){return d.charCodeAt(0)-1776})).split('\n').forEach(function(l){
   var m=/^\s*\(?\s*(\d{1,2})\s*[-–—.)\/]\s*(?!\d)(.*)$/.exec(l);if(!m)return;var n=+m[1],k=/(\d+)\s*(?:لسن[ةه]|لعام|سن[ةه])\s*((?:19|20)\d\d)/.exec(m[2]);if(n<=last)run={};last=n;if(!k)return;
   var q=(+k[1])+'/'+k[2];if(run[q])o.push({no:+k[1],y:k[2],a:run[q],b:n});else run[q]=n});return o}
 window.__regDup=reqDup;
@@ -2561,7 +2569,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   var rq=window.__regReqCount?window.__regReqCount(c.requests):1,man=$('regN')&&$('regN').value!=='auto',warn=!a&&!rq;
   $('rcNote').style.color=warn?'#c0392b':'';$('rcNote').style.fontWeight=warn?'bold':'';
   var dp=man||a||!window.__regDup?[]:window.__regDup(c.requests);if(dp.length){$('rcNote').style.color='#b45309';$('rcNote').style.fontWeight='bold'}
-  $('rcNote').textContent=dp.map(function(x){return '⚠ القضية '+ENG.toAr(x.no)+' لسنة '+ENG.toAr(x.y)+' مكررة فى البندين '+ENG.toAr(x.a)+' و'+ENG.toAr(x.b)+' — راجع العريضة · '}).join('')+(warn?'⚠ مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى الخانة اللى تحت · ':'')+(a||warn?'':man?'':'(مكتبتش قضايا — العدد من الطلبات) ')+(man?'(العدد اخترته بإيدك) ':'')+(window.__nBadge?(window.__nBadge(n,man,warn),''):'← '+(n===1?'قضية':n===2?'قضيتين':'قضايا'))+(t.rk==='ad'?' · لو القضايا مكتوبة فى الطلبات التطبيق هيقول «المبينة بعريضة دعواه»':' · القضية اللى ليها تصرف بيتكتب تحتها رد الاعتبار');
+  $('rcNote').textContent=dp.map(function(x){return '⚠ القضية '+ENG.toAr(x.no)+' لسنة '+ENG.toAr(x.y)+' مكررة فى البندين '+ENG.toAr(x.a)+' و'+ENG.toAr(x.b)+' — راجع العريضة · '}).join('')+(warn?'⚠ مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى الخانة اللى تحت · ':'')+(a||warn?'':man?'':'(اتقرى من الطلبات'+(window.__regReqList?': '+window.__regReqList(c.requests).slice(0,6).map(function(x){return ENG.toAr(x[0].replace('/',' لسنة '))}).join(' ، '):'')+') ')+(man?'(العدد اخترته بإيدك) ':'')+(window.__nBadge?(window.__nBadge(n,man,warn),''):'← '+(n===1?'قضية':n===2?'قضيتين':'قضايا'))+(t.rk==='ad'?' · لو القضايا مكتوبة فى الطلبات التطبيق هيقول «المبينة بعريضة دعواه»':' · القضية اللى ليها تصرف بيتكتب تحتها رد الاعتبار');
   if(n!==zN){zN=n;var z=$('zaem');if(z&&isReg(c.type)){try{var old=z.dataset.auto==='1';
     /* ٣٫٣٢: شرح الدعوى لو لسه زى النص الجاهز (لقضية/قضيتين/قضايا) بيتغير مع العدد حتى بعد فتح البرنامج من جديد */
     for(var q=1;q<=3&&!old&&z.value.trim();q++){window.__regNForce=q;old=z.value.trim()===String(window.__zaemDef(c.type)).trim()}window.__regNForce=0;

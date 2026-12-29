@@ -170,8 +170,39 @@ function apply(list){var by=[],o0=repLines();list.forEach(function(x){if(x.i<0)r
  /* تصليح رد الجهة بيوصل لنسخته جوه التطبيقات والحافظة */
  var n0=repLines();if(o0.length===n0.length&&o0.join()!==n0.join())[].slice.call(document.querySelectorAll('#review textarea[data-k]')).concat([$('hfDocs')]).forEach(function(e){if(!e)return;var v=e.value;o0.forEach(function(l,i){if(l!==n0[i])v=v.split(l).join(n0[i])});if(v!==e.value){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}})}
 function learn(x){MY[strip(x)]=1;try{localStorage.setItem('naib_words',JSON.stringify(MY))}catch(_){}}
-function show(F,I,go){var old=$('lgx');if(old)old.remove();var d=document.createElement('div');d.id='lgx';d.setAttribute('dir','rtl');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
- d.innerHTML='<div class="bx"><div class="hd"><b>✍ المراجعة اللغوية</b> <span id="lgn"></span> <label id="lgAL" style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin-inline-start:18px;font-weight:700;font-size:16px;color:#1f2a33;cursor:pointer"><input type="checkbox" id="lgAll" style="width:20px;height:20px"> اختيار الكل</label><br><small>المتعلّم عليه هيتصلّح. الكلام المنقول (رد الجهة ونصوص الأحكام) مش متعلّم، راجعه بنفسك.</small></div><div class="ls"></div><div class="ft"><button type="button" class="btn" id="lgOk"></button><button type="button" class="btn sec" id="lgBk">ارجع أعدّل</button><button type="button" class="btn sec" id="lgCl" hidden>🔎 راجعها بـClaude كمان</button></div></div>';
+/* ===== ٤٫٠: اللى اتصلّح مرة بيتصلّح لوحده بعد كده =====
+   كلمة إملائية: فى أى مكان بره الكلام المنقول. نحو أو Claude: بالكلمة اللى قبلها واللى بعدها. كلام منقول (أحكام ورد الجهة): فى نفس الجملة بالظبط.
+   المذكر والمؤنث والتواريخ والأرقام مابيتحفظوش، لأنهم بيتغيروا من دعوى لدعوى */
+var AF=[],IG={};try{AF=JSON.parse(localStorage.getItem('naib_autofix')||'[]');if(!Array.isArray(AF))AF=[]}catch(_){}try{IG=JSON.parse(localStorage.getItem('naib_autoskip')||'{}')||{}}catch(_){}
+function svA(){try{localStorage.setItem('naib_autofix',JSON.stringify(AF));localStorage.setItem('naib_autoskip',JSON.stringify(IG))}catch(_){}drawA()}
+var CASEY=/المدعية مؤنث|المدعي مذكر|المدعون|تاريخ|أقواس/,SPELL=/همزة(?! قبل)|مطبعى|لازقين|تاء مربوطة|القاموس|مكررة|^ياء|مسافة|فاصلة|نقطة/;
+function learnable(x){return !x.info&&x.i>=0&&!!x.a&&!CASEY.test(x.y||'')&&!/[0-9٠-٩]/.test(x.a+(x.b||''))&&!strip(x.a).split(/[^ء-ي]+/).some(function(q){return q&&names()[q]})}
+function ctxOf(x,t){if(x.q)return [t.slice(Math.max(0,x.i-18),x.i),t.slice(x.i+x.a.length,x.i+x.a.length+18)];
+ if(SPELL.test(x.y||'')||(/\s/.test(x.a)&&x.a.length>=8))return null;return [(/(?:^|\s)\S*\s*$/.exec(t.slice(0,x.i))||[''])[0],(/^\s*\S*/.exec(t.slice(x.i+x.a.length))||[''])[0]]}
+function keepFix(x){var b=x.b;if(!learnable(x)||b==null||b===x.a||(x.ed&&!String(b).trim()))return;var c=ctxOf(x,x.t0),same=function(e){return e.a===x.a&&(e.c||[]).join('\u0001')===(c||[]).join('\u0001')};
+ AF=AF.filter(function(e){return !same(e)&&!(e.a===b&&e.b===x.a)});AF.push({a:x.a,b:b,c:c||undefined,y:String(x.y||'').slice(0,70),t:Date.now()});if(AF.length>800)AF=AF.slice(-800)}
+function skK(x){var c=/القاموس/.test(x.y||'')?['','']:[x.t0.slice(Math.max(0,x.i-18),x.i),x.t0.slice(x.i+x.a.length,x.i+x.a.length+18)];return c[0]+'\u0001'+x.a+'\u0001'+c[1]}
+/* سيبته من غير تصليح مرتين فى نفس المكان = مايظهرش تانى */
+function skipped(x){return learnable(x)&&IG[skK(x)]>=2}
+function noteSkip(x){if(!learnable(x))return;var k=skK(x);IG[k]=(IG[k]||0)+1}
+function autoFix(F){if(!AF.length)return 0;var L=[];F.forEach(function(f){var t=f.el.value,Q=quoted(t),RP=f.el.id==='reply'?[]:inReply(t),NS=[],got=[];['names','prisoner','lawyer','sifa2Name'].forEach(function(q){var n=String(($(q)||{}).value||'').trim(),j=-1;if(n.length<3)return;while((j=t.indexOf(n,j+1))>=0)NS.push([j,j+n.length])});
+  var inn=function(A,i){return A.some(function(q){return i>=q[0]&&i<q[1]})};
+  AF.slice().sort(function(p,q){return q.a.length-p.a.length}).forEach(function(e){var i=-1;while((i=t.indexOf(e.a,i+1))>=0){var j=i+e.a.length;
+   if(e.c){if(t.slice(Math.max(0,i-e.c[0].length),i)!==e.c[0]||t.slice(j,j+e.c[1].length)!==e.c[1])continue}
+   else if(f.k==='q'||f.k==='l'||inn(Q,i))continue;
+   if(/[ء-ي\u064B-\u0652]/.test(t[i-1]||'')&&/^[ء-ي]/.test(e.a)||/[ء-ي\u064B-\u0652]/.test(t[j]||'')&&/[ء-ي]$/.test(e.a))continue;
+   if(inn(NS,i)||inn(RP,i)||got.some(function(g){return i<g[1]&&j>g[0]}))continue;got.push([i,j]);L.push({i:i,a:e.a,nb:e.b,f:f})}})});
+ if(L.length)apply(L);return L.length}
+/* كارت الإدارة: كل اللى اتعلّمه، وتمسح منه */
+var cardA=null;function drawA(){if(!cardA){var m=document.querySelector('main');if(!m)return;cardA=document.createElement('details');cardA.className='card';cardA.id='afc';cardA.innerHTML='<summary style="font-weight:700">✍ التصحيحات اللغوية التلقائية <span class="note"></span></summary><p class="note">أى تصليح وافقت عليه قبل كده (من البرنامج أو من Claude) بيتعمل لوحده. لو واحد منهم مش مناسب امسحه.</p><div class="al"></div>';
+   var bk=$('bkc');if(bk&&bk.parentNode===m)bk.after(cardA);else m.appendChild(cardA);cardA.addEventListener('toggle',drawA)}
+ cardA.querySelector('.note').textContent=AF.length?'('+ENG.toAr(AF.length)+')':'(لسه مفيش)';if(!cardA.open)return;var al=cardA.querySelector('.al');al.innerHTML='';
+ AF.slice().reverse().forEach(function(e){var r=document.createElement('div');r.style.cssText='display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #f0eee8';r.innerHTML='<button type="button" class="btn sec" style="padding:2px 10px" aria-label="امسح">✕</button><span style="flex:1;line-height:1.8">'+esc(e.c?e.c[0]:'')+'<del style="background:#fde4e4;color:#a11">'+esc(e.a)+'</del> <ins style="background:#dff3e4;color:#176132;text-decoration:none;font-weight:700">'+esc(e.b||'(تتشال)')+'</ins>'+esc(e.c?e.c[1]:'')+' <small class="note">'+esc(e.y||'')+'</small></span>';r.querySelector('button').onclick=function(){AF=AF.filter(function(q){return q!==e});svA()};al.appendChild(r)});
+ if(Object.keys(IG).some(function(k){return IG[k]>=2})){var b=document.createElement('button');b.type='button';b.className='btn sec';b.style.marginTop='8px';b.textContent='رجّع الملاحظات اللى بطّلت تظهر';b.onclick=function(){IG={};svA()};al.appendChild(b)}}
+setTimeout(drawA,600);
+window.__autofix={list:function(){return AF},run:function(){return autoFix(fields())}};
+function show(F,I,go,nA){var old=$('lgx');if(old)old.remove();var d=document.createElement('div');d.id='lgx';d.setAttribute('dir','rtl');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML='<div class="bx"><div class="hd"><b>✍ المراجعة اللغوية</b> <span id="lgn"></span> <label id="lgAL" style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin-inline-start:18px;font-weight:700;font-size:16px;color:#1f2a33;cursor:pointer"><input type="checkbox" id="lgAll" style="width:20px;height:20px"> اختيار الكل</label><br><small>المتعلّم عليه هيتصلّح. الكلام المنقول (رد الجهة ونصوص الأحكام) مش متعلّم، راجعه بنفسك. اللى تصلّحه هنا هيتصلّح لوحده بعد كده.</small>'+(nA?'<br><small style="color:#176132;font-weight:700">✓ اتصلّح لوحده '+ENG.toAr(nA)+' من اللى وافقت عليه قبل كده</small>':'')+'</div><div class="ls"></div><div class="ft"><button type="button" class="btn" id="lgOk"></button><button type="button" class="btn sec" id="lgBk">ارجع أعدّل</button><button type="button" class="btn sec" id="lgCl" hidden>🔎 راجعها بـClaude كمان</button></div></div>';
  (document.body).appendChild(d);var ls=d.querySelector('.ls');
  function cnt(){var n=I.filter(function(x){return x.on}).length;$('lgn').textContent='('+ENG.toAr(I.length)+(I.length>2&&I.length<11?' ملاحظات)':' ملاحظة)');var C=I.filter(can),cn=C.filter(function(x){return x.on}).length,al=$('lgAll');if(al){al.checked=!!C.length&&cn===C.length;al.indeterminate=cn>0&&cn<C.length;$('lgAL').style.display=C.length?'inline-flex':'none'}$('lgOk').textContent=n?'صلّح '+ENG.toAr(n)+' واحفظ المذكرة':(I.length?'احفظ المذكرة من غير تصليح':'✓ احفظ المذكرة')}
  function row(x){var r=document.createElement('div');r.className='it';var t=x.f.el.value,s=x.i<0?'':t.slice(Math.max(0,x.i-45),x.i).replace(/\n/g,' '),e=x.i<0?'':t.slice(x.i+x.a.length,x.i+x.a.length+45).replace(/\n/g,' ');
@@ -186,7 +217,7 @@ function show(F,I,go){var old=$('lgx');if(old)old.remove();var d=document.create
  function close(){d.remove()}
  $('lgAll').onchange=function(){var v=this.checked;I.forEach(function(x){if(can(x))x.on=v});var s=ls.scrollTop;draw();ls.scrollTop=s};
  $('lgBk').onclick=function(){close();var x=I.filter(function(y){return y.i>=0})[0];if(x)jump(x)};
- $('lgOk').onclick=function(){I.forEach(function(x){x.nb=x.on?x.b:null});apply(I.filter(function(x){return x.on}));OKS=sig(F);close();go()};
+ $('lgOk').onclick=function(){I.forEach(function(x){x.nb=x.on?x.b:null;x.t0=x.f.el.value;if(x.on)keepFix(x);else noteSkip(x)});svA();apply(I.filter(function(x){return x.on}));OKS=sig(F);close();go()};
  draw();setTimeout(function(){$('lgOk')&&$('lgOk').focus()},0);
  claudeBtn(F,function(N){N.forEach(function(x){if(!I.some(function(y){return y.f.el===x.f.el&&y.i<x.i+x.a.length&&y.i+y.a.length>x.i}))I.push(x)});I.sort(function(a,b){return a.i-b.i});draw()})}
 function jump(x){var e=x.f.el,p=e.closest('details');while(p){p.open=true;p=p.parentElement&&p.parentElement.closest('details')}var st=e.closest('details.step');if(st&&window.__goStep)try{window.__goStep(+st.dataset.n-1,false)}catch(_){}
@@ -207,10 +238,11 @@ function claudeBtn(F,cb){getS().then(function(s){var b=$('lgCl');if(!s||!b)retur
 /* ===== (و) قبل الحفظ ===== */
 function gate(btn,only){var b=$(btn);if(!b||!b.onclick)return;var old=b.onclick;b.onclick=function(ev){var me=this,F;try{F=fields(only)}catch(e){console.warn(e);return old.call(me,ev)}
   if(OKS&&OKS===sig(F))return old.call(me,ev);
+  var nA=0;
   if(!only&&(!($('num').value||'').trim()||!($('names').value||'').trim()))return old.call(me,ev);
-  Promise.race([dicReady,new Promise(function(q){setTimeout(q,4000)})]).then(function(){var I=[];try{F.forEach(function(f){I=I.concat(check(f))})}catch(e){console.warn('المراجعة',e)}
-   if(!I.length){OKS=sig(F);var m=$('genMsg');if(m)m.textContent='✓ المراجعة اللغوية: مفيش ملاحظات';b.click();return}
-   show(F,I,function(){b.click()})})}}
+  Promise.race([dicReady,new Promise(function(q){setTimeout(q,4000)})]).then(function(){var I=[];try{nA=autoFix(F);if(nA)F=fields(only)}catch(e){console.warn('التصليح التلقائى',e)}try{F.forEach(function(f){I=I.concat(check(f))});I=I.filter(function(x){x.t0=x.f.el.value;return !skipped(x)})}catch(e){console.warn('المراجعة',e)}
+   if(!I.length){OKS=sig(F);var m=$('genMsg');if(m)m.textContent='✓ المراجعة اللغوية: '+(nA?'اتصلّح لوحده '+ENG.toAr(nA)+'، و':'')+'مفيش ملاحظات';b.click();return}
+   show(F,I,function(){b.click()},nA)})}}
 gate('gen');gate('hfOnly','hf');
 /* المراجعة القديمة كانت بتمسك ٤٥ كلمة بس — الجديدة مكانها، ويفضل منها تنبيه «....» */
 window.__lintNew=true;

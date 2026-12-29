@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫٨ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫٩ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -426,7 +426,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 <label class="hidden" id="momAcqBox">تاريخ اكتساب الأم الجنسية<input id="momAcqDate" placeholder="٧/٤/١٩٨٥ بالزواج"></label>
 <label class="wide hidden" id="viaBox">الأصل المصري المستند إليه (بعد «تبعا لـ»)<input id="via" value="جدت{h} لوالدت{h}" placeholder="جدت{h} لوالد{h}"></label>
 <label class="hidden" id="birthBox">تاريخ ميلاد المدعي<input id="birth" placeholder="٣/٥/١٩٨٤"></label>
-<div class="wide hidden" id="regPanel" style="grid-column:1/-1;border:1px dashed #6a8;border-radius:8px;padding:8px 10px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><label style="display:inline-flex;gap:6px;align-items:center">الطلبات<select id="reqMode"><option value="auto">تلقائى من نص الطلبات</option><option value="both">وقف تنفيذ ثم إلغاء</option><option value="ilgha">إلغاء فقط</option><option value="waqf">وقف تنفيذ فقط (اقتران)</option></select></label><span class="note" id="reqAuto"></span></div><div style="margin-top:6px"><b>القضايا</b> <label style="display:inline-flex;gap:6px;align-items:center;margin:0 6px">العدد فى المذكرة<select id="regN"><option value="auto">تلقائى</option><option value="1">قضية</option><option value="2">قضيتين</option><option value="3">قضايا</option></select></label> <span class="note" id="rcNote"></span></div><div id="rcRows"></div><button type="button" class="btn sec" id="rcAdd">＋ قضية</button><input type="hidden" id="regCases"><label class="hidden" id="sifa2Box" style="margin-top:6px">المدعى عليه اللى مالوش صفة<input id="sifa2Name" placeholder="المدعى عليه الرابع محافظ القاهرة بصفته"></label></div>
+<div class="wide hidden" id="regPanel" style="grid-column:1/-1;border:1px dashed #6a8;border-radius:8px;padding:8px 10px"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><label style="display:inline-flex;gap:6px;align-items:center">الطلبات<select id="reqMode"><option value="auto">تلقائى من نص الطلبات</option><option value="both">وقف تنفيذ ثم إلغاء</option><option value="ilgha">إلغاء فقط</option><option value="waqf">وقف تنفيذ فقط (اقتران)</option></select></label><span class="note" id="reqAuto"></span></div><div style="margin-top:6px"><b>القضايا</b> <label style="display:inline-flex;gap:6px;align-items:center;margin:0 6px">العدد فى المذكرة<select id="regN"><option value="auto">تلقائى</option><option value="1">قضية</option><option value="2">قضيتين</option><option value="3">قضايا</option></select></label> <span class="note" id="rcNote"></span></div><div id="rcRows"></div><button type="button" class="btn sec" id="rcAdd">＋ قضية</button><input type="hidden" id="regCases"><textarea id="regRaw" hidden style="display:none"></textarea><label class="hidden" id="sifa2Box" style="margin-top:6px">المدعى عليه اللى مالوش صفة<input id="sifa2Name" placeholder="المدعى عليه الرابع محافظ القاهرة بصفته"></label></div>
 <label class="wide hidden" id="regBox"><span id="regLbl">بيان التسجيل</span><input id="regInfo"></label>
 <label class="wide">الطلبات في ختام العريضة (كل بند في سطر)<textarea id="requests"></textarea></label>
 <label class="wide">شرح الدعوى — بيتكتب بعد «وذلك بزعم من أنه/أنها» (عام لكل نوع، عدّله زي ما تحب)<textarea id="zaem" style="min-height:120px"></textarea></label>
@@ -1510,7 +1510,12 @@ function mode(c){var m=c.reqMode;return m&&m!=='auto'?m:reqAuto(c.requests)}
 function REQ(c){return {both:'بوقف تنفيذ ثم إلغاء',ilgha:'بإلغاء',waqf:'بوقف تنفيذ'}[mode(c)]}
 window.__regREQ=REQ;
 /* ===== القضايا ===== */
-function casesOf(c){var a=[];try{a=JSON.parse(c.regCases||'[]')}catch(_){}return (a||[]).filter(function(x){return x&&String(x.t||'').trim()}).map(function(x){var t=A(String(x.t).trim().replace(/[.،,]+$/,''));if(!/^(ال)?(قضي[ةه]|جنح[ةه]?|جناي[ةه]|جنايات|مخالف[ةه])/.test(t))t='القضية رقم '+t;return {t:t,tf:A(String(x.tf||'').trim())}})}
+/* ٤٫٩: فى «تسجيل عادية» القضايا بتتلصق مرة واحدة وتتكتب سطورها زى ما هى (regRaw) */
+function rawLines(c){if(!c||!String(c.regRaw||'').trim()||(ENG.TYPES[c.type]||{}).rk!=='ad')return [];return String(c.regRaw).replace(/[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').split('\n').map(function(x){return x.replace(/\s+/g,' ').trim()}).filter(Boolean)}
+var MARK=/^\(?\s*[\d٠-٩]{1,2}\s*[-–—.)،:\/]\s*(?![\d٠-٩]+\s*[\/\\])/;
+function rawN(t){var L=String(t||'').split('\n').filter(function(x){return x.trim()}),m=L.filter(function(x){return MARK.test(x.trim())}).length;return m>1?m:(reqSet(t)||(L.length?1:0))}
+window.__rawN=rawN;window.__rawMark=MARK;
+function casesOf(c){var rw=rawLines(c);if(rw.length)return rw.map(function(x){return {t:A(x),tf:'',raw:1}});var a=[];try{a=JSON.parse(c.regCases||'[]')}catch(_){}return (a||[]).filter(function(x){return x&&String(x.t||'').trim()}).map(function(x){var t=A(String(x.t).trim().replace(/[.،,]+$/,''));if(!/^(ال)?(قضي[ةه]|جنح[ةه]?|جناي[ةه]|جنايات|مخالف[ةه])/.test(t))t='القضية رقم '+t;return {t:t,tf:A(String(x.tf||'').trim())}})}
 /* ٣٫٣٢: عد القضايا من الطلبات — كل «رقم لسنة» جديد = قضية تانية (بعد فصلة أو «و» أو ترقيم)، إلا لو قبله «المقيد/ة برقم» أو «المستأنف/ة برقم» أو «رد اعتبار رقم» … يبقى رقم تانى لنفس القضية. أرقام القوانين والقرارات مابتتحسبش */
 /* ٤٫١: «٣٣٥٣٠/٢٠١٦ جنح المرج» و«٢٠١٦/٣٣٥٣٠» و«٣٣٥٣٠ جنح المرج لسنة ٢٠١٦» = «٣٣٥٣٠ لسنة ٢٠١٦». التاريخ (يوم/شهر/سنة) وشهر/سنة مابيتلمسوش */
 function caseFmt(t){var K='(?:جنح|جنايات|جناي[ةه]|جنح[ةه]|مخالفات|[اأ]حداث|[اإ]دار[يى]|حصر|كل[يى]|[اأ]من\\s+دول[ةه]|مستأنف|مستانف|قسم|مركز)(?![ء-ي])',YR=/^(?:19|20)\d\d$/;
@@ -1534,7 +1539,7 @@ function reqDup(t){var o=[],run={},last=0;caseFmt(String(t||'').replace(/[\u200b
   var q=(+k[1])+'/'+k[2];if(run[q])o.push({no:+k[1],y:k[2],a:run[q],b:n});else run[q]=n});return o}
 window.__regDup=reqDup;
 function reqSet(t){return reqList(t).length+reqDup(t).length}
-function N(c){if(window.__regNForce)return window.__regNForce;var f=+(c&&c.regN||0);if(f>=1&&f<=3)return f;var cs=casesOf(c);if(cs.length)return cs.length;var r=reqSet(c.requests);if(r)return r;var t=norm(c.requests);return /القضايا/.test(t)?3:/القضيتين/.test(t)?2:1}
+function N(c){if(window.__regNForce)return window.__regNForce;var f=+(c&&c.regN||0);if(f>=1&&f<=3)return f;var cs=casesOf(c);if(cs.length)return cs[0].raw?(reqSet(c.requests)||rawN(cs.map(function(x){return x.t}).join('\n'))):cs.length;var r=reqSet(c.requests);if(r)return r;var t=norm(c.requests);return /القضايا/.test(t)?3:/القضيتين/.test(t)?2:1}
 var nG=function(n){return n===1?'القضية المبينة بعريضة دعوا{h}':n===2?'القضيتين المبينتين بعريضة دعوا{h}':'القضايا المبينة بعريضة دعوا{h}'};
 var nGd=function(n){return n===1?'القضية المبينة بعريضة الدعوى':n===2?'القضيتين المبينتين بعريضة الدعوى':'القضايا المبينة بعريضة الدعوى'};
 var dem=function(n){return n===1?'تلك القضية':n===2?'هاتين القضيتين':'تلك القضايا'};
@@ -1549,6 +1554,7 @@ function headGen(c,lead){var n=N(c);return (lead||'وهديا بما تقدم و
 function objStd(c){var t=ENG.TYPES[c.type]||{};if(t.std&&t.rk!=='ip')return nG(N(c))+' '+mus(N(c));return 'البيانات المبينة بعريضة دعوا{h} والمسجلة'}
 function rafdAd(c){var cs=casesOf(c),n=N(c),inR=reqSet(c.requests)>0,L=[],h='وهديا بما تقدم حيث إن {P} قد {aqamA} دعوا{h} الماثلة بغية الحكم ل{h} '+REQ(c)+' القرار السلبى بالامتناع عن شطب ومحو ';
  if(inR||!cs.length)L.push(h+nG(n)+' '+mus(n)+' على جهاز الحاسب الآلى بوزارة الداخلية .');
+ else if(cs[0].raw){L.push(h+(n===1?'القضية الآتية والمسجلة':n===2?'القضيتين الآتيتين والمسجلتين':'القضايا الآتية والمسجلة')+' على جهاز الحاسب الآلى بوزارة الداخلية :-');cs.forEach(function(x){L.push(x.t)})}
  else if(cs.length===1)L.push(h+cs[0].t+' والمسجلة على جهاز الحاسب الآلى بوزارة الداخلية .');
  else{L.push(h+(n===2?'القضيتين الآتيتين والمسجلتين':'القضايا الآتية والمسجلة')+' على جهاز الحاسب الآلى بوزارة الداخلية :-');cs.forEach(function(x,i){L.push(A(i+1)+'- '+x.t)})}
  L.push(CLOSE(n).replace('ولما كانت هذه المعلومات الخاصة ب'+dem(n),'ولما كانت هذه المعلومات حال وجودها'));return L}
@@ -1633,7 +1639,7 @@ var ALL=ENG.ORDER.slice();
 var state={defs:[],on:{},apps:null,claim:null,tak:null};window.__state=state;
 Object.keys(ENG.TYPES).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=ENG.TYPES[t].label||t;$('type').appendChild(o)});
 $('ver').onclick=function(){alert(window.__VERTXT||$('ver').textContent)};
-var FIELDS=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'];
+var FIELDS=['regInfo','regCases','regRaw','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'];
 var CHK=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd','tawid'];
 /* ٣٫٧: تقرير المفوضين ممكن ينتهى لأكتر من حالة */
 var MFO=[['لصالحه','لصالح المدعى'],['رفض','رفض'],['انتفاء','إنتفاء القرار'],['وكالة','عدم تقديم سند الوكالة'],['صفة','إنتفاء الصفة'],['لجنة','٧ لسنة ٢٠٠٠'],['ولائى','عدم اختصاص ولائى'],['ميعاد','بعد الميعاد'],['مصلحة','زوال المصلحة'],['سابقة فصل','سابقة الفصل'],['بطلان','بطلان عريضة']];
@@ -1690,7 +1696,7 @@ function suggest(){var c=ctx(),s=ENG.suggest(c);state.on={};s.list.forEach(funct
 $('sug').onclick=suggest;window.__sug=suggest;window.__vis=vis;window.__ctx=ctx;window.__chosen=chosen;window.__renderDefs=renderDefs;window.__syncReview=syncReview;
 /* ٢٫٥: بعد تحميل المذكرة ← مذكرة جديدة فاضية + الرول مفتوح على آخر جلسة */
 window.__newMemo=function(){mfOpen=false;mfAuto='';var $=function(i){return document.getElementById(i)};
- ['regInfo','regCases','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','momAcqDate','crimCase','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'].forEach(function(f){var e=$(f);if(e)e.value=''});
+ ['regInfo','regCases','regRaw','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','momAcqDate','crimCase','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'].forEach(function(f){var e=$(f);if(e)e.value=''});
  CHK.forEach(function(f){var e=$(f);if(e)e.checked=false});try{$('reqMode').value='auto'}catch(_){}$('g').value='m';$('g').dataset.manual='';try{window.__setDefN('2');$('via').value='جدت{h} لوالدت{h}';$('deadParent').value='الأم';$('year').dataset.man=''}catch(_){}
  try{state.apps=null;state.dirty=false;$('review').innerHTML=''}catch(e){}var rh=$('rollHit');if(rh)rh.textContent='';
  var ss=$('rSes');if(ss&&ss.value){var d=ss.value.split('|')[0];$('session').value=d.replace(/\d/g,function(x){return '٠١٢٣٤٥٦٧٨٩'[x]})}
@@ -2179,7 +2185,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  gj=function(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}},sj=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
  nz=function(x){return String(x||'').replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()},
  numK=function(){return toEn($('num').value).replace(/\D/g,'')},esc=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
- var F=['regInfo','regCases','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt','hfDocs','hfPages'],
+ var F=['regInfo','regCases','regRaw','reqMode','regN','lawyerG','sifa2Name','type','num','year','session','roll','g','names','prisoner','defN','defName','defLabel','birth','requests','zaem','reply','mufawwad','report','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','via','momAcqDate','crimCase','deadParent','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt','hfDocs','hfPages'],
      K=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd','tawid'];
  function snap(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value});K.forEach(function(f){var e=$(f);if(e)o[f]=e.checked});return o}
  function load(o){try{var rv=$('review');rv.innerHTML=''}catch(_){}F.forEach(function(f){var e=$(f);if(!e)return;if(o[f]!=null)e.value=o[f];else if(window.__xnew&&window.__xnew.indexOf(f)>=0)e.value=''});K.forEach(function(f){var e=$(f);if(e)e.checked=!!o[f]});if(o.g)$('g').dataset.manual='1';try{window.__autoG()}catch(_){}
@@ -2259,7 +2265,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   defs.forEach(function(k){var r=window.__xstat&&window.__xstat(c,k);if(!r)return;if(r.miss.length)W.push('دفع «'+k+'» ناقص: '+r.miss.map(function(x){return x[1]}).join('، '));if(r.bad)W.push('دفع «'+k+'»: '+r.bad)});
   /* ٣٫٣٤: الخانات الرئيسية الفاضية فى سطر واحد أول المراجعة */
   try{var em=window.__mainEmpty(c);if(em.length)W.unshift('خانات رئيسية فاضية: '+em.map(function(f){return f[1]}).join('، '))}catch(_){}
-  try{var t32=ENG.TYPES[c.type]||{};if(t32.std&&t32.rk!=='ip'&&window.__regReqCount&&!window.__regReqCount(c.requests)&&!((window.__regCases&&window.__regCases(c))||[]).length)W.push('مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى خانة «القضايا»')}catch(_){}
+  try{var t32=ENG.TYPES[c.type]||{};if(t32.std&&t32.rk!=='ip'&&window.__regReqCount&&!window.__regReqCount(c.requests)&&!((window.__regCases&&window.__regCases(c))||[]).length&&!(window.__caseSkip&&window.__caseSkip(c)))W.push('مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى خانة «القضايا»')}catch(_){}
   var hit=$('rollHit');if(hit&&/مش في الرول/.test(hit.textContent))W.push('رقم الدعوى مش موجود فى الرول المحمّل');
   return W}
  /* ٣٫٨: لو لغيت بسبب بيانات دفع ناقصة ← يفتح الخانة ويحط المؤشر فيها */
@@ -2568,7 +2574,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   if(miss.length){alert('كمّل الأول: '+miss.join('، '));return false}
   if(i===1&&!$('zaem').value.trim()&&!confirm('شرح الدعوى فاضى. تكمل؟'))return false;return true}
  S.forEach(function(d,i){d.querySelector('summary').addEventListener('click',function(e){e.preventDefault();if(i>MAX){$('stepNow').textContent='⬅ كمّل خطوة '+toAr(MAX+1)+' الأول واضغط «التالى»';return}go(i===CUR&&d.open?i:i)});
-  var nx=d.querySelector('.stNext');if(nx)nx.onclick=function(){if(check(i)){var j=i+1;while(S[j+1]&&S[j].style.display==='none')j++;go(j);if(j===4&&window.__doneBox)setTimeout(window.__doneBox,550)}};
+  var nx=d.querySelector('.stNext');if(nx)nx.onclick=function(){if(!check(i))return;var nxt=function(){var j=i+1;while(S[j+1]&&S[j].style.display==='none')j++;go(j);if(j===4&&window.__doneBox)setTimeout(window.__doneBox,550)};if(i===1&&window.__caseAsk&&window.__caseAsk(nxt))return;nxt()};
   var pv=d.querySelector('.stPrev');if(pv)pv.onclick=function(){var j=i-1;while(j>0&&S[j].style.display==='none')j--;go(j)}});
  document.addEventListener('input',function(){clearTimeout(window.__stT);window.__stT=setTimeout(stat,300)});document.addEventListener('change',function(){setTimeout(stat,50)});
  /* بدء مذكرة جديدة + بعد الإنشاء كل حاجة تتمسح */
@@ -2591,11 +2597,16 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  var tab=function(){return localStorage.getItem('naib_tab')==='reg'?'reg':'mt'};
  /* لوحة القضايا تتنقل تحت الطلبات */
  var rq=$('requests'),pn=$('regPanel');try{var lr=rq.closest('label');lr.parentNode.insertBefore(pn,lr.nextSibling);var rb=$('regBox');pn.parentNode.insertBefore(rb,pn)}catch(_){}
- var last=null,zN=0;
+ var last=null,lastR='',zN=0,h1=document.querySelector('header h1'),MINE=!!h1&&h1.textContent.trim()==='نائب الدولة';
  function get(){try{return JSON.parse($('regCases').value||'[]')||[]}catch(_){return []}}
  function put(a){$('regCases').value=JSON.stringify(a);last=$('regCases').value}
  function cnt(a){return a.filter(function(x){return String(x.t||'').trim()}).length}
  function draw(){var a=get();if(!a.length)a=[{t:'',tf:''}];var t=ENG.TYPES[$('type').value]||{},ad=t.rk==='ad',box=$('rcRows');box.innerHTML='';
+  /* ٤٫٩: العادية: خانة واحدة تتلصق فيها كل القضايا — فى «نائب الدولة» بس */
+  if(MINE){var rw=$('regRaw');if(ad&&!rw.value.trim()&&cnt(get()))rw.value=get().filter(function(x){return String(x.t||'').trim()}).map(function(x,i,L){return (L.length>1?A(i+1)+'- ':'')+String(x.t).trim()}).join('\n');
+   if(!ad&&rw.value.trim()&&!cnt(get())){put(window.__rawSplit(rw.value).map(function(t){return {t:t,tf:''}}));a=get()}
+   $('rcAdd').hidden=ad;if(ad){var ta=document.createElement('textarea');ta.dataset.rc='raw';ta.rows=5;ta.style.cssText='width:100%;min-height:110px;margin:4px 0';ta.placeholder='الصق القضايا المطلوب محوها هنا كلها مرة واحدة — هتتكتب فى المذكرة زى ما هى';ta.value=rw.value;
+    ta.addEventListener('input',function(){rw.value=ta.value;note();bump()});ta.addEventListener('paste',function(){setTimeout(function(){var v=window.__rawTidy(ta.value);if(v!==ta.value){ta.value=v;ta.dispatchEvent(new Event('input',{bubbles:true}))}},0)});box.appendChild(ta);last=$('regCases').value;lastR=rw.value;note();return}}
   a.forEach(function(x,i){var r=document.createElement('div');r.className='row';r.style.cssText='gap:6px;margin:4px 0;align-items:flex-start';
    r.innerHTML='<b style="min-width:22px;padding-top:8px">'+A(i+1)+'-</b><textarea data-rc="t" rows="2" style="flex:2;min-height:38px" placeholder="القضية رقم ٠٠٠٠ لسنة ٢٠٢٠ جنايات/جنح … (بنوعها)"></textarea>'+(ad?'':'<textarea data-rc="tf" rows="2" style="flex:2;min-height:38px" placeholder="التصرف فيها (فاضى لو ملهاش تصرف)"></textarea>')+'<button type="button" class="btn sec" data-rx style="padding:2px 8px">✕</button>';
    r.querySelector('[data-rc=t]').value=x.t||'';var f=r.querySelector('[data-rc=tf]');if(f)f.value=x.tf||'';
@@ -2603,11 +2614,11 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
    r.querySelector('[data-rx]').onclick=function(){var b=get();b.splice(i,1);put(b);draw();bump();try{window.__save&&window.__save()}catch(_){}document.dispatchEvent(new Event('input'))};
    box.appendChild(r)});last=$('regCases').value;note()}
  var bT;function bump(){clearTimeout(bT);bT=setTimeout(function(){try{window.__sug()}catch(_){}},700)}
- function note(){var c=window.__ctx(),n=window.__regCount(c),t=ENG.TYPES[c.type]||{},a=cnt(get());
+ function note(){var c=window.__ctx(),n=window.__regCount(c),t=ENG.TYPES[c.type]||{},a=MINE&&t.rk==='ad'?(String(c.regRaw||'').trim()?1:0):cnt(get());if(MINE)lastR=c.regRaw||'';
   var rq=window.__regReqCount?window.__regReqCount(c.requests):1,man=$('regN')&&$('regN').value!=='auto',warn=!a&&!rq;
   $('rcNote').style.color=warn?'#c0392b':'';$('rcNote').style.fontWeight=warn?'bold':'';
   var dp=man||a||!window.__regDup?[]:window.__regDup(c.requests);if(dp.length){$('rcNote').style.color='#b45309';$('rcNote').style.fontWeight='bold'}
-  $('rcNote').textContent=dp.map(function(x){return '⚠ القضية '+ENG.toAr(x.no)+' لسنة '+ENG.toAr(x.y)+' مكررة فى البندين '+ENG.toAr(x.a)+' و'+ENG.toAr(x.b)+' — راجع العريضة · '}).join('')+(warn?'⚠ مفيش رقم قضية فى الطلبات — لازم تكتب القضية بنفسك فى الخانة اللى تحت · ':'')+(a||warn?'':man?'':'(اتقرى من الطلبات'+(window.__regReqList?': '+window.__regReqList(c.requests).slice(0,6).map(function(x){return ENG.toAr(x[0].replace('/',' لسنة '))}).join(' ، '):'')+') ')+(man?'(العدد اخترته بإيدك) ':'')+(window.__nBadge?(window.__nBadge(n,man,warn),''):'← '+(n===1?'قضية':n===2?'قضيتين':'قضايا'))+(t.rk==='ad'?' · لو القضايا مكتوبة فى الطلبات التطبيق هيقول «المبينة بعريضة دعواه»':' · القضية اللى ليها تصرف بيتكتب تحتها رد الاعتبار');
+  $('rcNote').textContent=dp.map(function(x){return '⚠ القضية '+ENG.toAr(x.no)+' لسنة '+ENG.toAr(x.y)+' مكررة فى البندين '+ENG.toAr(x.a)+' و'+ENG.toAr(x.b)+' — راجع العريضة · '}).join('')+(warn?'⚠ مفيش رقم قضية فى الطلبات — '+(MINE&&t.rk==='ad'?'الصق القضايا فى الخانة اللى تحت · ':'لازم تكتب القضية بنفسك فى الخانة اللى تحت · '):'')+(a||warn?'':man?'':'(اتقرى من الطلبات'+(window.__regReqList?': '+window.__regReqList(c.requests).slice(0,6).map(function(x){return ENG.toAr(x[0].replace('/',' لسنة '))}).join(' ، '):'')+') ')+(man?'(العدد اخترته بإيدك) ':'')+(window.__nBadge?(window.__nBadge(n,man,warn),''):'← '+(n===1?'قضية':n===2?'قضيتين':'قضايا'))+(t.rk==='ad'?' · لو القضايا مكتوبة فى الطلبات التطبيق هيقول «المبينة بعريضة دعواه»':' · القضية اللى ليها تصرف بيتكتب تحتها رد الاعتبار');
   if(n!==zN){zN=n;var z=$('zaem');if(z&&isReg(c.type)){try{var old=z.dataset.auto==='1';
     /* ٣٫٣٢: شرح الدعوى لو لسه زى النص الجاهز (لقضية/قضيتين/قضايا) بيتغير مع العدد حتى بعد فتح البرنامج من جديد */
     for(var q=1;q<=3&&!old&&z.value.trim();q++){window.__regNForce=q;old=z.value.trim()===String(window.__zaemDef(c.type)).trim()}window.__regNForce=0;
@@ -2620,7 +2631,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   $('sifa2Box').classList.toggle('hidden',!$('sifa2').checked);
   document.querySelectorAll('.regOnly').forEach(function(e){e.classList.toggle('hidden',!r)});
   var w=$('waqfL');if(w)w.classList.toggle('hidden',r);
-  if($('regCases').value!==last||pn.dataset.ty!==ty){pn.dataset.ty=ty;draw()}else note()};
+  if($('regCases').value!==last||(MINE&&t.rk==='ad'&&$('regRaw').value!==lastR)||pn.dataset.ty!==ty){pn.dataset.ty=ty;draw()}else note()};
  /* كارت «بيانات الدعوى» الفاضى يتشال */
  function oc(){document.querySelectorAll('details.step section.card').forEach(function(sec){var h=sec.querySelector('h2');if(!h||!/بيانات الدعوى/.test(h.textContent))return;var f=[].filter.call(sec.querySelectorAll('input,select,textarea'),function(e){return e.type!=='hidden'&&!e.closest('.hidden')});sec.style.display=f.length?'':'none'})}
  var oV=window.__regVis;window.__regVis=function(){oV();try{oc()}catch(_){}};

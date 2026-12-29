@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٨ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٩ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1620,14 +1620,20 @@ function vis(){var t=ENG.TYPES[$('type').value]||{};try{var cx=(window.__CT||{})
  $('birthBox').classList.toggle('hidden',!$('art2').checked);try{window.__refVis&&window.__refVis()}catch(_){}try{window.__regVis&&window.__regVis()}catch(_){}}
 function ctx(){var c={};FIELDS.forEach(function(f){c[f]=$(f).value});CHK.forEach(function(f){c[f]=$(f).checked});
  c.names=c.names.trim();try{window.__plInfo&&Object.assign(c,window.__plInfo(c.names,c.g,c.plHon))}catch(_){}c.firstName=c.names;try{window.__regCtx&&window.__regCtx(c)}catch(_){}if(c.refd&&c.refRep==='none'){c.report='';c.mufawwad=''}return c}
-function renderDefs(){var box=$('defs');box.innerHTML='';
- state.defs.forEach(function(k,i){if(noDef(k)||(hidDef(k)&&!state.on[k]))return;var d=document.createElement('div');d.className='def'+(state.on[k]?'':' off');d.dataset.dk=k;
+/* ٣٫٩٩: المتعلّم بس هو اللى ظاهر، والباقى ملموم بزرار. الخمسة بتوع «دفوع إضافية» مابيتكرروش هنا */
+var XD=['سابقة فصل','وكالة','ميعاد','مصلحة','تعليقى'],offOpen=false;
+function vis1(k){return state.on[k]||(offOpen&&XD.indexOf(k)<0&&!noDef(k)&&!hidDef(k))}
+function near(i,s){for(var j=i+s;j>=0&&j<state.defs.length;j+=s)if(vis1(state.defs[j])&&!noDef(state.defs[j]))return j;return -1}
+window.__offClose=function(){if(offOpen){offOpen=false;renderDefs()}};
+function renderDefs(){var box=$('defs'),nOff=0;box.innerHTML='';
+ state.defs.forEach(function(k,i){if(noDef(k)||(hidDef(k)&&!state.on[k]))return;if(!state.on[k]){if(XD.indexOf(k)>=0)return;nOff++;if(!offOpen)return}var d=document.createElement('div');d.className='def'+(state.on[k]?'':' off');d.dataset.dk=k;
   d.innerHTML='<input type="checkbox" '+(state.on[k]?'checked':'')+'><b>'+NAMES[k]+'</b><span class="note">'+(window.__intif||String)(ENG.hd(ctx(),ENG.DEF_HEAD[k]))+'</span><span class="mv"><button title="لأعلى">▲</button><button title="لأسفل">▼</button></span>';
-  d.querySelector('input').onchange=function(e){state.on[k]=e.target.checked;try{window.__xset(k,e.target.checked)}catch(_){}renderDefs();syncReview()};
+  d.querySelector('input').onchange=function(e){state.on[k]=e.target.checked;if(e.target.checked){/* يدخل فى ترتيبه المعتاد بين المتعلّم */var O=ENG.ORDER,L=state.defs.filter(function(x){return x!==k}),at=-1,la=-1;L.forEach(function(x,n){if(state.on[x]){la=n;if(at<0&&O.indexOf(x)>O.indexOf(k))at=n}});L.splice(at<0?la+1:at,0,k);state.defs=L}try{window.__xset(k,e.target.checked)}catch(_){}renderDefs();syncReview()};
   var b=d.querySelectorAll('.mv button');
-  b[0].onclick=function(){if(i>0){state.defs.splice(i,1);state.defs.splice(i-1,0,k);renderDefs();syncReview()}};
-  b[1].onclick=function(){if(i<state.defs.length-1){state.defs.splice(i,1);state.defs.splice(i+1,0,k);renderDefs();syncReview()}};
+  b[0].onclick=function(){var j=near(i,-1);if(j>=0){state.defs.splice(i,1);state.defs.splice(j,0,k);renderDefs();syncReview()}};
+  b[1].onclick=function(){var j=near(i,1);if(j>=0){state.defs.splice(i,1);state.defs.splice(j,0,k);renderDefs();syncReview()}};
   box.appendChild(d)});
+ if(nOff){var ob=document.createElement('button');ob.type='button';ob.className='btn sec';ob.id='offB';ob.style.cssText='justify-self:start;border:1px solid var(--acc);font-weight:700';ob.textContent=offOpen?'➖ اقفل باقى الدفوع':'➕ باقى الدفوع ('+ENG.toAr(nOff)+')';ob.onclick=function(){offOpen=!offOpen;renderDefs()};box.appendChild(ob)}
  updName();try{window.__xcards&&window.__xcards()}catch(e){console.warn('٣٫٣٥',e)}}
 /* ٣٫٥٨: جنسية أصول من غير دفع الانتفاء خالص */
 /* ٣٫٧١: دفوع مالهاش نص مناسب للنوع ده ماتظهرش (إلا لو متعلّمة من قبل) */
@@ -2509,7 +2515,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   var n=($('num').value||'').trim(),nm=($('names').value||'').trim();S[0].querySelector('.stS').textContent=n?toAr(n)+' لسنة '+($('year').value||'')+(nm?' — '+nm:''):'';
   S[3].querySelector('.stS').textContent=(window.__intif||String)((window.__chosen?window.__chosen():[]).join(' · '));
   $('stepNow').textContent=n?('الشغال دلوقتى: '+toAr(n)+(nm?' — '+nm:'')+' · خطوة '+toAr(CUR+1)+' من '+toAr(S.length)):'ابدأ من «بيانات الدعوى» أو اختار دعوى من الرول'}
- function go(i,scroll){CUR=i;if(i>MAX)MAX=i;S.forEach(function(d,j){d.open=j===i});stat();if(i===4){try{if(!$('review').children.length)$('prep').click()}catch(_){}}if(i===3){try{var ch=window.__chosen(),mfv=String($('mufawwad').value||'').split('+').filter(function(k){return k&&k!=='لصالحه'});if(!ch.length||mfv.some(function(k){return ch.indexOf(k)<0})){clearTimeout(window.__detT);window.__sug();ch=window.__chosen()}$('xdefs').open=false}catch(_){}}if(scroll!==false)setTimeout(function(){S[i].scrollIntoView({behavior:'smooth',block:'start'})},60)}
+ function go(i,scroll){CUR=i;if(i>MAX)MAX=i;S.forEach(function(d,j){d.open=j===i});stat();if(i===4){try{if(!$('review').children.length)$('prep').click()}catch(_){}}if(i===3){try{var ch=window.__chosen(),mfv=String($('mufawwad').value||'').split('+').filter(function(k){return k&&k!=='لصالحه'});if(!ch.length||mfv.some(function(k){return ch.indexOf(k)<0})){clearTimeout(window.__detT);window.__sug();ch=window.__chosen()}$('xdefs').open=false;window.__offClose()}catch(_){}}if(scroll!==false)setTimeout(function(){S[i].scrollIntoView({behavior:'smooth',block:'start'})},60)}
  function check(i){var miss=[];
   if(i===0){if(!$('num').value.trim())miss.push('رقم الدعوى');if(!$('names').value.trim())miss.push('اسم المدعي');if(!$('session').value.trim())miss.push('الجلسة')}
   if(i===3){var c=window.__chosen?window.__chosen():[];if(!c.length){try{window.__sug()}catch(_){}c=window.__chosen();if(!c.length)miss.push('دفع واحد على الأقل')}}

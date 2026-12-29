@@ -343,7 +343,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٤ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٥ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -2207,7 +2207,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   var hit=$('rollHit');if(hit&&/مش في الرول/.test(hit.textContent))W.push('رقم الدعوى مش موجود فى الرول المحمّل');
   return W}
  /* ٣٫٨: لو لغيت بسبب بيانات دفع ناقصة ← يفتح الخانة ويحط المؤشر فيها */
- window.__mainEmpty=function(c){var L=[['num','رقم الدعوى'],['year','السنة القضائية'],['session','الجلسة'],['roll','رقم الرول'],['names','اسم المدعي'],['defName','المدعى عليهم'],['requests','الطلبات'],['zaem','شرح الدعوى']],o=[];L.forEach(function(f){var e=$(f[0]);if(!e||e.closest('.hidden'))return;var v=c&&c[f[0]]!=null?c[f[0]]:e.value;if(!String(v||'').trim())o.push(f)});return o};
+ window.__review5=review;window.__mainEmpty=function(c){var L=[['num','رقم الدعوى'],['year','السنة القضائية'],['session','الجلسة'],['roll','رقم الرول'],['names','اسم المدعي'],['defName','المدعى عليهم'],['requests','الطلبات'],['zaem','شرح الدعوى']],o=[];L.forEach(function(f){var e=$(f[0]);if(!e||e.closest('.hidden'))return;var v=c&&c[f[0]]!=null?c[f[0]]:e.value;if(!String(v||'').trim())o.push(f)});return o};
  function goMiss(c){try{var em=window.__mainEmpty(c);if(em.length){var e0=$(em[0][0]);var dd=e0.closest('details');if(dd)dd.open=true;e0.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e0.focus();em.forEach(function(f){var e=$(f[0]);e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},5000)})},300);return}}catch(_){}var XS=function(d){var r=window.__xstat&&window.__xstat(c,d);return r&&(r.miss[0]||r.bad)?r:null},k=(c.defs||[]).find(XS);if(!k)return;var x3=XS(k),miss={};miss[k]=(x3.miss[0]||[x3.fix||'xdefs'])[0];try{window.__xopen(k)}catch(_){}var x=$('xdefs');if(x)x.open=true;var e=$(miss[k]);if(e){e.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){e.focus();e.style.outline='3px solid #e8a317';setTimeout(function(){e.style.outline=''},4000)},300)}}
  /* ٣٫١١: مراجعة لغوية قبل الإنشاء */
  var FIX=[['إبعادة','إبعاده'],['ابعادة','إبعاده'],['ترحيلة','ترحيله'],['إلية','إليه'],['اليه','إليه'],['علية','عليه'],['لدية','لديه'],['فية','فيه'],['عنة','عنه'],['دعواة','دعواه'],['طلباتة','طلباته'],['اسمة','اسمه'],['قرارة','قراره'],['ضدة','ضده'],['حقة','حقه'],['وكالتة','وكالته'],['ادعاءاتة','ادعاءاته'],['إقامتة','إقامته'],['اقامتة','إقامته'],['جنسيتة','جنسيته'],['والدتة','والدته'],['والدة','والده',1],['إدراجة','إدراجه'],['ادراجة','إدراجه'],['ميلادة','ميلاده'],['إبعادها','إبعادها'],['محاكمتة','محاكمته'],['حبسة','حبسه'],['منعة','منعه'],['سفرة','سفره'],['دعواها','دعواها'],['الدعوي','الدعوى'],['دعوي','دعوى'],['المدعي عليه','المدعى عليه'],['المدعي عليهما','المدعى عليهما'],['إلي','إلى'],['الي','إلى'],['حتي','حتى'],['مدي','مدى'],['لدي','لدى'],['متي','متى'],['تتمتع','تتمتع']];
@@ -2225,9 +2225,9 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   try{var Lr=lintAll();if(window.__lintNew)Lr.R=[];/* ٣٫٤٠: المراجعة اللغوية الجديدة فى lint.js */if(Lr.R.length||Lr.dots.length){var msg='✍ مراجعة لغوية:\n';Lr.R.forEach(function(r){msg+='• '+r.where+': '+r.L.map(function(f){return f[0]+' ← '+f[1]}).join('، ')+'\n'});
     if(Lr.dots.length)msg+='• فيه «....» فاضية فى: '+Lr.dots.join('، ')+' (مش بتتصلح لوحدها)\n';
     if(Lr.R.length){var __c=window.__choice?window.__choice(msg,'صلّح وكمّل','كمّل زى ما هى'):confirm(msg+'\nOK = صلّح الحاجات دى وكمّل · Cancel = كمّل زى ما هى');if(__c===null)return;if(__c){Lr.R.forEach(function(r){r.el.value=lintFix(r.el.value);r.el.dispatchEvent(new Event('input',{bubbles:true}))})}}
-    else if(!confirm(msg+'\nتكمل؟'))return}}catch(er){console.error(er)}
+    else if(window.__doneAck!==undefined&&window.__doneAck===window.__doneSig()){}else if(window.__doneBox){window.__doneBox();return}else if(!confirm(msg+'\nتكمل؟'))return}}catch(er){console.error(er)}
   var c=window.__ctx();c.defs=window.__chosen();
-  var W=review(c);if(W.length&&!confirm('⚠ مراجعة قبل التحميل:\n• '+W.join('\n• ')+'\n\nتكمل وتطلّع المذكرة؟'))return goMiss(c);
+  var W=review(c);if(W.length&&window.__doneBox){if(window.__doneAck!==window.__doneSig()){window.__doneBox();return}}else if(W.length&&!confirm('⚠ مراجعة قبل التحميل:\n• '+W.join('\n• ')+'\n\nتكمل وتطلّع المذكرة؟'))return goMiss(c);
   CUR={c:window.__ctx(),o:snap(),defs:c.defs};return old.call(this,e)};
  /* بعد نجاح المذكرة: سجل + حافظة + رد الجهة + مسح المسودة */
  var LOG=gj('naib_log',[]),md=window.__rollMarkDone;
@@ -2512,7 +2512,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   if(miss.length){alert('كمّل الأول: '+miss.join('، '));return false}
   if(i===1&&!$('zaem').value.trim()&&!confirm('شرح الدعوى فاضى. تكمل؟'))return false;return true}
  S.forEach(function(d,i){d.querySelector('summary').addEventListener('click',function(e){e.preventDefault();if(i>MAX){$('stepNow').textContent='⬅ كمّل خطوة '+toAr(MAX+1)+' الأول واضغط «التالى»';return}go(i===CUR&&d.open?i:i)});
-  var nx=d.querySelector('.stNext');if(nx)nx.onclick=function(){if(check(i)){var j=i+1;while(S[j+1]&&S[j].style.display==='none')j++;go(j)}};
+  var nx=d.querySelector('.stNext');if(nx)nx.onclick=function(){if(check(i)){var j=i+1;while(S[j+1]&&S[j].style.display==='none')j++;go(j);if(j===4&&window.__doneBox)setTimeout(window.__doneBox,550)}};
   var pv=d.querySelector('.stPrev');if(pv)pv.onclick=function(){var j=i-1;while(j>0&&S[j].style.display==='none')j--;go(j)}});
  document.addEventListener('input',function(){clearTimeout(window.__stT);window.__stT=setTimeout(stat,300)});document.addEventListener('change',function(){setTimeout(stat,50)});
  /* بدء مذكرة جديدة + بعد الإنشاء كل حاجة تتمسح */

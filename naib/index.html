@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫٧ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٤٫٨ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -818,9 +818,17 @@ var ENG = (function () {
       'ومن ثم الدعوي الماثلة جاءت مفتقرة لسندها والدليل عليها مما يستوجب الحكم برفضها.'];
   }
   /* ٣٫٠: صيغة التطبيق حسب الطلبات: وقف تنفيذ ثم إلغاء / إلغاء / وقف تنفيذ */
+  /* ٤٫٨: «وقف تنفيذ» بكل صيغه فى الطلبات: «بوقف ثم إلغاء» و«بوقف القرار» و«بصفة مستعجلة بوقف…» (مش وقف الدعوى/الخصومة) */
+  function wq(t) {
+    t = String(t || '').replace(/[\u064b-\u0652\u0640]/g, '');
+    return /(?:وقف|[إا]يقاف)\s*(?:ال)?تنفيذ/.test(t) ||
+      /(?:^|[^ء-ي])(?:و?ب|و?ال|و)?(?:وقف|[إا]يقاف)\s*[،,]?\s*(?:(?:ثم|و)\s*(?:بال|ب|ال)?[إا]لغاء|(?:هذا\s+)?(?:ال)?قرار)/.test(t) ||
+      /بصف[ةه]\s*(?:مستعجل|عاجل)[ةه]\s*[:،,\-–]*\s*(?:الحكم\s*)?ب?(?:وقف|[إا]يقاف)(?!\s*(?:ال)?(?:دعو|خصوم|سير|عقوب))/.test(t);
+  }
+  setTimeout(function () { ENG.wq = wq; }, 0);
   function modeOf(c) {
     var r = String(c.requests || ''); if (!r.trim()) return '';
-    var w = /وقف\s*(ال)?تنفيذ/.test(r), l = /[إا]لغاء/.test(r);
+    var w = wq(r), l = /[إا]لغاء/.test(r);
     return w && l ? 'وقف تنفيذ ثم إلغاء' : (l ? 'إلغاء' : (w ? 'وقف تنفيذ' : ''));
   }
   function prevBs(c) { return toAr((c.prevBase || '').trim().replace(/^(?:و?(?:إذ\s+)?شيدت?\s+(?:الحكم|المحكمة)\s+قضا[ءئأ]?ها?ه?\s+)?(?:على\s+)?["“”\s]*/, '').replace(/[\s.،,"“”]+$/, '')) || '....'; }
@@ -1260,7 +1268,7 @@ var ENG = (function () {
   }
   function refText(c) {
     var D = function (x) { return toAr(String(x || '').trim().replace(/\s*م\s*$/, '')); }, d = D(c.refDate), m = D(c.refMuf || c.resDate), k = refKind(c);
-    var u = c.refUrg ? c.refUrg === '1' : /وقف\s*(ال)?تنفيذ/.test(c.requests || ''), ci = String(c.refCirc || '').trim();
+    var u = c.refUrg ? c.refUrg === '1' : wq(c.requests), ci = String(c.refCirc || '').trim();
     var rep = toAr(String(c.report || '').trim().replace(/^\(|\)$/g, '').trim()), R = rep ? ' والذى ارتأى الحكم :\n( ' + rep + ' )' : '';
     var s = 'وقد جرى نظر ' + (u ? 'الشق العاجل من الدعوى' : 'الدعوى') + ' أمام ' + refCourt(c) + (ci ? ' ' + (/^الدائرة/.test(ci) ? '' : 'الدائرة ') + toAr(ci) : '') + ' على النحو الثابت ';
     var to = 'إحالتها إلى الدائرة الأولى بالقاهرة بذات المحكمة للاختصاص', muf = 'إحالة الدعوى إلى هيئة مفوضى الدولة لتحضيرها وإعداد تقرير بالرأى القانونى ' + (u ? 'فى شقيها' : 'فيها');
@@ -1464,7 +1472,7 @@ if (typeof module !== 'undefined') module.exports = ENG;
  var oL=ENG.legal,oA=ENG.app,oS=ENG.suggest,oD=ENG.detect;
  ENG.legal=function(c,k){var x=CT[c.type];if(x&&x.legal&&x.legal[k])return dt(c,x.legal[k]).split('\n');return oL.apply(this,arguments)};
  ENG.app=function(c,k){var x=CT[c.type];if(x&&x.apps&&x.apps[k])return dt(c,x.apps[k]).split(/\n+/);return oA.call(this,x&&x.tak&&!c.claim?Object.assign({},c,{claim:dt(c,x.tak).replace(/^(الحكم\s+)?ب/,'').replace(/[،,]?\s*مع ما يترتب[\s\S]*$/,'')+' ، مع ما يترتب على ذلك من آثار'}):c,k)};
- ENG.suggest=function(c){var r=oS.apply(this,arguments),x=CT[c.type];if(x&&x.defs&&x.defs.length){var L=x.defs.slice();r.list.forEach(function(k){if(L.indexOf(k)<0&&['وكالة','صفة','بطلان','سابقة فصل','ميعاد','مصلحة','لجنة','ولائى'].indexOf(k)>=0&&ENG.MF(c,k))L.unshift(k)});if(x.reg&&!c.lajna&&!(c.waqf||/وقف\s*(ال)?تنفيذ/.test(c.requests||''))&&L.indexOf('لجنة')<0)L.push('لجنة');r.list=ENG.ORDER.filter(function(k){return L.indexOf(k)>=0});r.why=['دفوع النوع «'+c.type+'» زى المذكرة اللى اتعمل منها'].concat(r.why.filter(function(w){return /تقرير المفوضين/.test(w)}))}return r};
+ ENG.suggest=function(c){var r=oS.apply(this,arguments),x=CT[c.type];if(x&&x.defs&&x.defs.length){var L=x.defs.slice();r.list.forEach(function(k){if(L.indexOf(k)<0&&['وكالة','صفة','بطلان','سابقة فصل','ميعاد','مصلحة','لجنة','ولائى'].indexOf(k)>=0&&ENG.MF(c,k))L.unshift(k)});if(x.reg&&!c.lajna&&!(c.waqf||ENG.wq(c.requests))&&L.indexOf('لجنة')<0)L.push('لجنة');r.list=ENG.ORDER.filter(function(k){return L.indexOf(k)>=0});r.why=['دفوع النوع «'+c.type+'» زى المذكرة اللى اتعمل منها'].concat(r.why.filter(function(w){return /تقرير المفوضين/.test(w)}))}return r};
  ENG.detect=function(t){var r=oD.apply(this,arguments);Object.keys(CT).forEach(function(n){var kw=(CT[n].kw||'').split(/[،,]/).map(function(s){return s.trim()}).filter(Boolean);if(kw.length&&kw.some(function(w){return String(t||'').indexOf(w)>=0}))r.type=n});return r};
 })();
 </script>
@@ -1497,7 +1505,7 @@ var isReg=function(t){var x=ENG.TYPES[t];return !!(x&&x.reg)};
 window.__isReg=isReg;
 /* ===== الطلبات ===== */
 function norm(t){return String(t||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[إأآ]/g,'ا')}
-function reqAuto(t){t=norm(t);var w=/(وقف|ايقاف)\s*(ال)?تنفيذ/.test(t),i=/(^|[^ا-ي])(ب|و|بال|ال)?الغاء/.test(t)||/بالغاء|الالغاء|والغاء|بإلغاء/.test(t);return w&&!i?'waqf':w?'both':'ilgha'}
+function reqAuto(t){t=norm(t);var w=ENG.wq(t),i=/(^|[^ا-ي])(ب|و|بال|ال)?الغاء/.test(t)||/بالغاء|الالغاء|والغاء|بإلغاء/.test(t);return w&&!i?'waqf':w?'both':'ilgha'}
 function mode(c){var m=c.reqMode;return m&&m!=='auto'?m:reqAuto(c.requests)}
 function REQ(c){return {both:'بوقف تنفيذ ثم إلغاء',ilgha:'بإلغاء',waqf:'بوقف تنفيذ'}[mode(c)]}
 window.__regREQ=REQ;
@@ -2242,7 +2250,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  function review(c){var W=[];try{window.__revWarn&&window.__revWarn(c).forEach(function(x){W.push(x)})}catch(_){}if(/^[dpen]$/.test(c.g)&&!/\sو[آأ]خر(ى|ين|يات)?$/.test(c.names||''))W.push('المدعون أكثر من واحد والاسم من غير «وآخر/وأخرى/وآخرين/وأخريات»');var z=nz(c.zaem+' '+c.requests),t=ENG.TYPES[c.type]||{},defs=c.defs||[];z=z.replace(/المدعي علي(هم|هما|ها|ه)/g,' ');
   if(c.g==='m'&&/(^| )(انها|مولوده|المدعيه)( |$)/.test(z))W.push('المدعى «مذكر» بس شرح الدعوى أو الطلبات فيها صيغة مؤنث');
   if(c.g==='f'&&/(^| )(انه|مولود|المدعي)( |$)/.test(z.replace(/انها|المدعيه|مولوده/g,'')))W.push('المدعية «مؤنث» بس شرح الدعوى أو الطلبات فيها صيغة مذكر');
-  if(!t.nat&&/وقف/.test(c.requests||'')&&defs.indexOf('لجنة')>=0)W.push('الطلبات فيها وقف تنفيذ ومعلّم دفع ٧ لسنة ٢٠٠٠ (مش جنسية)');
+  if(!t.nat&&ENG.wq(c.requests)&&defs.indexOf('لجنة')>=0)W.push('الطلبات فيها وقف تنفيذ ومعلّم دفع ٧ لسنة ٢٠٠٠ (مش جنسية)');
   if(ENG.MF(c,'لصالحه')&&defs.indexOf('رفض')<0)W.push('تقرير المفوضين ضد الدولة ومفيش دفع رفض يتحط فيه الرد على التقرير');
   if((c.report||'').trim()&&!c.mufawwad)W.push('«ما انتهى إليه التقرير» مكتوب ومش محدد هو لصالح الدولة ولا ضدها');
   if(t.nat&&!t.noReply&&!(c.reply||'').trim())W.push('رد الجهة فاضى');

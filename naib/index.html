@@ -343,7 +343,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٣ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٤ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -385,7 +385,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 <label id="plTailBox">ومعه<select id="plTail"><option value="">لوحده</option><option>وآخر</option><option>وأخرى</option><option>وآخرين</option><option>وأخريات</option></select><small class="note" id="plSay"></small></label>
 <label class="wide">اسم المدعي<input id="names"></label>
 <label class="wide hidden" id="prisonerBox"><span id="prisonerLbl">اسم المسجون</span><input id="prisoner"></label>
-<label>المدعى عليهم<select id="defN"><option value="1">وزير الداخلية فقط (بصفته)</option><option value="2" selected>وزير الداخلية وآخر (بصفتيهما)</option><option value="3">وزير الداخلية وآخرين (بصفاتهم)</option></select></label>
+<label>المدعى عليهم<select id="defN"><option value="1">وزير الداخلية فقط (بصفته)</option><option value="2" selected>وزير الداخلية وآخر (بصفتيهما)</option><option value="3">وزير الداخلية وآخرين (بصفاتهم)</option></select><small class="note" id="defRoll"></small></label>
 <label class="wide">نص المدعى عليهم<input id="defName" value="السيد / وزير الداخلية وآخر   بصفتيهما"></label>
 <label>الصفة<input id="defLabel" value='"مدعى عليهما"'></label>
 </div>
@@ -1891,10 +1891,10 @@ function show(){var q=nz(toEn($('rQ').value)),box=$('rList'),ss=$('rSes').value,
  if(L.length>300){var sm=document.createElement('small');sm.style.cssText='display:block;margin-top:6px;color:#b9770e';sm.textContent='يظهر أول ٣٠٠ من '+toAr(L.length)+' — اختر الجلسة أو ابحث.';box.appendChild(sm)}}
 function pick(c){if(!c)return;if(($('names').value.trim()||$('petition').value.trim())&&$('num').value.trim()&&toEn($('num').value).replace(/\D/g,'')!==c.num&&!confirm('هيحل محل بيانات الدعوى الحالية. تكمل؟'))return;
  var set=function(id,v){$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
- set('num',toAr(c.num));set('year',toAr(c.year));$('year').dataset.man='';clearTimeout(nT);set('session',toAr(c.date||''));set('roll',toAr(c.roll||''));set('names',c.pl);try{window.__defFromRoll&&window.__defFromRoll(c.def)}catch(_){}
+ set('num',toAr(c.num));set('year',toAr(c.year));$('year').dataset.man='';clearTimeout(nT);set('session',toAr(c.date||''));set('roll',toAr(c.roll||''));set('names',c.pl);try{window.__defDef&&window.__defDef();window.__defFromRoll(c.def)}catch(_){}
  window.__rollCur=c;try{save()}catch(e){}try{updName()}catch(e){}
  try{$('rollc').open=false}catch(e){}var m=$('genMsg');if(m)m.textContent='اتحملت من الرول: '+c.pl+' — '+toAr(c.num)+' لسنة '+toAr(c.year)+' · رول '+toAr(c.roll)+(c.prev?' · الجلسة السابقة '+toAr(c.prev):'');
- setTimeout(function(){var t=$('num');if(t)t.closest('section').scrollIntoView({behavior:'smooth',block:'start'})},60)}
+ setTimeout(function(){var t=$('num');if(t)(t.closest('details.step')||t).scrollIntoView({behavior:'smooth',block:'start'})},60)}
 window.__rollMarkDone=function(num,year){num=toEn(num).replace(/\D/g,'');year=toEn(year).replace(/\D/g,'');if(!num)return;DONE[num+'|'+year]=Date.now();sj('naib_done',DONE);show()};
 window.__rollLoad=async function(f){try{var o=parse(new Uint8Array(await f.arrayBuffer()),f.name);if(!o.rows.length){alert('مالقيتش شيت «موضوعى متنوع» ولا «موضوعى تسجيل» في الملف');return}RO=o;sj('naib_roll',RO);fillSes();sesFill();show();try{$('rollc').open=true}catch(e){}}catch(e){alert('تعذّر قراءة الرول: '+e.message)}};
 $('rollFile').onchange=function(){var f=this.files[0];this.value='';if(f)window.__rollLoad(f)};
@@ -1918,11 +1918,8 @@ fillSes();chips();show();if(!$('session').value.trim())sesFill()})();
 (function(){var $=function(i){return document.getElementById(i)},D={'1':['السيد / وزير الداخلية   بصفته','"مدعى عليه"'],'2':['السيد / وزير الداخلية وآخر   بصفتيهما','"مدعى عليهما"'],'3':['السيد / وزير الداخلية وآخرين   بصفاتهم','"مدعى عليهم"']};
 window.__setDefN=function(v){if(!D[v])return;$('defN').value=v;$('defName').value=D[v][0];$('defLabel').value=D[v][1];try{save()}catch(e){}try{updName()}catch(e){}};
 $('defN').addEventListener('change',function(){window.__setDefN(this.value)});
-window.__defFromRoll=function(t){t=String(t||'');if(/آخرين|اخرين|وآخرون|واخرون/.test(t))window.__setDefN('3');else if(/آخر|اخر/.test(t))window.__setDefN('2');
- else{t=t.replace(/\s+/g,' ').replace(/^\s*(السيد|السادة?)\s*\/\s*/,'').replace(/\s*(بصفته|بصفتيهما|بصفاتهم)\s*$/,'').trim();if(!t)return;
-  var n=t.split(/\s+و\s*(?=وزير|رئيس|مدير|محافظ|مساعد|النائب|نائب|مصلحة|الإدارة|الادارة)|[،,\-–]\s*/).filter(function(x){return x.trim()}).length;
-  if(n>=3)window.__setDefN('3');else if(n===2)window.__setDefN('2');
-  else{window.__setDefN('1');if(!/داخلي[ةه]/.test(t)){$('defName').value='السيد / '+t+'   بصفته'}}}};
+/* ٣٫٩٤: الرول مابقاش بيغيّر المدعى عليهم — بيتعرض المكتوب فيه بس */
+window.__defFromRoll=function(t){var n=$('defRoll');if(!n)return;t=String(t||'').replace(/\s+/g,' ').trim();n.textContent=t?'المكتوب فى الرول: '+t+' (للعلم بس)':''};
 })();
 
 /* ٢٫٥: شرح عام للدعوى لكل نوع (قالب قابل للتعديل) + مكان حفظ المذكرات */
@@ -2589,7 +2586,8 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   try{window.__vis();if(!init)window.__sug()}catch(_){}}
  bar.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){if(b.dataset.tab===tab())return;var has=($('num').value||$('names').value).trim();if(has&&!confirm('هتنقل لتاب «'+(b.dataset.tab==='reg'?'تسجيل':'متنوع')+'». بيانات المذكرة الحالية هتفضل زى ما هى — لو عايز تبدأ مذكرة جديدة دوس «بدء مذكرة جديدة». تكمل؟'))return;setTab(b.dataset.tab);if(!has||$('defN').value===(tab()==='reg'?'2':'3'))defDef()}});
  /* ٣٫٩٣: الافتراضى فى التسجيل «وزير الداخلية وآخرين» وفى المتنوع «وآخر» */
- function defDef(){try{window.__setDefN(tab()==='reg'?'3':'2')}catch(_){}}
+ function defDef(){try{window.__setDefN(tab()==='reg'?'3':'2');$('defRoll').textContent=''}catch(_){}}
+ window.__defDef=defDef;
  /* لو المسودة نوعها تسجيل افتح على تاب التسجيل */
  setTab(isReg($('type').value)?'reg':(tab()==='reg'&&!$('num').value.trim()?'reg':'mt'),true);
  if(!($('num').value||$('names').value).trim())defDef();

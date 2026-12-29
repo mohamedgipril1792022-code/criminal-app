@@ -298,6 +298,9 @@ textarea{min-height:70px;resize:vertical;line-height:1.7}
 .ckg{margin-top:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
 .ckg:not(:has(label:not(.hidden))){display:none}
 .ckh{font-size:14px}
+#xdefs{border:0;padding:0;margin:0}#xdefs>summary{list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#xdefs>summary::-webkit-details-marker{display:none}
+#xdB{background:var(--acc2);color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:9px 18px;font-weight:700;font-size:16px}#xdefs>summary:hover #xdB{background:var(--acc);color:#fff}#xdN.on{color:#1e6b34;font-weight:700}
+:root{color-scheme:only light}
 #refCard{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 #refCard .refT{flex-direction:row;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--ink)}
 #mfCard{border:2px solid #1e4e6e;border-radius:10px;padding:12px 14px;background:#fff;color:var(--ink)}
@@ -343,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٧ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٨ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -456,7 +459,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </div>
 </section>
 
-<section class="card"><details id="xdefs" open><summary><b>الدفوع الإضافية</b> <span class="note">علّم على الدفع يدخل المذكرة، أو دوس على اسمه تشوف خاناته</span></summary>
+<section class="card"><details id="xdefs"><summary><span id="xdB">➕ دفوع إضافية</span> <span class="note" id="xdN">سابقة الفصل · سند الوكالة · بعد الميعاد · زوال المصلحة · وقف تعليقى</span></summary>
 <input type="hidden" id="xman"><span id="urg7Home" class="hidden"><input type="checkbox" id="urg7"></span>
 <div id="xcards"><div class="xc" data-x="سابقة فصل"><div class="xh"><input type="checkbox" class="xon" aria-label="ضيف دفع سابقة الفصل"><button type="button" class="xt" aria-expanded="false"><b>سابقة الفصل</b><span class="xs"></span><span class="xa" aria-hidden="true">▾</span></button></div>
 <div class="xb" hidden><div class="grid"><label>رقم الدعوى السابقة<input id="prevCase" placeholder="٤١٧٥٩ لسنة ٧٦ ق"></label>
@@ -2506,7 +2509,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   var n=($('num').value||'').trim(),nm=($('names').value||'').trim();S[0].querySelector('.stS').textContent=n?toAr(n)+' لسنة '+($('year').value||'')+(nm?' — '+nm:''):'';
   S[3].querySelector('.stS').textContent=(window.__intif||String)((window.__chosen?window.__chosen():[]).join(' · '));
   $('stepNow').textContent=n?('الشغال دلوقتى: '+toAr(n)+(nm?' — '+nm:'')+' · خطوة '+toAr(CUR+1)+' من '+toAr(S.length)):'ابدأ من «بيانات الدعوى» أو اختار دعوى من الرول'}
- function go(i,scroll){CUR=i;if(i>MAX)MAX=i;S.forEach(function(d,j){d.open=j===i});stat();if(i===4){try{if(!$('review').children.length)$('prep').click()}catch(_){}}if(i===3){try{var ch=window.__chosen(),mfv=String($('mufawwad').value||'').split('+').filter(function(k){return k&&k!=='لصالحه'});if(!ch.length||mfv.some(function(k){return ch.indexOf(k)<0})){clearTimeout(window.__detT);window.__sug();ch=window.__chosen()}if(ch.some(function(k){return ['وكالة','سابقة فصل','ميعاد','مصلحة','تعليقى'].indexOf(k)>=0}))$('xdefs').open=true}catch(_){}}if(scroll!==false)setTimeout(function(){S[i].scrollIntoView({behavior:'smooth',block:'start'})},60)}
+ function go(i,scroll){CUR=i;if(i>MAX)MAX=i;S.forEach(function(d,j){d.open=j===i});stat();if(i===4){try{if(!$('review').children.length)$('prep').click()}catch(_){}}if(i===3){try{var ch=window.__chosen(),mfv=String($('mufawwad').value||'').split('+').filter(function(k){return k&&k!=='لصالحه'});if(!ch.length||mfv.some(function(k){return ch.indexOf(k)<0})){clearTimeout(window.__detT);window.__sug();ch=window.__chosen()}$('xdefs').open=false}catch(_){}}if(scroll!==false)setTimeout(function(){S[i].scrollIntoView({behavior:'smooth',block:'start'})},60)}
  function check(i){var miss=[];
   if(i===0){if(!$('num').value.trim())miss.push('رقم الدعوى');if(!$('names').value.trim())miss.push('اسم المدعي');if(!$('session').value.trim())miss.push('الجلسة')}
   if(i===3){var c=window.__chosen?window.__chosen():[];if(!c.length){try{window.__sug()}catch(_){}c=window.__chosen();if(!c.length)miss.push('دفع واحد على الأقل')}}
@@ -2639,7 +2642,7 @@ var mo=new MutationObserver(function(){clearTimeout(window.__thT);window.__thT=s
 })();
 </script>
 <script>
-(async function(){var b=document.createElement('button');b.type='button';b.style.cssText='position:fixed;bottom:16px;left:16px;z-index:99999;padding:10px 16px;font-size:15px;font-weight:bold;border:0;border-radius:10px;background:#7a5a00;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:inherit;max-width:340px;text-align:right;line-height:1.6';b.textContent='⏳ بشوف التثبيت...';document.body.appendChild(b);var d=null,st='unavailable';try{if(window.claude&&claude.use)d=await claude.use('desktop')}catch(e){}if(d&&d.fs){b.remove();return}try{if(d&&d.install)st=await d.install.state()}catch(e){}if(st!=='available'&&!(st==='installed'&&d.install.open)){b.textContent='التثبيت مش متاح هنا ('+st+'). افتح الصفحة من تطبيق Claude على اللاب، أو من قايمة الصفحة اختار Install as app. (دوس هنا تخفيها)';b.onclick=function(){b.remove()};return}try{b.remove();b=document.createElement('button');b.type='button';b.textContent=st==='available'?'📥 تثبيت على الكمبيوتر':'🖥 فتح البرنامج المتثبت';b.style.cssText='position:fixed;bottom:16px;left:16px;z-index:99999;padding:10px 16px;font-size:15px;font-weight:bold;border:0;border-radius:10px;background:#1a5c3a;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:inherit';b.addEventListener('click',async function(){try{var s=await d.install.state();if(s==='installed'&&d.install.open){await d.install.open();return}await d.install.request();var s2=await d.install.state();if(s2==='installed'){b.textContent=d.install.open?'🖥 فتح البرنامج المتثبت':'✅ اتثبت';}}catch(e){b.textContent='⚠️ التثبيت ما نفعش'}});document.body.appendChild(b)}catch(e){}})();
+(async function(){var b=document.createElement('button');b.type='button';b.style.cssText='position:fixed;bottom:16px;left:16px;z-index:99999;padding:10px 16px;font-size:15px;font-weight:bold;border:0;border-radius:10px;background:#7a5a00;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:inherit;max-width:340px;text-align:right;line-height:1.6';b.textContent='⏳ بشوف التثبيت...';document.body.appendChild(b);var d=null,st='unavailable';try{if(window.claude&&claude.use)d=await claude.use('desktop')}catch(e){}if(d&&d.fs){b.remove();return}try{if(d&&d.install)st=await d.install.state()}catch(e){}if(st==='installed'&&!(d.install&&d.install.open)){b.remove();return}if(st!=='available'&&!(st==='installed'&&d.install.open)){b.textContent='التثبيت مش متاح هنا ('+st+'). افتح الصفحة من تطبيق Claude على اللاب، أو من قايمة الصفحة اختار Install as app. (دوس هنا تخفيها)';b.onclick=function(){b.remove()};return}try{b.remove();b=document.createElement('button');b.type='button';b.textContent=st==='available'?'📥 تثبيت على الكمبيوتر':'🖥 فتح البرنامج المتثبت';b.style.cssText='position:fixed;bottom:16px;left:16px;z-index:99999;padding:10px 16px;font-size:15px;font-weight:bold;border:0;border-radius:10px;background:#1a5c3a;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);font-family:inherit';b.addEventListener('click',async function(){try{var s=await d.install.state();if(s==='installed'&&d.install.open){await d.install.open();return}await d.install.request();var s2=await d.install.state();if(s2==='installed'){b.textContent=d.install.open?'🖥 فتح البرنامج المتثبت':'✅ اتثبت';}}catch(e){b.textContent='⚠️ التثبيت ما نفعش'}});document.body.appendChild(b)}catch(e){}})();
 </script>
 <script>
 /* ٣٫٢٠: نصوص دفع الانتفاء = نصوص الرفض (قوانين وقرارات بس، من غير الدستور ومن غير الأحكام) + المنع من الدخول من غير المادتين ٦٢ و٩٤ */

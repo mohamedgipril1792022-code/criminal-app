@@ -343,7 +343,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٢ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٣٫٩٣ · ٢٩-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -2587,10 +2587,13 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   try{window.__rollShow&&window.__rollShow()}catch(_){}
   document.title=(r?'تسجيل':'متنوع')+' — نائب الدولة';
   try{window.__vis();if(!init)window.__sug()}catch(_){}}
- bar.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){if(b.dataset.tab===tab())return;var has=($('num').value||$('names').value).trim();if(has&&!confirm('هتنقل لتاب «'+(b.dataset.tab==='reg'?'تسجيل':'متنوع')+'». بيانات المذكرة الحالية هتفضل زى ما هى — لو عايز تبدأ مذكرة جديدة دوس «بدء مذكرة جديدة». تكمل؟'))return;setTab(b.dataset.tab)}});
+ bar.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){if(b.dataset.tab===tab())return;var has=($('num').value||$('names').value).trim();if(has&&!confirm('هتنقل لتاب «'+(b.dataset.tab==='reg'?'تسجيل':'متنوع')+'». بيانات المذكرة الحالية هتفضل زى ما هى — لو عايز تبدأ مذكرة جديدة دوس «بدء مذكرة جديدة». تكمل؟'))return;setTab(b.dataset.tab);if(!has||$('defN').value===(tab()==='reg'?'2':'3'))defDef()}});
+ /* ٣٫٩٣: الافتراضى فى التسجيل «وزير الداخلية وآخرين» وفى المتنوع «وآخر» */
+ function defDef(){try{window.__setDefN(tab()==='reg'?'3':'2')}catch(_){}}
  /* لو المسودة نوعها تسجيل افتح على تاب التسجيل */
  setTab(isReg($('type').value)?'reg':(tab()==='reg'&&!$('num').value.trim()?'reg':'mt'),true);
- var nm=window.__newMemo;window.__newMemo=function(){try{nm&&nm()}catch(e){console.error(e)}try{put([]);draw();if(tab()==='reg'){var s0=$('type');if(s0.querySelector('option[value="تسجيل عادية"]')&&s0.value!=='تسجيل عادية'){s0.value='تسجيل عادية';s0.dispatchEvent(new Event('change',{bubbles:true}));try{$('zaemReset').onclick()}catch(_){}}}setTab(tab(),true)}catch(_){}};
+ if(!($('num').value||$('names').value).trim())defDef();
+ var nm=window.__newMemo;window.__newMemo=function(){try{nm&&nm()}catch(e){console.error(e)}try{put([]);draw();if(tab()==='reg'){var s0=$('type');if(s0.querySelector('option[value="تسجيل عادية"]')&&s0.value!=='تسجيل عادية'){s0.value='تسجيل عادية';s0.dispatchEvent(new Event('change',{bubbles:true}));try{$('zaemReset').onclick()}catch(_){}}}setTab(tab(),true);defDef()}catch(_){}};
  setTimeout(function(){try{window.__regVis()}catch(_){}},300);
 })();
 

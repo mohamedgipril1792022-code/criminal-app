@@ -189,8 +189,8 @@ var oApp=null,oTxt=null;
 /* شكل نص البرنامج: أول فقرة عادية (مش تحتها خط) من نصوص الزميل */
 function plainL(S){for(var i=0;i<S.length;i++)for(var j=0;j<S[i].L.length;j++){var p=S[i].L[j],t=ptx(p).trim();if(t.length>60&&!/<w:u w:val="(?!none)/.test(p)&&!/<w:highlight|<w:jc w:val="center"/.test(p))return p}return null}
 var NOTE=[];
-/* ٣٫٧٣: دفع الصفة مع الرفض ← أولاً / ثانياً تحت درجة واحدة، زي مذكرات «نائب الدولة» */
-function grpK(k,cx){return k==='صفة عليه'||cx.reg&&k==='صفة'}
+/* ٣٫٧٤: «رفعها على غير ذى صفة» مع الرفض («من غير ذى صفة» دفع لوحده: أصلياً/احتياطياً) ← أولاً / ثانياً تحت درجة واحدة، زي مذكرات «نائب الدولة» */
+function grpK(k){return k==='صفة عليه'}
 function fill(x,c,ps,cl){var r=scan(x),P=r.P,pc=pieces(ps);NOTE=[];
  if(r.miss.length)throw Error(r.miss[0]);
  var cx=ctxOf(c),ke=r.di;for(var j=r.di+1;j<r.ei;j++){if(/^نطلب\s*الحكم/.test(P[j].n)){ke=j;break}if(RX.sec.test(P[j].n)||RX.app.test(P[j].n))break}

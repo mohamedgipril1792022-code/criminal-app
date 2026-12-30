@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٥٫١ · ٢٩-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٥٫٢ · ٣٠-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -755,7 +755,7 @@ var ENG = (function () {
   var ORDER = ['بطلان', 'اقتران', 'صفة', 'وكالة', 'سابقة فصل', 'تعليقى', 'ولائى', 'لجنة', 'ميعاد', 'مصلحة', 'انتفاء', 'صفة عليه', 'رفض'];
   function hd(c, txt) {
     var prev = (c.prevCase || '').trim() ? ' بالحكم الصادر فى الدعوى رقم ' + toAr(c.prevCase.trim()) + ((c.prevDate || '').trim() ? ' بجلسة ' + toAr(c.prevDate.trim()) : '') : '';
-    return txt.replace('{SIFA2}', 'لل' + (String(c.sifa2Name || '').trim().replace(/^(لل|ال)/, '') ? toAr(String(c.sifa2Name).trim().replace(/^لل/, 'ال').replace(/^ال/, '')) : 'مدعى عليه ....')).replace('{PREVB}', !prevHal(c) && (c.prevCase || '').trim() ? ' بالحكم الصادر فى الدعوى رقم ' + toAr(c.prevCase.trim()) + ((c.prevDate || '').trim() ? ' الصادر بجلسة ' + toAr(c.prevDate.trim()) : '') : '').replace('{PREV}', prev).replace('{DST}', toAr((c.dst || '').trim() || '١٤٩ لسنة ٣٥ ق دستورية'));
+    var sn = toAr(String(c.sifa2Name || '').trim()) || 'المدعى عليه ....'; /* ٥٫٢: لمحافظ القاهرة / للسيد … */ return txt.replace('{SIFA2}', /^لل/.test(sn) ? sn : /^ال/.test(sn) ? 'لل' + sn.slice(2) : 'ل' + sn).replace('{PREVB}', !prevHal(c) && (c.prevCase || '').trim() ? ' بالحكم الصادر فى الدعوى رقم ' + toAr(c.prevCase.trim()) + ((c.prevDate || '').trim() ? ' الصادر بجلسة ' + toAr(c.prevDate.trim()) : '') : '').replace('{PREV}', prev).replace('{DST}', toAr((c.dst || '').trim() || '١٤٩ لسنة ٣٥ ق دستورية'));
   }
   function crim(c) { return toAr((c.crimCase || '').trim()) || '....'; }
   function par(c) { return c.deadParent === 'الأب' ? 'والد' : 'والدت'; }

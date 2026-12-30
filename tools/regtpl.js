@@ -189,6 +189,8 @@ var oApp=null,oTxt=null;
 /* شكل نص البرنامج: أول فقرة عادية (مش تحتها خط) من نصوص الزميل */
 function plainL(S){for(var i=0;i<S.length;i++)for(var j=0;j<S[i].L.length;j++){var p=S[i].L[j],t=ptx(p).trim();if(t.length>60&&!/<w:u w:val="(?!none)/.test(p)&&!/<w:highlight|<w:jc w:val="center"/.test(p))return p}return null}
 var NOTE=[];
+/* ٣٫٧٣: دفع الصفة مع الرفض ← أولاً / ثانياً تحت درجة واحدة، زي مذكرات «نائب الدولة» */
+function grpK(k,cx){return k==='صفة عليه'||cx.reg&&k==='صفة'}
 function fill(x,c,ps,cl){var r=scan(x),P=r.P,pc=pieces(ps);NOTE=[];
  if(r.miss.length)throw Error(r.miss[0]);
  var cx=ctxOf(c),ke=r.di;for(var j=r.di+1;j<r.ei;j++){if(/^نطلب\s*الحكم/.test(P[j].n)){ke=j;break}if(RX.sec.test(P[j].n)||RX.app.test(P[j].n))break}
@@ -210,10 +212,11 @@ function fill(x,c,ps,cl){var r=scan(x),P=r.P,pc=pieces(ps);NOTE=[];
  var pg=progDefs(ps,c),ks=c.defs||[],S=L.map(splitDef),byK=pickK(L,S,own,c),items=[],extra=[];
  L.forEach(function(d,i){if(own||keyOf(d.t)||!tick[d.t]||d.ty&&d.ty!=='*'&&d.ty!==c.type)return;extra.push({t:d.t,s:S[i]})});
  ks.forEach(function(kk){if(pg.D[kk])items.push({k:kk,s:byK[kk]||null,p:pg.D[kk]})});
- if(extra.length){var at=items.findIndex(function(it){return it.k==='رفض'});if(at<0)at=items.length;items.splice.apply(items,[at,0].concat(extra.map(function(e){return {k:'',s:e.s,t:e.t}})))}
+ if(extra.length){var at=items.findIndex(function(it){return it.k==='رفض'});if(at<0)at=items.length;else while(at>0&&grpK(items[at-1].k,cx))at--;items.splice.apply(items,[at,0].concat(extra.map(function(e){return {k:'',s:e.s,t:e.t}})))}
  var any=S[0]||null,hB=any?any.h:((P.slice(ke+1,r.ei).filter(nonE)[0]||P[r.di]).x),lB=plainL(S)||(S.filter(function(s){return s.lb})[0]||{}).lb||P[r.fa].x,aB=(S.filter(function(s){return s.ab})[0]||{}).ab||lB;
  var blank=mkPara(P[r.ei].x,''),n=items.length,out=[],prog=[];
- items.forEach(function(it,i){var pre=cx.reg&&n===1?'':pref(PRF,i,n),o=[];
+ var gR=items.findIndex(function(it){return it.k==='رفض'}),gS=gR;while(gS>0&&grpK(items[gS-1].k,cx))gS--;var gN1=gR>=0?gR-gS:0,UN=n-gN1,inG=function(i){return gN1>0&&i>=gS&&i<=gR},uIx=function(i){return !gN1||i<=gS?i:i<=gR?gS:i-gN1};
+ items.forEach(function(it,i){var pre=inG(i)?(i===gS&&UN>1?pref(PRF,gS,UN):'')+ORDN[i-gS]+' : ':cx.reg&&UN===1?'':pref(PRF,uIx(i),UN),o=[];
   if(it.s){o.push(setHead(toks2(rules(it.s.h,cx,src),c,cx),pre));legX(it.s,c,cx,src).forEach(function(p){o.push(p)})}
   else{prog.push(it.p.h);o.push(mkPara(hB,pre+toAr(it.p.h)));it.p.L.forEach(function(t){o.push(mkPara(lB,t.trim()?toAr(t):''))})}
   /* ٢٫٥٢: لو للزميل تطبيق في دفعه، يتاخد هو بكلامه وشكله، والبرنامج يظبط فيه المدعي/المدعية والقضية/القضايا والإلغاء/وقف التنفيذ بس */
@@ -224,8 +227,8 @@ function fill(x,c,ps,cl){var r=scan(x),P=r.P,pc=pieces(ps);NOTE=[];
  /* طلبات «بناء عليه» بنفس قواعد البرنامج */
  var q0=r.ei+1,rq=[];for(var q=r.ei+1;q<P.length;q++){if(!P[q].n){continue}if(RQ.test(P[q].n))rq.push(q);else if(rq.length)break;else if(q-r.ei>3)break}
  if(rq.length&&n){var head=rq.filter(function(q){return /^[-–*\s]*نطلب/.test(P[q].n)&&P[q].n.length<25}),body=rq.filter(function(q){return head.indexOf(q)<0}),bB=P[(body[0]!=null?body[0]:rq[0])].x,G=E.G,gi=E.gi(c.g);
-  var lines=items.map(function(it,i){var s=(cx.reg&&n===1?'':pref(PRB,i,n))+(it.p?(pg.bl[it.k]||it.p.h):String(it.t).replace(/^الدفع\s+/,'').replace(/[\s:：\-–]+$/,''));
-   if(i===n-1)s+=' مع إلزام '+(G&&G.Pn?G.Pn[gi]:'المدعي')+' بالمصروفات'+(n===1?'':(n===2?' فى أى من الحالين':' فى أى من الحالات'))+' .';return mkPara(bB,toAr(s))}).join('');
+  var lines=items.map(function(it,i){var hl=inG(i)&&i===gS&&UN>1?mkPara(bB,pref(PRB,gS,UN).trim()):'',s=(inG(i)?ORDN[i-gS]+' : ':cx.reg&&UN===1?'':pref(PRB,uIx(i),UN))+(it.p?(pg.bl[it.k]||it.p.h):String(it.t).replace(/^الدفع\s+/,'').replace(/[\s:：\-–]+$/,''));
+   if(i===n-1){var tl='مع إلزام '+(G&&G.Pn?G.Pn[gi]:'المدعي')+' بالمصروفات'+(UN===1?'':(UN===2?' فى أى من الحالين':' فى أى من الحالات'))+' .';if(inG(i))return hl+mkPara(bB,toAr(s+' .'))+mkPara(bB,tl);s+=' '+tl}return hl+mkPara(bB,toAr(s))}).join('');
   var first=body[0]!=null?body[0]:rq[0];F[first]=(head.length&&head[0]<first?'':'')+lines;body.forEach(function(q){if(q!==first)cut[q]=1});
   for(var q=first+1;q<=body[body.length-1];q++)if(!P[q].n)cut[q]=1}
  if(prog.length)NOTE.unshift(toAr(prog.length)+' دفع مش في '+(own?'القالب':'دفوعك')+' اتكتب بنص البرنامج');if(n&&!rq.length)NOTE.push('مالقيتش طلبات «بناء عليه» في القالب، فسبتها زي ما هي');

@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٥٫٢ · ٣٠-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٥٫٣ · ٣٠-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1650,7 +1650,7 @@ function mfGen(K){var c=ctx(),t=ENG.TYPES[c.type]||{},i={m:0,f:1,d:2,p:3, e: 4, 
  if(K.indexOf('لصالحه')>=0)L.push(c.type==='جنسية لأم'?(L.length?'':'بقبول الدعوى شكلاً، وفي الموضوع ')+'بثبوت تمتع '+['المدعي','المدعية','المدعيين','المدعين','المدعيتين','المدعيات'][i]+' بالجنسية المصرية تبعاً لوالدت'+['ه','ها','هما','هم','هما','هن'][i]+' المصرية، مع ما يترتب على ذلك من آثار، وإلزام جهة الإدارة المصروفات':t.nat?'بثبوت تمتع '+['المدعي','المدعية','المدعيين','المدعين','المدعيتين','المدعيات'][i]+' بالجنسية المصرية':'بإلغاء القرار المطعون فيه، مع ما يترتب على ذلك من آثار');
  return L.length<2?(L[0]||''):L.map(function(x,n){return (n?'و':'')+(MFP[n]||MFP[2])+' : '+x}).join('، ')}
 function mfSet(K){var r=$('report'),v=r.value.trim(),was=mfGen(mfKeys()),au=!v||v===was||v===mfAuto;$('mufawwad').value=K.join('+');if(au)mfAuto=r.value=mfGen(K);
- mfSync();save();try{suggest()}catch(_){}try{if(!state.dirty){state.apps=null;$('review').innerHTML=''}}catch(_){}}
+ mfSync();save();try{suggest()}catch(_){}try{window.__revRefresh&&state.dirty&&window.__revRefresh()}catch(_){}try{if(!state.dirty){state.apps=null;$('review').innerHTML=''}}catch(_){}}
 function mfBuild(){var b=$('mfBox');if(!b||b.children.length)return;MFO.forEach(function(o){if(o[0]==='لصالحه')return;var l=document.createElement('label');l.innerHTML='<input type="checkbox" data-mf="'+o[0]+'"> '+o[1]+' <span class="mfO"></span>';b.appendChild(l)});
  b.addEventListener('change',function(e){e.stopPropagation();var k=e.target.dataset.mf,K=mfKeys(),con=K.indexOf('لصالحه')>=0;K=K.filter(function(x){return x!==k&&x!=='لصالحه'});if(e.target.checked)K.push(k);if(con)K.push('لصالحه');mfOpen=true;mfSet(K)});
  $('mfPro').addEventListener('change',function(e){e.stopPropagation();mfOpen=this.checked;if(this.checked)mfSync();else mfSet(mfKeys().filter(function(x){return x==='لصالحه'}))});
@@ -1749,7 +1749,7 @@ function pinBtn(k){var b=document.createElement('button');b.type='button';b.clas
   var o=CU(),t=o[c.type]||(o[c.type]={});if(k==='tak'){t.tak=tok(c,ta.value.trim());t.g=c.g}else{t.apps=t.apps||{};t.ga=t.ga||{};t.apps[k]=tok(c,window.__cuTok?window.__cuTok(c,ta.value.trim()):ta.value.trim());t.ga[k]=c.g;t.gn=t.gn||{};t.gn[k]=window.__isReg&&window.__isReg(c.type)&&window.__regCount?window.__regCount(c):0}CUsave(o);b.textContent='✓ اتحفظ كأساسى';try{window.__drawCU&&window.__drawCU()}catch(_){}};return b}
 window.__revText=function(c,k){var cu=cuGet(c,k);return {t:cu?cu.t:ENG.app(c,k).join('\n'),pin:!!cu,n:cu?cu.n:0}};
 function gNote(c,g){if(!g||g===c.g)return '';var L={m:'مدعى',f:'مدعية',d:'مدعيان',p:'مدعون',e:'مدعيتان',n:'مدعيات'};return '⚠ النص الأساسى ده اتكتب لـ«'+L[g]+'» — راجع التذكير والتأنيث'}
-function revSec(c,k){var cu=cuGet(c,k),A=cu?[cu.t]:ENG.app(c,k);
+function revSec(c,k){var cu=cuGet(c,k),A=cu?[window.__rb53?window.__rb53.put(c,k,cu.t):cu.t]:ENG.app(c,k); /* ٥٫٣: الرد على التقرير فوق النص الأساسى 📌 */
   var det=document.createElement('details');det.open=true;det.dataset.sec=k;
   det.innerHTML='<summary>تطبيق: '+NAMES[k]+'</summary><textarea data-k="'+k+'" style="width:100%;min-height:180px"></textarea><details><summary>السند القانوني والأحكام (للاطلاع/التعديل)</summary><textarea data-l="'+k+'" style="width:100%;min-height:200px"></textarea></details>';
   det.querySelector('[data-k]').value=A.join('\n')||'(التطبيق داخل السند القانوني)';

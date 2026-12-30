@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٥٫٤ · ٣١-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٥٫٥ · ٣١-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1677,10 +1677,10 @@ window.__offClose=function(){if(offOpen){offOpen=false;renderDefs()}};
 function renderDefs(){var box=$('defs'),nOff=0;box.innerHTML='';
  state.defs.forEach(function(k,i){if(noDef(k)||(hidDef(k)&&!state.on[k]))return;if(!state.on[k]){if(XD.indexOf(k)>=0)return;nOff++;if(!offOpen)return}var d=document.createElement('div');d.className='def'+(state.on[k]?'':' off');d.dataset.dk=k;
   d.innerHTML='<input type="checkbox" '+(state.on[k]?'checked':'')+'><b>'+NAMES[k]+'</b><span class="note">'+(window.__intif||String)(ENG.hd(ctx(),ENG.DEF_HEAD[k]))+'</span><span class="mv"><button title="لأعلى">▲</button><button title="لأسفل">▼</button></span>';
-  d.querySelector('input').onchange=function(e){state.on[k]=e.target.checked;if(e.target.checked){/* يدخل فى ترتيبه المعتاد بين المتعلّم */var O=ENG.ORDER,L=state.defs.filter(function(x){return x!==k}),at=-1,la=-1;L.forEach(function(x,n){if(state.on[x]){la=n;if(at<0&&O.indexOf(x)>O.indexOf(k))at=n}});L.splice(at<0?la+1:at,0,k);state.defs=L}try{window.__xset(k,e.target.checked)}catch(_){}renderDefs();syncReview()};
+  d.querySelector('input').onchange=function(e){var v=e.target.checked;if(v)defPut(k,true);else state.on[k]=false;/* ٥٫٥: علامة الدفع فى الخطوة التانية تمشى معاه */var cb=$(k==='لجنة'?'lajna':DCB[k]||'');if(cb){cb.checked=k==='لجنة'?!v:v;try{vis();save()}catch(_){}}try{window.__xset(k,v)}catch(_){}try{window.__sgSet(k,ENG.suggest(ctx()).list.indexOf(k)>=0)}catch(_){}renderDefs();syncReview()};
   var b=d.querySelectorAll('.mv button');
-  b[0].onclick=function(){var j=near(i,-1);if(j>=0){state.defs.splice(i,1);state.defs.splice(j,0,k);renderDefs();syncReview()}};
-  b[1].onclick=function(){var j=near(i,1);if(j>=0){state.defs.splice(i,1);state.defs.splice(j,0,k);renderDefs();syncReview()}};
+  b[0].onclick=function(){var j=near(i,-1);if(j>=0){state.defs.splice(i,1);state.defs.splice(j,0,k);renderDefs();syncReview();document.dispatchEvent(new Event('input'))}};
+  b[1].onclick=function(){var j=near(i,1);if(j>=0){state.defs.splice(i,1);state.defs.splice(j,0,k);renderDefs();syncReview();document.dispatchEvent(new Event('input'))}};
   box.appendChild(d)});
  if(nOff){var ob=document.createElement('button');ob.type='button';ob.className='btn sec';ob.id='offB';ob.style.cssText='justify-self:start;border:1px solid var(--acc);font-weight:700';ob.textContent=offOpen?'➖ اقفل باقى الدفوع':'➕ باقى الدفوع ('+ENG.toAr(nOff)+')';ob.onclick=function(){offOpen=!offOpen;renderDefs()};box.appendChild(ob)}
  updName();try{window.__xcards&&window.__xcards()}catch(e){console.warn('٣٫٣٥',e)}}
@@ -1690,17 +1690,23 @@ function hidDef(k){var t=ENG.TYPES[$('type').value]||{};if((window.__CT||{})[$('
 function noDef(k){return k==='انتفاء'&&$('type').value==='جنسية أصول'}
 function chosen(){return state.defs.filter(function(k){return state.on[k]&&!noDef(k)})}
 function updName(){var c=ctx();c.defs=chosen();if(c.num&&c.names&&c.defs.length)$('fname').textContent='اسم الملف: '+ENG.fileName(c);}
-function suggest(){var c=ctx(),s=ENG.suggest(c);state.on={};s.list.forEach(function(k){state.on[k]=true});
- state.defs=s.list.concat(ALL.filter(function(k){return s.list.indexOf(k)<0}));
+/* ٥٫٥: الاقتراح بيضيف أو يشيل اللى اتغير بس، واللى شلته أو ضفته أو رتبته بإيدك بيفضل. من الأول خالص مع: نوع جديد، دعوى جديدة، زر «اقترح الدفوع» (all===true) */
+var sgL=null,sgT='',DCB={'بطلان':'stamp','صفة':'sifa','صفة عليه':'sifa2','تعليقى':'taaliq'};
+function defPut(k,on){state.on[k]=on;var O=ENG.ORDER,L=state.defs.filter(function(x){return x!==k}),at=-1,la=-1;L.forEach(function(x,n){if(state.on[x]){la=n;if(at<0&&O.indexOf(x)>O.indexOf(k))at=n}});L.splice(!on||at<0?la+1:at,0,k);state.defs=L}
+function suggest(all){var c=ctx(),s=ENG.suggest(c);
+ if(all===true||!sgL||sgT!==c.type||!chosen().length){state.on={};s.list.forEach(function(k){state.on[k]=true});
+  state.defs=s.list.concat(ALL.filter(function(k){return s.list.indexOf(k)<0}))}
+ else ALL.concat(s.list.filter(function(k){return ALL.indexOf(k)<0})).forEach(function(k){var w=s.list.indexOf(k)>=0;if(w!==sgL.indexOf(k)>=0&&w!==!!state.on[k])defPut(k,w)});
+ sgL=s.list.slice();sgT=c.type;
  $('why').innerHTML=s.why.map(function(w){return '<li>'+w+'</li>'}).join('');if(state.dirty&&$('review').children.length){renderDefs();syncReview()}else{state.apps=null;$('review').innerHTML='';renderDefs()}}
-$('sug').onclick=suggest;window.__sug=suggest;window.__vis=vis;window.__ctx=ctx;window.__chosen=chosen;window.__renderDefs=renderDefs;window.__syncReview=syncReview;
+$('sug').onclick=function(){suggest(true)};window.__sgHad=function(k){return !!sgL&&sgL.indexOf(k)>=0};window.__sgSet=function(k,w){if(sgL){sgL=sgL.filter(function(x){return x!==k});if(w)sgL.push(k)}};window.__setDefs=function(ch){ch=(ch||[]).filter(function(k){return state.defs.indexOf(k)>=0});if(!ch.length)return;state.defs=ch.concat(state.defs.filter(function(k){return ch.indexOf(k)<0}));state.on={};ch.forEach(function(k){state.on[k]=true});renderDefs();syncReview()};window.__sug=suggest;window.__vis=vis;window.__ctx=ctx;window.__chosen=chosen;window.__renderDefs=renderDefs;window.__syncReview=syncReview;
 /* ٢٫٥: بعد تحميل المذكرة ← مذكرة جديدة فاضية + الرول مفتوح على آخر جلسة */
 window.__newMemo=function(){mfOpen=false;mfAuto='';var $=function(i){return document.getElementById(i)};
  ['regInfo','regCases','regRaw','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','momAcqDate','crimCase','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'].forEach(function(f){var e=$(f);if(e)e.value=''});
  CHK.forEach(function(f){var e=$(f);if(e)e.checked=false});try{$('reqMode').value='auto'}catch(_){}$('g').value='m';$('g').dataset.manual='';try{window.__setDefN('2');$('via').value='جدت{h} لوالدت{h}';$('deadParent').value='الأم';$('year').dataset.man=''}catch(_){}
  try{state.apps=null;state.dirty=false;$('review').innerHTML=''}catch(e){}var rh=$('rollHit');if(rh)rh.textContent='';
  var ss=$('rSes');if(ss&&ss.value){var d=ss.value.split('|')[0];$('session').value=d.replace(/\d/g,function(x){return '٠١٢٣٤٥٦٧٨٩'[x]})}
- try{$('zaemReset').onclick()}catch(e){}try{vis();suggest();save()}catch(e){}$('fname').textContent='';
+ try{$('zaemReset').onclick()}catch(e){}try{vis();suggest(true);save()}catch(e){}$('fname').textContent='';
  var rc=$('rollc');if(rc){rc.open=true;setTimeout(function(){rc.scrollIntoView({behavior:'smooth',block:'start'})},60)}else window.scrollTo({top:0,behavior:'smooth'})};
 /* ٣٫٧: يتعرف لوحده على المدعى ذكر ولا أنثى ولا أكتر من واحد */
 var FEM=('مريم زينب هند سعاد ابتسام ايمان إيمان ياسمين شيماء اسماء أسماء هناء دعاء آلاء الاء رحاب نهى منى منا هدى سلمى ليلى ندى رضوى نجلاء سناء وفاء صفاء رشا رانيا دينا ريهام سماح امل أمل نسرين شيرين كريمان اسراء إسراء آيه ايه آية اية نيفين جيهان سوزان ميرفت عبير نرمين هبه هبة غاده غادة عزه عزة اميره أميرة ساره سارة بسمه بسمة هاله هالة ناديه نادية ماجده ماجدة سحر ناهد نوال نجوى سهير ابتهال اسيل لمياء رنا ريم روان لينا جنا ملك حنان حنين نيره نيرة منه منة مي ميار فاطمه فاطمة خديجه خديجة عائشه عائشة رقيه رقية صفيه صفية نعمه نعمة كريمه كريمة زينات زهره زهرة نور الهدى انتصار إنتصار عفاف اعتماد إعتماد إلهام الهام إنجي انجي مروه مروة نجلا ولاء رحمه رحمة سميره سميرة فريده فريدة امينه أمينة عليه علية ثريا جميله جميلة دانيه دانية دانه دانة رزان راويه راوية لبنى لبنا جنات بسنت نيهال شاهيناز').split(' ');
@@ -1732,7 +1738,7 @@ $('readPet').onclick=function(){var r=ENG.detect($('petition').value),got=[];
  $('waqf').checked=!!r.waqf;$('lajna').checked=!!r.lajna;
  got.push(r.waqf?'فيها وقف تنفيذ':'مافيهاش وقف تنفيذ');got.push(r.lajna?'ذكرت لجنة التوفيق':'لم تذكر لجنة التوفيق');
  try{$('g').dataset.manual='';autoG();got.push('المدعى: '+$('g').selectedOptions[0].textContent)}catch(_){}
- $('petMsg').textContent='تم التعرف على: '+got.join(' · ');vis();suggest()};
+ $('petMsg').textContent='تم التعرف على: '+got.join(' · ');vis();suggest(true)};
 /* ٣٫١١: النصوص الأساسية المعدلة لكل نوع (📌) */
 window.__drawCU=function(){var o=CU(),h='',n=0;Object.keys(o).forEach(function(ty){var t=o[ty];if(t.tak){n++;h+='<div style="border-bottom:1px solid #eee;padding:4px"><button type="button" class="btn sec" data-cu="'+ty+'|tak" style="padding:1px 6px">✕</button> <b>'+ty+'</b> · التكييف: '+esc_(t.tak.slice(0,90))+'…</div>'}Object.keys(t.apps||{}).forEach(function(k){n++;h+='<div style="border-bottom:1px solid #eee;padding:4px"><button type="button" class="btn sec" data-cu="'+ty+'|'+k+'" style="padding:1px 6px">✕</button> <b>'+ty+'</b> · تطبيق '+(NAMES[k]||k)+': '+esc_(t.apps[k].slice(0,90))+'…</div>'})});
  var L=$('cuL');if(!L)return;L.innerHTML=h||'<p class="note">لسه مفيش</p>';$('cuN').textContent=n?'('+ENG.toAr(n)+')':'';L.querySelectorAll('[data-cu]').forEach(function(b){b.onclick=function(){var a=b.dataset.cu.split('|'),o=CU();if(!o[a[0]])return;if(a[1]==='tak')delete o[a[0]].tak;else if(o[a[0]].apps)delete o[a[0]].apps[a[1]];CUsave(o);window.__drawCU()}})};
@@ -1948,10 +1954,10 @@ function show(){var q=nz(toEn($('rQ').value)),box=$('rList'),ss=$('rSes').value,
   k++;var d1=isDone(c);h+='<tr data-i="'+RO.rows.indexOf(c)+'" style="cursor:pointer;background:'+(d1?'rgba(46,139,87,.22)':'#fff')+'">'+td(toAr(k))+td(toAr(c.roll))+td((d1?'✓ ':'')+toAr(c.num),'font-weight:700')+td(toAr(c.year))+td(c.pl)+td(c.def)+td(toAr(c.prev||''))+'</tr>'});
  var t=document.createElement('table');t.style.cssText='width:100%;border-collapse:collapse;font-size:13px;text-align:center';t.innerHTML=h;t.onclick=function(e){var r=e.target.closest('tr[data-i]');if(r)pick(RO.rows[+r.dataset.i])};box.appendChild(t);
  if(L.length>300){var sm=document.createElement('small');sm.style.cssText='display:block;margin-top:6px;color:#b9770e';sm.textContent='يظهر أول ٣٠٠ من '+toAr(L.length)+' — اختر الجلسة أو ابحث.';box.appendChild(sm)}}
-function pick(c){if(!c)return;if(($('names').value.trim()||$('petition').value.trim())&&$('num').value.trim()&&toEn($('num').value).replace(/\D/g,'')!==c.num&&!confirm('هيحل محل بيانات الدعوى الحالية. تكمل؟'))return;
+function pick(c){if(!c)return;var k0=toEn($('num').value).replace(/\D/g,'');if(($('names').value.trim()||$('petition').value.trim())&&$('num').value.trim()&&toEn($('num').value).replace(/\D/g,'')!==c.num&&!confirm('هيحل محل بيانات الدعوى الحالية. تكمل؟'))return;
  var set=function(id,v){$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
  set('num',toAr(c.num));set('year',toAr(c.year));$('year').dataset.man='';clearTimeout(nT);set('session',toAr(c.date||''));set('roll',toAr(c.roll||''));set('names',c.pl);try{window.__defDef&&window.__defDef();window.__defFromRoll(c.def)}catch(_){}
- window.__rollCur=c;try{save()}catch(e){}try{updName()}catch(e){}
+ window.__rollCur=c;if(k0!==c.num)try{window.__sug(true)}catch(e){}try{save()}catch(e){}try{updName()}catch(e){}
  try{$('rollc').open=false}catch(e){}var m=$('genMsg');if(m)m.textContent='اتحملت من الرول: '+c.pl+' — '+toAr(c.num)+' لسنة '+toAr(c.year)+' · رول '+toAr(c.roll)+(c.prev?' · الجلسة السابقة '+toAr(c.prev):'');
  setTimeout(function(){var t=$('num');if(t)(t.closest('details.step')||t).scrollIntoView({behavior:'smooth',block:'start'})},60)}
 window.__rollMarkDone=function(num,year){num=toEn(num).replace(/\D/g,'');year=toEn(year).replace(/\D/g,'');if(!num)return;DONE[num+'|'+year]=Date.now();sj('naib_done',DONE);show()};
@@ -2175,7 +2181,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
   if(a===cur)return;$('mufawwad').value=a;try{window.__mfSync()}catch(_){}try{window.save&&window.save()}catch(_){}clearTimeout(window.__detT);window.__detT=setTimeout(function(){try{window.__sug()}catch(_){}},500)}
  $('report').addEventListener('input',det);$('report').addEventListener('change',det);
  ['prisoner','names'].forEach(function(i){var e=$(i);if(e)e.addEventListener('change',function(){try{window.__sug()}catch(_){}})});
- ['momAcq','taaliq','type'].forEach(function(i){$(i).addEventListener('change',function(){try{window.__vis();window.__sug()}catch(_){}})});
+ ['momAcq','taaliq','type'].forEach(function(i){$(i).addEventListener('change',function(){try{if(i==='taaliq'&&window.__xset)window.__xset('تعليقى',this.checked);window.__vis();window.__sug()}catch(_){}})});
 })();
 </script>
 <script>
@@ -2189,7 +2195,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
      K=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd','tawid'];
  function snap(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value});K.forEach(function(f){var e=$(f);if(e)o[f]=e.checked});return o}
  function load(o){try{var rv=$('review');rv.innerHTML=''}catch(_){}F.forEach(function(f){var e=$(f);if(!e)return;if(o[f]!=null)e.value=o[f];else if(window.__xnew&&window.__xnew.indexOf(f)>=0)e.value=''});K.forEach(function(f){var e=$(f);if(e)e.checked=!!o[f]});if(o.g)$('g').dataset.manual='1';try{window.__autoG()}catch(_){}
-  try{window.__vis();window.__sug()}catch(_){}document.dispatchEvent(new Event('input'))}
+  try{window.__vis();window.__sug(true)}catch(_){}document.dispatchEvent(new Event('input'))}
  /* ===== ١٢: فولدر الجلسة ===== */
  $('sesdir').checked=localStorage.getItem('naib_sesdir')==='1';$('sesdir').onchange=function(){localStorage.setItem('naib_sesdir',this.checked?'1':'0');localStorage.setItem('naib_sesauto',this.checked?'1':'0')};setTimeout(function(){try{window.__root().then(function(h){if(h&&window.__sesAuto(h)&&localStorage.getItem('naib_sesauto')!=='0')$('sesdir').checked=true})}catch(_){}},2500);
  /* ===== ٣: مسودة لكل قضية ===== */
@@ -2197,12 +2203,12 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  /* ٣٫٣٩: المسودة برقم الدعوى والسنة (كانت بالرقم بس) */
  Object.keys(DR).forEach(function(k){if(k.indexOf('|')>=0)return;var nk=k+'|'+toEn((DR[k].o||{}).year||'').replace(/\D/g,'');if(!DR[nk]||(DR[nk].t||0)<(DR[k].t||0))DR[nk]=DR[k];delete DR[k]});
  var dK=function(){var n=numK();return n?n+'|'+toEn($('year').value).replace(/\D/g,''):''};
- document.addEventListener('input',function(e){if(e.target&&/^(rQ|rEnd|logQ)$/.test(e.target.id))return;clearTimeout(dT);dT=setTimeout(function(){var n=dK();if(!n||!$('names').value.trim())return;var rv=null;try{rv=window.__reviewSnap()}catch(_){}if(!rv&&DR[n]&&DR[n].rv&&!document.querySelector('#review [data-k]'))rv=DR[n].rv;DR[n]={o:snap(),rv:rv,t:Date.now()};sj('naib_drafts',DR);mark()},700)});
+ document.addEventListener('input',function(e){if(e.target&&/^(rQ|rEnd|logQ)$/.test(e.target.id))return;clearTimeout(dT);dT=setTimeout(function(){var n=dK();if(!n||!$('names').value.trim())return;var rv=null;try{rv=window.__reviewSnap()}catch(_){}if(!rv&&DR[n]&&DR[n].rv&&!document.querySelector('#review [data-k]'))rv=DR[n].rv;DR[n]={o:snap(),rv:rv,ch:window.__chosen?window.__chosen():null,t:Date.now()};sj('naib_drafts',DR);mark()},700)});
  function offer(){var n=dK(),d=DR[n];if(!d)return;var cur=snap();if(d.o.names&&cur.names&&nz(d.o.names)!==nz(cur.names))return;
   var filled=!!d.rv||['requests','zaem','reply','report'].some(function(f){return (d.o[f]||'').trim()&&(d.o[f]||'').trim()!==(cur[f]||'').trim()});if(!filled)return;
   var h=$('rollHit');var b=document.createElement('button');b.className='btn sec';b.type='button';b.style.marginInlineStart='6px';b.textContent='📝 كمّل المسودة المحفوظة ('+new Date(d.t).toLocaleDateString('ar-EG')+')';
-  b.textContent+=d.rv?' + تعديلات التكييف والتطبيق':'';b.onclick=function(){load(d.o);b.remove();if(d.rv)setTimeout(function(){try{window.__reviewRestore(d.rv);window.__goStep&&window.__goStep(4)}catch(e){console.error(e)}},500)};if(h){var old=h.querySelector('button');if(old)old.remove();h.appendChild(b)}}
- setTimeout(function(){try{var n=dK(),d=DR[n];if(d&&d.rv&&nz(d.o.names||'')===nz($('names').value||'')&&!document.querySelector('#review [data-k]')){window.__reviewRestore(d.rv);window.__goStep&&window.__goStep(4,false)}}catch(e){console.error(e)}},1200);
+  b.textContent+=d.rv?' + تعديلات التكييف والتطبيق':'';b.onclick=function(){load(d.o);if(d.ch)window.__setDefs(d.ch);b.remove();if(d.rv)setTimeout(function(){try{window.__reviewRestore(d.rv);window.__goStep&&window.__goStep(4)}catch(e){console.error(e)}},500)};if(h){var old=h.querySelector('button');if(old)old.remove();h.appendChild(b)}}
+ var N0=dK(),D0=DR[N0];setTimeout(function(){try{var n=dK(),d=DR[n];if(D0&&D0.ch&&n===N0&&nz(D0.o.names||'')===nz($('names').value||'')&&D0.o.type===$('type').value)window.__setDefs(D0.ch);if(d&&d.rv&&nz(d.o.names||'')===nz($('names').value||'')&&!document.querySelector('#review [data-k]')){window.__reviewRestore(d.rv);window.__goStep&&window.__goStep(4,false)}}catch(e){console.error(e)}},1200);
  $('num').addEventListener('change',function(){setTimeout(offer,600)});$('year').addEventListener('change',function(){setTimeout(offer,700)});$('num').addEventListener('input',function(){clearTimeout(window.__oT);window.__oT=setTimeout(offer,900)});
  /* علامات فى الرول: 📝 مسودة · ⚖ منطوق */
  var RS=gj('naib_results',{});

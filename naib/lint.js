@@ -91,6 +91,7 @@ var FC={};function fixText(t){t=String(t);if(FC[t]!=null)return FC[t];var o=t;SU
 window.__fixText=fixText;
 var oL=ENG.legal;ENG.legal=function(){var q=oL.apply(this,arguments);return Array.isArray(q)?q.map(fixText):q};
 /* تطبيقات البرنامج: من غير رد الجهة، لأنه بيتكتب بالنص */
+var oBl=ENG.build;if(oBl)ENG.build=function(){var P=oBl.apply(this,arguments);try{(P||[]).forEach(function(p){(p&&p.r||[]).forEach(function(r){if(typeof r[0]==='string')r[0]=r[0].replace(/([،؛])[ \u00a0]{2,}(?=\S)/g,'$1 ')})})}catch(_){}return P};
 var oA=ENG.app;ENG.app=function(c){var q=oA.apply(this,arguments);if(!Array.isArray(q))return q;var rp=String((c&&c.reply)||'').trim(),f=rp.split('\n')[0].slice(0,60);return q.map(function(x){x=String(x);var i=f.length>8?x.indexOf(f):-1;return i<0?fixText(x):fixText(x.slice(0,i))+x.slice(i)})};
 try{(window.__sug25&&window.__sug25.list||[]).forEach(function(x){x.text=fixText(x.text);x.lead=fixText(x.lead);x.h=fixText(x.h)})}catch(_){}
 
@@ -173,10 +174,10 @@ function learn(x){MY[strip(x)]=1;try{localStorage.setItem('naib_words',JSON.stri
 /* ===== ٤٫٠: اللى اتصلّح مرة بيتصلّح لوحده بعد كده =====
    كلمة إملائية: فى أى مكان بره الكلام المنقول. نحو أو Claude: بالكلمة اللى قبلها واللى بعدها. كلام منقول (أحكام ورد الجهة): فى نفس الجملة بالظبط.
    المذكر والمؤنث والتواريخ والأرقام مابيتحفظوش، لأنهم بيتغيروا من دعوى لدعوى */
-var AF=[],IG={};try{AF=JSON.parse(localStorage.getItem('naib_autofix')||'[]');if(!Array.isArray(AF))AF=[]}catch(_){}try{IG=JSON.parse(localStorage.getItem('naib_autoskip')||'{}')||{}}catch(_){}
+var AF=[],IG={};try{AF=JSON.parse(localStorage.getItem('naib_autofix')||'[]');if(!Array.isArray(AF))AF=[];/* ٦٫١: تصليح مسافة أو نقطة مايتعممش — كان بيزود مسافة بعد كل فاصلة فى كل مذكرة */AF=AF.filter(function(e){return e&&/[ء-ي]/.test(e.a||'')&&!/مسافة|فاصلة|نقطة/.test(e.y||'')})}catch(_){}try{IG=JSON.parse(localStorage.getItem('naib_autoskip')||'{}')||{}}catch(_){}
 function svA(){try{localStorage.setItem('naib_autofix',JSON.stringify(AF));localStorage.setItem('naib_autoskip',JSON.stringify(IG))}catch(_){}drawA()}
 var CASEY=/المدعية مؤنث|المدعي مذكر|المدعون|تاريخ|أقواس/,SPELL=/همزة(?! قبل)|مطبعى|لازقين|تاء مربوطة|القاموس|مكررة|^ياء|مسافة|فاصلة|نقطة/;
-function learnable(x){return !x.info&&x.i>=0&&!!x.a&&!CASEY.test(x.y||'')&&!/[0-9٠-٩]/.test(x.a+(x.b||''))&&!strip(x.a).split(/[^ء-ي]+/).some(function(q){return q&&names()[q]})}
+function learnable(x){return !x.info&&x.i>=0&&!!x.a&&/[ء-ي]/.test(x.a)&&!/مسافة|فاصلة|نقطة/.test(x.y||'')&&!CASEY.test(x.y||'')&&!/[0-9٠-٩]/.test(x.a+(x.b||''))&&!strip(x.a).split(/[^ء-ي]+/).some(function(q){return q&&names()[q]})}
 function ctxOf(x,t){if(x.q)return [t.slice(Math.max(0,x.i-18),x.i),t.slice(x.i+x.a.length,x.i+x.a.length+18)];
  if(SPELL.test(x.y||'')||(/\s/.test(x.a)&&x.a.length>=8))return null;return [(/(?:^|\s)\S*\s*$/.exec(t.slice(0,x.i))||[''])[0],(/^\s*\S*/.exec(t.slice(x.i+x.a.length))||[''])[0]]}
 function keepFix(x){var b=x.b;if(!learnable(x)||b==null||b===x.a||(x.ed&&!String(b).trim()))return;var c=ctxOf(x,x.t0),same=function(e){return e.a===x.a&&(e.c||[]).join('\u0001')===(c||[]).join('\u0001')};

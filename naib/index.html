@@ -346,7 +346,7 @@ summary{cursor:pointer;color:var(--acc);font-weight:600}
 </head>
 <body>
 <header><h1>نائب الدولة</h1><span class="note" style="color:#cfe0ea">مذكرات الدفاع — الدائرة الأولى أفراد</span>
-<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٦٫٠ · ٣١-١٢-٢٠٢٦</button></header>
+<button class="ver" id="ver" title="تاريخ الإصدار">نسخة ٦٫١ · ٣١-١٢-٢٠٢٦</button></header>
 <main>
 <section class="card" id="fdc"><h2 style="margin-bottom:6px">📁 مكان حفظ المذكرات</h2>
 <div class="row"><button class="btn sec" id="fdb" type="button" style="flex:1">اختيار مجلد</button><button class="btn sec" id="fdx" type="button">إلغاء</button></div>
@@ -1019,7 +1019,7 @@ var ENG = (function () {
       } else {
         A.push('وهديا بما تقدم وإذ {yabtaghi} {P} الحكم بإلغاء القرارات السلبية بالامتناع عن تجديد جواز سفر{h} ورفع اسم{h} من قوائم ترقب الوصول والمنع من السفر وتمكين{h} من تحقيق تكميلي، مع ما يترتب على ذلك من آثار.');
         A.push(hasR ? 'ولما كان ذلك وكان الثابت من الأوراق – ' + c.reply.trim() + (/[.]\s*$/.test(c.reply.trim()) ? '' : ' .') : 'ولما كان ذلك وكان الثابت من الأوراق – شهادة من واقع الجدول – أن ....');
-        A.push('ومن ثم يكون الحكم الغيابي الذي ' + ['ينعى', 'تنعى', 'ينعى', 'ينعى', 'تنعى', 'تنعى'][gi(g)] + ' علي{h} {P} بالبطلان والانعدام قد سقط بإعادة الإجراءات وحل محله حكم حضوري بتوكيل صار باتاً برفض الطعن عليه بالنقض، ويكون إدراج {Pn} على قوائم ترقب الوصول والمنع من السفر تنفيذاً لهذا الحكم البات الذي لم ينفذ علي{h} حتى تاريخه.');
+        A.push('ومن ثم يكون الحكم الغيابي الذي ' + ['ينعى', 'تنعى', 'ينعى', 'ينعى', 'تنعى', 'تنعى'][gi(g)] + ' عليه {P} بالبطلان والانعدام قد سقط بإعادة الإجراءات وحل محله حكم حضوري بتوكيل صار باتاً برفض الطعن عليه بالنقض، ويكون إدراج {Pn} على قوائم ترقب الوصول والمنع من السفر تنفيذاً لهذا الحكم البات الذي لم ينفذ علي{h} حتى تاريخه.');
         A.push('ولما كان الحكم الصادر في حق {Pn} قد صار باتًا، فإنه يكون حائزًا لقوة الأمر المقضي، واجب النفاذ، ولا يجوز لجهة الإدارة تعطيل تنفيذه، ولا لمحكمة القضاء الإداري أن تراقب فيه.');
         A.push('وبالنسبة لما {yadda} {P} من أحقيت{h} فى تجديد جواز سفر{h} ورفع اسم{h} من قوائم ترقب الوصول والمنع من السفر فذلك مردود عليه بأن إدراج{h} على تلك القوائم إنما تم تنفيذاً لحكم جنائي بات لم ينفذ بعد، وفقاً للقرار رقم ٢٢١٤ لسنة ١٩٩٤ بشأن تنظيم قوائم الممنوعين، ولا يرفع اسم{h} منها إلا بزوال سبب الإدراج، فضلاً عن أن منح جوازات السفر وتجديدها من الأمور التي تترخص فيها جهة الإدارة بسلطتها التقديرية بما لا معقب عليها فيه ما دام قرارها قد خلا من إساءة استعمال السلطة، ولا يتصور إلزامها بتجديد جواز سفر محكوم عليه هارب من تنفيذ حكم بات.');
         A.push('وكان ما ' + ['ينعاه', 'تنعاه', 'ينعاه', 'ينعاه', 'تنعاه', 'تنعاه'][gi(g)] + ' {P} من بطلان الإعلان بأمر الإحالة وبالحكم الغيابي، ومن عدول الشهود عن شهاداتهم، هي أمور من شأنها – على فرض صحتها – أن تُطرح بالطريق المقرر قانونًا أمام جهة القضاء العادي، وليس بالطعن بالإلغاء على أعمال الجهة الإدارية الملتزمة بتنفيذ الحكم، ومن ثم تكون الدعوى الماثلة قد أقيمت على غير سند صحيح من الواقع والقانون' + M('رفض') + '، متعينًا الحكم برفضها.');
@@ -1661,7 +1661,7 @@ window.__mfSync=function(){mfSync()};function mfSync(){mfBuild();var K=mfKeys(),
  [].forEach.call($('mfBox').querySelectorAll('[data-mf]'),function(x){var n=P.indexOf(x.dataset.mf);x.checked=n>=0;x.parentNode.querySelector('.mfO').textContent=n>=0&&many?(MFP[n]||MFP[2]):''});
  var pro=P.length>0||mfOpen;$('mfPro').checked=pro;$('mfProBox').hidden=!pro;$('mfCon').checked=con;
  var v=$('report').value.trim(),g=K.length?mfGen(K):'';if(v&&v===g)mfAuto=v;$('mfMan').hidden=!(K.length&&v&&v!==g&&v!==mfAuto)}
-function vis(){var t=ENG.TYPES[$('type').value]||{};try{var cx=(window.__CT||{})[$('type').value];$('regBox').classList.toggle('hidden',!(cx&&cx.regField));if(cx&&cx.regField)$('regLbl').textContent=cx.regField}catch(_){}try{mfSync()}catch(_){}try{$('fathBox').style.display=$('mahjouza').checked?'flex':'none'}catch(_){}
+var natL=null;function vis(){var t=ENG.TYPES[$('type').value]||{};/* ٦٫١: دفع «وقف تعليقى» كلامه عن الجنسية: يتشال لوحده لو النوع اتغير لنوع مش جنسية */if(natL&&!t.nat&&$('taaliq').checked){$('taaliq').checked=false;try{window.__xset&&window.__xset('تعليقى',false)}catch(_){}}natL=!!t.nat;try{var cx=(window.__CT||{})[$('type').value];$('regBox').classList.toggle('hidden',!(cx&&cx.regField));if(cx&&cx.regField)$('regLbl').textContent=cx.regField}catch(_){}try{mfSync()}catch(_){}try{$('fathBox').style.display=$('mahjouza').checked?'flex':'none'}catch(_){}
  document.querySelectorAll('.natOnly').forEach(function(e){e.classList.toggle('hidden',!/^جنسية ل(أم|جد)/.test($('type').value))});
  $('viaBox').classList.toggle('hidden',!/^جنسية (لجد|أحفاد|وفاة)/.test($('type').value));var dth=$('type').value==='جنسية وفاة الأصل';$('adBox').classList.toggle('hidden',$('type').value!=='جنسية الجد لأب');$('ahfBox').classList.toggle('hidden',!dth);$('ahfBox2').classList.toggle('hidden',!dth);if(dth&&$('via').value==='جدت{h} لوالدت{h}'){$('via').value='';$('via').placeholder='جدت{h} لوالدت{h} (فاضى = حسب المتوفى)'}if($('type').value==='جنسية أحفاد'&&$('via').value==='جدت{h} لوالدت{h}')$('via').value='جدت{h} لوالد{h}';$('crimBox').classList.toggle('hidden',$('type').value!=='إعادة محاكمة جنائية');$('momAcqBox').classList.toggle('hidden',!$('momAcq').checked||!/^جنسية ل(أم|جد)/.test($('type').value));
  document.querySelectorAll('.man3Only').forEach(function(e){e.classList.toggle('hidden',!t.man3)});
@@ -1703,11 +1703,11 @@ $('sug').onclick=function(){suggest(true)};window.__sgHad=function(k){return !!s
 /* ٢٫٥: بعد تحميل المذكرة ← مذكرة جديدة فاضية + الرول مفتوح على آخر جلسة */
 window.__newMemo=function(){mfOpen=false;mfAuto='';var $=function(i){return document.getElementById(i)};
  ['regInfo','regCases','regRaw','sifa2Name','num','roll','names','prisoner','birth','requests','reply','mufawwad','report','zaem','resDate','prevCase','prevDate','prevRuling','lawyer','fileDate','miaadFact','maslahaFact','dst','prevMaw','prevKind','prevBase','prevMiss','prevApp','prevAppDate','prevAppRes','prevHaf','qType','miaadDate','tazDate','tazRep','maslahaKind','maslahaDate','xman','momAcqDate','crimCase','deathDate','plHon','adNat','adFather','adFDeath','adGrand','photoDocs','photoApp','refCourt','refCirc','refNum','refYear','refDate','refUrg','refRep','refMuf','refTxt'].forEach(function(f){var e=$(f);if(e)e.value=''});
- CHK.forEach(function(f){var e=$(f);if(e)e.checked=false});try{$('reqMode').value='auto'}catch(_){}$('g').value='m';$('g').dataset.manual='';try{window.__setDefN('2');$('via').value='جدت{h} لوالدت{h}';$('deadParent').value='الأم';$('year').dataset.man=''}catch(_){}
+ CHK.forEach(function(f){var e=$(f);if(e)e.checked=false});try{$('reqMode').value='auto';$('fathOn').checked=true}catch(_){}$('g').value='m';$('g').dataset.manual='';try{window.__setDefN('2');$('via').value='جدت{h} لوالدت{h}';$('deadParent').value='الأم';$('year').dataset.man=''}catch(_){}
  try{state.apps=null;state.dirty=false;$('review').innerHTML=''}catch(e){}var rh=$('rollHit');if(rh)rh.textContent='';
  var ss=$('rSes');if(ss&&ss.value){var d=ss.value.split('|')[0];$('session').value=d.replace(/\d/g,function(x){return '٠١٢٣٤٥٦٧٨٩'[x]})}
  try{$('zaemReset').onclick()}catch(e){}try{vis();suggest(true);save()}catch(e){}$('fname').textContent='';
- var rc=$('rollc');if(rc){rc.open=true;setTimeout(function(){rc.scrollIntoView({behavior:'smooth',block:'start'})},60)}else window.scrollTo({top:0,behavior:'smooth'})};
+ var rc=$('rollc');if(window.__nmQ&&Date.now()-window.__nmQ<200){}else if(rc){rc.open=true;setTimeout(function(){rc.scrollIntoView({behavior:'smooth',block:'start'})},60)}else window.scrollTo({top:0,behavior:'smooth'})};
 /* ٣٫٧: يتعرف لوحده على المدعى ذكر ولا أنثى ولا أكتر من واحد */
 var FEM=('مريم زينب هند سعاد ابتسام ايمان إيمان ياسمين شيماء اسماء أسماء هناء دعاء آلاء الاء رحاب نهى منى منا هدى سلمى ليلى ندى رضوى نجلاء سناء وفاء صفاء رشا رانيا دينا ريهام سماح امل أمل نسرين شيرين كريمان اسراء إسراء آيه ايه آية اية نيفين جيهان سوزان ميرفت عبير نرمين هبه هبة غاده غادة عزه عزة اميره أميرة ساره سارة بسمه بسمة هاله هالة ناديه نادية ماجده ماجدة سحر ناهد نوال نجوى سهير ابتهال اسيل لمياء رنا ريم روان لينا جنا ملك حنان حنين نيره نيرة منه منة مي ميار فاطمه فاطمة خديجه خديجة عائشه عائشة رقيه رقية صفيه صفية نعمه نعمة كريمه كريمة زينات زهره زهرة نور الهدى انتصار إنتصار عفاف اعتماد إعتماد إلهام الهام إنجي انجي مروه مروة نجلا ولاء رحمه رحمة سميره سميرة فريده فريدة امينه أمينة عليه علية ثريا جميله جميلة دانيه دانية دانه دانة رزان راويه راوية لبنى لبنا جنات بسنت نيهال شاهيناز').split(' ');
 var MALE_T=('حمزه حمزة اسامه أسامة طلحه طلحة عبيده عبيدة معاويه معاوية عطيه عطية حذيفه حذيفة عكرمه عكرمة قتيبه قتيبة جمعه جمعة خليفه خليفة عرفه عرفة طه ماهر').split(' ');
@@ -1778,12 +1778,14 @@ function prep(){var c=ctx();c.defs=chosen();if(!c.defs.length){alert('اختار
  if((window.__CT||{})[c.type])$('tak').value=window.__ctDetok(c,(window.__CT[c.type].tak||''));var ctk=cuGet(c,'tak');if(ctk){$('tak').value=ctk.t;var nn=document.createElement('span');nn.className='note';nn.textContent=' 📌 التكييف الأساسى بتاعك '+gNote(c,ctk.g);tk.appendChild(nn)}tk.insertBefore(pinBtn('tak'),tk.querySelector('textarea'));
  c.defs.forEach(function(k){box.appendChild(revSec(c,k))});
  $('takc').value=ENG.fill('حيث إن {Pn} {yatlub} الحكم – وفقا للتكييف القانوني الصحيح للطلبات:-',c.g)+'\nاولا :- بقبول الدعوى شكلا .\nوفى الموضوع : '+$('tak').value+'\nوفى ضوء ذلك التكييف نبدى دفاعنا التالى :-';takVis(md);
+ /* ٦٫١: التطبيق ياخد كلام التكييف فى كل مرة يتجهز، مش مع الزرار بس */try{window.__takRef&&window.__takRef()}catch(e){console.error(e)}
  state.apps=true;state.sig=sigOf();updName()}
 function sigOf(){var c=ctx();c.defs=chosen();return JSON.stringify(c)}
 window.__sigOf=sigOf;window.__prepQuiet=function(){if(!state.dirty&&$('review').children.length&&chosen().length)prep()};window.__revSec=revSec;
 function takDef(t){try{var o=JSON.parse(localStorage.getItem('naib_takmode')||'{}');if(o[t])return o[t]}catch(_){}var x=(window.__CT||{})[t];if(x&&x.takMode)return x.takMode;return ENG.TYPES[t]&&ENG.TYPES[t].reg?'none':'normal'}
 function takVis(v){var a=$('takL'),b=$('takcL');if(a)a.style.display=v==='normal'?'':'none';if(b)b.style.display=v==='custom'?'':'none'}
 $('prep').onclick=prep;
+document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#gen');if(!b||$('review').children.length||(ENG.TYPES[$('type').value]||{}).reg)return;try{if($('num').value.trim()&&$('names').value.trim()&&chosen().length)prep()}catch(x){console.error('٦٫١',x)}},true);
 /* ٣٫١١: تعديلات المراجعة بتتحفظ مع المسودة */
 window.__reviewSnap=function(){var b=$('review');if(!b.children.length||!state.dirty)return null;var o={tak:$('tak')?$('tak').value:'',takc:$('takc')?$('takc').value:'',takm:(document.querySelector('#review input[name=takm]:checked')||{}).value||'',apps:{},legal:{}};
  b.querySelectorAll('[data-k]').forEach(function(t){o.apps[t.dataset.k]=t.value});b.querySelectorAll('[data-l]').forEach(function(t){o.legal[t.dataset.l]=t.value});return o};
@@ -1797,6 +1799,7 @@ function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;
 $('gen').onclick=function(){var c=ctx();c.defs=chosen();
  if(!c.num||!c.names){alert('اكتب رقم الدعوى واسم المدعي');return}
  if(!c.defs.length){suggest();c.defs=chosen()}
+ /* ٦٫١: من غير المراجعة كان بيطلع نص أقدم من اللى فى المراجعة ← النص واحد دايماً */if(!$('review').children.length&&c.defs.length&&!(ENG.TYPES[c.type]||{}).reg){try{prep()}catch(e){console.error('٦٫١',e)}c=ctx();c.defs=chosen()}
  /* ٣٫٧: أى نص موجود فى المراجعة (تكييف/تطبيق/سند) بيدخل المذكرة دايماً */
  c.legal={};c.apps={};c.defs.forEach(function(k){var tl=document.querySelector('#review [data-l="'+k+'"]'),ta=document.querySelector('#review [data-k="'+k+'"]');
   c.legal[k]=tl?tl.value.split('\n'):ENG.legal(c,k).concat(rulingLines(c,k));
@@ -1954,13 +1957,14 @@ function show(){var q=nz(toEn($('rQ').value)),box=$('rList'),ss=$('rSes').value,
   k++;var d1=isDone(c);h+='<tr data-i="'+RO.rows.indexOf(c)+'" style="cursor:pointer;background:'+(d1?'rgba(46,139,87,.22)':'#fff')+'">'+td(toAr(k))+td(toAr(c.roll))+td((d1?'✓ ':'')+toAr(c.num),'font-weight:700')+td(toAr(c.year))+td(c.pl)+td(c.def)+td(toAr(c.prev||''))+'</tr>'});
  var t=document.createElement('table');t.style.cssText='width:100%;border-collapse:collapse;font-size:13px;text-align:center';t.innerHTML=h;t.onclick=function(e){var r=e.target.closest('tr[data-i]');if(r)pick(RO.rows[+r.dataset.i])};box.appendChild(t);
  if(L.length>300){var sm=document.createElement('small');sm.style.cssText='display:block;margin-top:6px;color:#b9770e';sm.textContent='يظهر أول ٣٠٠ من '+toAr(L.length)+' — اختر الجلسة أو ابحث.';box.appendChild(sm)}}
-function pick(c){if(!c)return;var k0=toEn($('num').value).replace(/\D/g,'');if(($('names').value.trim()||$('petition').value.trim())&&$('num').value.trim()&&toEn($('num').value).replace(/\D/g,'')!==c.num&&!confirm(window.__n6?'هتتفتح دعوى '+c.pl+' مكان المذكرة المفتوحة دلوقتى (مسودتها بتفضل محفوظة برقمها). تكمل؟':'هيحل محل بيانات الدعوى الحالية. تكمل؟'))return;
- /* ٦٫٠: من شاشة الجلسة: طلبات ورد ودفوع الدعوى اللى فاتت ماتدخلش فى الجديدة */if(window.__n6&&k0&&k0!==c.num){try{window.__drSave&&window.__drSave()}catch(_){}window.__n6.mute=Date.now()+900;window.__newMemo()}
+function pick(c){if(!c)return;var k0=toEn($('num').value).replace(/\D/g,''),oth=k0&&(k0!==c.num||(toEn($('year').value).replace(/\D/g,'')||c.year)!==c.year);if(($('names').value.trim()||$('petition').value.trim())&&oth&&!confirm('هتتفتح دعوى '+c.pl+' مكان المذكرة المفتوحة دلوقتى (مسودتها بتفضل محفوظة برقمها). تكمل؟'))return;
+ /* ٦٫١: طلبات ورد ودفوع الدعوى اللى فاتت ماتدخلش فى الجديدة (فى الشكلين)، ولو للدعوى مسودة ترجع لوحدها */var DF=null;if(oth||!k0){try{if(oth&&window.__drSave)window.__drSave()}catch(_){}try{DF=window.__drPeek&&window.__drPeek(c)}catch(_){}}if(oth){if(window.__n6)window.__n6.mute=Date.now()+900;window.__nmQ=Date.now();window.__newMemo();window.__nmQ=0}
  var set=function(id,v){$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
  set('num',toAr(c.num));set('year',toAr(c.year));$('year').dataset.man='';clearTimeout(nT);set('session',toAr(c.date||''));set('roll',toAr(c.roll||''));set('names',c.pl);try{window.__defDef&&window.__defDef();window.__defFromRoll(c.def)}catch(_){}
- window.__rollCur=c;if(k0!==c.num)try{window.__sug(true)}catch(e){}try{save()}catch(e){}try{updName()}catch(e){}
- try{$('rollc').open=false}catch(e){}var m=$('genMsg');if(m)m.textContent='اتحملت من الرول: '+c.pl+' — '+toAr(c.num)+' لسنة '+toAr(c.year)+' · رول '+toAr(c.roll)+(c.prev?' · الجلسة السابقة '+toAr(c.prev):'');
+ window.__rollCur=c;if(k0!==c.num||oth)try{window.__sug(true)}catch(e){}try{save()}catch(e){}try{updName()}catch(e){}
+ try{$('rollc').open=false}catch(e){}var m=$('genMsg');if(m)m.textContent='اتحملت من الرول: '+c.pl+' — '+toAr(c.num)+' لسنة '+toAr(c.year)+' · رول '+toAr(c.roll)+(c.prev?' · الجلسة السابقة '+toAr(c.prev):'');if(DF)try{window.__drLoad(DF,c)}catch(e){console.error('٦٫١',e)}
  setTimeout(function(){var t=$('num');if(t)(t.closest('details.step')||t).scrollIntoView({behavior:'smooth',block:'start'})},60)}
+window.__rollPick=pick;
 window.__rollMarkDone=function(num,year){num=toEn(num).replace(/\D/g,'');year=toEn(year).replace(/\D/g,'');if(!num)return;DONE[num+'|'+year]=Date.now();sj('naib_done',DONE);show()};
 window.__rollLoad=async function(f){try{var o=parse(new Uint8Array(await f.arrayBuffer()),f.name);if(!o.rows.length){alert('مالقيتش شيت «موضوعى متنوع» ولا «موضوعى تسجيل» في الملف');return}RO=o;sj('naib_roll',RO);fillSes();if(!(window.__n6&&$('num').value.trim()))sesFill();show();try{$('rollc').open=true}catch(e){}}catch(e){alert('تعذّر قراءة الرول: '+e.message)}};
 $('rollFile').onchange=function(){var f=this.files[0];this.value='';if(f)window.__rollLoad(f)};
@@ -1976,7 +1980,7 @@ window.__rollFind=function(){var n=toEn($('num').value).replace(/\D/g,'');if(!n)
  /* ٣٫٣٩: السنة اللى كتبتها بإيدك مابتتغيرش */
  var P=S.length?S:(man?[]:H),c=P.filter(inSes)[0]||P[0];if(!c&&man&&H.length)oth=H[0];
  if(oth&&(window.__plBase?window.__plBase($('names').value):$('names').value.trim())===oth.pl){$('names').value='';$('roll').value='';try{window.__autoG&&window.__autoG()}catch(_){}}
- if(c){$('year').value=toAr(c.year);$('session').value=toAr(c.date||'');$('roll').value=toAr(c.roll||'');if(!$('names').value.trim())$('names').value=c.pl;try{window.__defFromRoll&&window.__defFromRoll(c.def)}catch(_){}}
+ if(c){$('year').value=toAr(c.year);$('session').value=toAr(c.date||'');$('roll').value=toAr(c.roll||'');/* ٦٫١: اسم دعوى تانية من الرول مايفضلش على الرقم الجديد */var nb=window.__plBase?window.__plBase($('names').value):$('names').value.trim();var PB=function(x){return window.__plBase?window.__plBase(x):x};if(!nb||nb!==PB(c.pl)&&RO.rows.some(function(x){return x.num!==c.num&&PB(x.pl)===nb})){$('names').value=c.pl;try{window.__autoG&&window.__autoG()}catch(_){}}window.__rollCur=c;try{window.__defFromRoll&&window.__defFromRoll(c.def)}catch(_){}}
  else if(RO.rows.length){$('roll').value='';sesFill()}
  try{save()}catch(e){}try{updName()}catch(e){}var m=$('rollHit');if(m)m.textContent=c?('✔ من الرول: جلسة '+toAr(c.date)+' · رول '+toAr(c.roll)+(c.sec?' · متنوع ('+c.sec+')':'')):oth?'⚠ الدعوى دي مش في الرول المحمّل بسنة '+toAr(yr)+' (في الرول نفس الرقم بسنة '+toAr(oth.year)+')':(RO.rows.length?'⚠ الدعوى دي مش في الرول المحمّل':'');return !!c};
 $('year').addEventListener('input',function(){this.dataset.man='1';clearTimeout(nT);nT=setTimeout(window.__rollFind,500)});
@@ -2196,7 +2200,7 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
      K=['phFrd','stamp','sifa','lajna','waqf','saqit','applied','art2','reason','photos','urgent','momAcq','taaliq','prevP','prevM','prevS','mahjouza','sifa2','urg7','sugM','refd','tawid'];
  function snap(){var o={};F.forEach(function(f){var e=$(f);if(e)o[f]=e.value});K.forEach(function(f){var e=$(f);if(e)o[f]=e.checked});return o}
  function load(o){try{var rv=$('review');rv.innerHTML=''}catch(_){}F.forEach(function(f){var e=$(f);if(!e)return;if(o[f]!=null)e.value=o[f];else if(window.__xnew&&window.__xnew.indexOf(f)>=0)e.value=''});K.forEach(function(f){var e=$(f);if(e)e.checked=!!o[f]});if(o.g)$('g').dataset.manual='1';try{window.__autoG()}catch(_){}
-  try{window.__vis();window.__sug(true)}catch(_){}document.dispatchEvent(new Event('input'))}
+  try{window.__vis();window.__sug(true)}catch(_){}try{window.__hfMark()}catch(_){}document.dispatchEvent(new Event('input'))}
  /* ===== ١٢: فولدر الجلسة ===== */
  $('sesdir').checked=localStorage.getItem('naib_sesdir')==='1';$('sesdir').onchange=function(){localStorage.setItem('naib_sesdir',this.checked?'1':'0');localStorage.setItem('naib_sesauto',this.checked?'1':'0')};setTimeout(function(){try{window.__root().then(function(h){if(h&&window.__sesAuto(h)&&localStorage.getItem('naib_sesauto')!=='0')$('sesdir').checked=true})}catch(_){}},2500);
  /* ===== ٣: مسودة لكل قضية ===== */
@@ -2205,8 +2209,12 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  Object.keys(DR).forEach(function(k){if(k.indexOf('|')>=0)return;var nk=k+'|'+toEn((DR[k].o||{}).year||'').replace(/\D/g,'');if(!DR[nk]||(DR[nk].t||0)<(DR[k].t||0))DR[nk]=DR[k];delete DR[k]});
  var dK=function(){var n=numK();return n?n+'|'+toEn($('year').value).replace(/\D/g,''):''};
  document.addEventListener('input',function(e){if(e.target&&/^(rQ|rEnd|logQ)$/.test(e.target.id))return;clearTimeout(dT);dT=setTimeout(dSave,700)});
- function dSave(){clearTimeout(dT);var n=dK();if(!n||!$('names').value.trim())return;var rv=null;try{rv=window.__reviewSnap()}catch(_){}if(!rv&&DR[n]&&DR[n].rv&&!document.querySelector('#review [data-k]'))rv=DR[n].rv;DR[n]={o:snap(),rv:rv,ch:window.__chosen?window.__chosen():null,t:Date.now()};sj('naib_drafts',DR);mark()}
+ function dSave(){clearTimeout(dT);var n=dK();if(!n||!$('names').value.trim())return;var rv=null;try{rv=window.__reviewSnap()}catch(_){}if(!rv&&DR[n]&&DR[n].rv&&!document.querySelector('#review [data-k]'))rv=DR[n].rv;var o1=snap();/* ٦٫١: الشاشة الفاضية ماتمسحش مسودة مليانة */if(DR[n]&&full(DR[n])&&!rv&&!full({o:o1}))return;DR[n]={o:o1,rv:rv,ch:window.__chosen?window.__chosen():null,t:Date.now()};sj('naib_drafts',DR);mark()}
  window.__drSave=dSave;
+ function full(d){return !!d.rv||['requests','reply','report'].some(function(f){return String((d.o||{})[f]||'').trim()})}
+ window.__drPeek=function(c){var d=DR[c.num+'|'+c.year];if(!d||!full(d)||d.o.names&&nz(d.o.names)!==nz(c.pl)&&(!window.__plBase||nz(window.__plBase(d.o.names))!==nz(window.__plBase(c.pl))))return null;return JSON.parse(JSON.stringify(d))};
+ window.__drLoad=function(d,c){load(d.o);['session','roll','year'].forEach(function(f){var v={session:c.date,roll:c.roll,year:c.year}[f];if(v)$(f).value=toAr(v)});if(d.ch)window.__setDefs(d.ch);if(d.rv)setTimeout(function(){try{if(dK()===c.num+'|'+c.year)window.__reviewRestore(d.rv)}catch(e){console.error(e)}},500);
+  var h=$('rollHit');if(!h)return;h.textContent='📝 رجعت مسودة الدعوى دى بكل اللى كنت كاتبه فيها. ';var b=document.createElement('button');b.type='button';b.className='btn sec';b.style.cssText='padding:2px 10px';b.textContent='ابدأها من الأول';b.onclick=function(){if(!confirm('هتتمسح المسودة وتبدأ الدعوى فاضية. تكمل؟'))return;var k=dK();clearTimeout(dT);delete DR[k];sj('naib_drafts',DR);window.__nmQ=Date.now();window.__newMemo();window.__nmQ=0;window.__rollPick&&window.__rollPick(c)};h.appendChild(b)};
  function offer(){var n=dK(),d=DR[n];if(!d)return;var cur=snap();if(d.o.names&&cur.names&&nz(d.o.names)!==nz(cur.names))return;
   var filled=!!d.rv||['requests','zaem','reply','report'].some(function(f){return (d.o[f]||'').trim()&&(d.o[f]||'').trim()!==(cur[f]||'').trim()});if(!filled)return;
   var h=$('rollHit');var b=document.createElement('button');b.className='btn sec';b.type='button';b.style.marginInlineStart='6px';b.textContent='📝 كمّل المسودة المحفوظة ('+new Date(d.t).toLocaleDateString('ar-EG')+')';
@@ -2231,7 +2239,10 @@ document.querySelectorAll('textarea').forEach(function(el){if(/^(rBulk|rText)$/.
  function hfDefault(){var c=window.__ctx(),t=ENG.TYPES[c.type]||{},r=(c.reply||'').trim();return '- كتاب '+(t.agency||'الجهة الإدارية')+' بتاريخ    /    /'+toAr(new Date().getFullYear())+' والذى يتبين منه :-'+(r?'\n'+r:'')}
  window.__hfDef=hfDefault;
  $('hfFill').onclick=function(){$('hfDocs').value=hfDefault()};
- $('reply').addEventListener('change',function(){if(!$('hfDocs').value.trim())$('hfDocs').value=hfDefault()});
+ /* ٦٫١: لو الرد أو النوع اتغير بعد كده، الحافظة تتغير معاه (واللى كتبته بإيدك فيها يفضل) */
+ var hfL='',hfR='';function hfSync(){var h=$('hfDocs'),r=$('reply').value.trim(),d=hfDefault();if(!h.value.trim()||h.value===hfL)h.value=r||h.value.trim()?d:'';else if(hfR&&r&&hfR!==r&&h.value.indexOf(hfR)>=0)h.value=h.value.split(hfR).join(r);hfL=d;if(r)hfR=r}
+ window.__hfMark=function(){hfL=hfDefault();hfR=$('reply').value.trim()};
+ $('reply').addEventListener('change',hfSync);$('type').addEventListener('change',function(){if($('hfDocs').value.trim())setTimeout(hfSync,0)});$('hfDocs').addEventListener('focus',function(){var r=$('reply').value.trim();if(r&&this.value.indexOf(r)>=0)hfR=r});
  var W1=['','مستند واحد','مستندين'],P1=['','ورقة واحدة','ورقتين'];
  function cnt(n,w,pl){n=+n||1;return n<=2?w[n]:(toAr(n)+' '+(n>10?(pl==='ورقات'?'ورقة':'مستندا'):pl))}
  function hfBlob(c){var docs=$('hfDocs').value.trim()||hfDefault();var L=docs.split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean);if(L.length===1&&!/\n-/.test(docs)){}
@@ -2683,10 +2694,10 @@ function gi(){return {m:0,f:1,d:2,p:3, e: 4, n: 5}[($('g')||{}).value]||0}
 var z=$('zaem');
 if(z){var w=document.createElement('div');w.style.position='relative';z.parentNode.insertBefore(w,z);w.appendChild(z);
  var s=document.createElement('span');s.id='zaemLead';s.style.cssText='position:absolute;color:#9aa3ad;pointer-events:none;white-space:nowrap';w.appendChild(s);
- var upd=function(){s.textContent='وذلك بزعم من '+AN[gi()];var cs=getComputedStyle(z);s.style.fontFamily=cs.fontFamily;s.style.fontSize=cs.fontSize;s.style.lineHeight=cs.lineHeight;
+ var upd=function(){s.textContent='وذلك بزعم من '+(window.__anna61?window.__anna61(z.value.replace(/^و?[أإا]ن(?:هما|هن|ها|هم|ه)\s+/,''),AN[gi()]):AN[gi()]);var cs=getComputedStyle(z);s.style.fontFamily=cs.fontFamily;s.style.fontSize=cs.fontSize;s.style.lineHeight=cs.lineHeight;
   s.style.top=((parseFloat(cs.paddingTop)||0)+(parseFloat(cs.borderTopWidth)||0))+'px';s.style.right=((parseFloat(cs.paddingRight)||0)+(parseFloat(cs.borderRightWidth)||0))+'px';
   var wd=s.offsetWidth||s.textContent.length*8;z.style.textIndent=(wd+6)+'px'};
- upd();setTimeout(upd,400);if($('g'))$('g').addEventListener('change',upd);window.addEventListener('resize',upd);
+ upd();setTimeout(upd,400);if($('g'))$('g').addEventListener('change',upd);window.addEventListener('resize',upd);z.addEventListener('input',upd);z.addEventListener('change',upd);
  z.addEventListener('scroll',function(){s.style.visibility=z.scrollTop>2?'hidden':''});window.__zaemLead=upd}
 function takPart(){var r=document.querySelector('#review input[name=takm]:checked');if(!r)return '';var m=r.value,x='';
  if(m==='normal')x=($('tak')||{}).value||'';
@@ -2705,6 +2716,7 @@ function refresh(){var x=takPart();document.querySelectorAll('#review textarea[d
   if(ta.dataset.h0&&RE.test(v)){var h=x?headOf(x):ta.dataset.h0;v=v.replace(RE,function(){return h})}
   if(ta.dataset.h1&&RE2.test(v)){var t=x?x.replace(/^ب/,'')+' .':ta.dataset.h1;v=v.replace(RE2,function(a,p){return p+t})}
   if(v!==ta.value)ta.value=v})}
+window.__takRef=refresh;
 window.__takHeadRefresh=refresh;window.__takHead=takPart;
 document.addEventListener('input',function(e){if(e.target&&(e.target.id==='tak'||e.target.id==='takc'||e.target.id==='g'))refresh()},true);
 document.addEventListener('change',function(e){if(e.target&&(e.target.name==='takm'||e.target.id==='g'||e.target.id==='tak'||e.target.id==='takc'))setTimeout(refresh,0)},true);
